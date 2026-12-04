@@ -24,7 +24,7 @@
   // akce – jen budoucí a probíhající (podle data "konec")
   const today = new Date().toISOString().slice(0, 10);
   const ev = R.akce.filter(a => !a.konec || a.konec >= today);
-  if (!ev.length) $('akce-r').remove();
+  if (!ev.length) $('akce-r')?.remove();
   else $('events').innerHTML = ev.map(a => `
     <article class="event rv">
       <div class="d">${esc(a.datum)}${a.cas ? `<small>${esc(a.cas)}</small>` : ''}</div>
