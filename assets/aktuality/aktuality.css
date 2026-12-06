@@ -5,7 +5,17 @@
   --akt-ink:var(--navy,var(--ink,#222));--akt-muted:var(--muted,var(--stone,#6b6b6b));--akt-line:var(--line,#ddd);
   --akt-accent:var(--red,var(--akt-ink));--akt-bg:var(--beige,var(--sand,#f3eee6))
 }
-.akt-uvod{padding:clamp(64px,8vw,110px) 0;background:var(--paper,#fff)}
+.akt-uvod{padding:clamp(48px,6vw,80px) 0;background:var(--paper,#fff)}
+/* úvod: menší karty – 3 vedle sebe; jedna aktualita = nadpis vlevo, kompaktní karta vpravo */
+.akt-uvod .akt-head{margin-bottom:clamp(20px,3vw,32px)}
+.akt-uvod .akt-body h3{font-size:clamp(19px,1.6vw,22px)}
+.akt-uvod .akt-body p{font-size:14px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.akt-uvod.n1 .wrap{display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr);gap:clamp(24px,4vw,64px);align-items:center}
+.akt-uvod.n1 .akt-head{flex-direction:column;align-items:flex-start;margin:0;gap:18px}
+.akt-uvod.n1 .akt-grid{grid-template-columns:minmax(0,1fr)}
+.akt-uvod.n1 .akt-card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}
+.akt-uvod.n1 .akt-img{aspect-ratio:auto;min-height:230px;position:relative}
+.akt-uvod.n1 .akt-img img{position:absolute;inset:0}
 .akt-page{padding:clamp(120px,13vw,170px) 0 clamp(64px,8vw,110px);background:var(--paper,#fff);min-height:60vh}
 
 .akt-head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;margin-bottom:clamp(28px,4vw,44px)}
@@ -70,6 +80,11 @@
 
 @media (max-width:900px){
   .akt-grid,.akt-list{grid-template-columns:minmax(0,1fr)}
+  .akt-uvod.n1 .wrap{grid-template-columns:minmax(0,1fr)}
+  .akt-uvod.n1 .akt-card{grid-template-columns:120px minmax(0,1fr)}
+  .akt-uvod.n1 .akt-img{min-height:0}
+  .akt-uvod.n1 .akt-body{padding:14px 16px;gap:6px}
+  .akt-uvod.n1 .akt-body p{-webkit-line-clamp:2}
   .akt-grid.n2{grid-template-columns:minmax(0,1fr)}
   .akt-grid.n1 .akt-card,.akt-grid.n2 .akt-card.big,.akt-list .akt-card.big{display:flex}
   .akt-grid.n1 .akt-img,.akt-grid.n2 .akt-card.big .akt-img,.akt-list .akt-card.big .akt-img{aspect-ratio:3/2;min-height:0}

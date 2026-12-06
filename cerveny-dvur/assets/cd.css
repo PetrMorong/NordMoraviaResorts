@@ -456,3 +456,7 @@ section[data-nmr-vyhody]{padding-bottom:0}
 .ftr .wrap{flex-wrap:wrap}
 .ftr nav{flex-wrap:wrap;row-gap:8px}
 @media(max-width:899px){.hdr .tools{margin-left:auto}}
+
+/* balíčky přes původní widget Previo (dokud není vlastní formulář s platbou) */
+.pk-previo{background:#fff;border:1px solid var(--line);padding:clamp(8px,1.5vw,16px)}
+.pk-previo iframe{display:block;width:100%;border:0}

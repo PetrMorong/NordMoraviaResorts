@@ -125,6 +125,23 @@ CD.balicky = {
   /** aktivní a ještě platné, hlavní balíček první, sezónní poslední */
   aktivni: B => (B.balicky || []).filter(b => b.aktivni && (!b.platnost_do || String(b.platnost_do).slice(0, 10) >= CD.balicky.dnes()))
     .sort((a, b) => (b.hlavni ? 1 : 0) - (a.hlavni ? 1 : 0) || (a.sezonni ? 1 : 0) - (b.sezonni ? 1 : 0)),
+  /** Režim rezervace: true = původní formulář Previo (dokud v CMS není zapnutý vlastní formulář s platbou).
+   *  ?formular=vlastni / ?formular=previo přepne jen pro vyzkoušení – stejně jako na stránce Rezervace. */
+  async previoRezim() {
+    const q = new URLSearchParams(location.search).get('formular');
+    if (q) return q !== 'vlastni';
+    const NMR = await fetch('../data/nmr/nastaveni.json', {cache: 'no-cache'}).then(r => r.ok ? r.json() : null).catch(() => null);
+    return !(NMR && NMR.rezervace && NMR.rezervace.vlastni_formular);
+  },
+  /** V režimu Previo jdou rezervovat jen balíčky, které v Previo existují (vyplněné Previo ID) –
+   *  ukážeme je (aktivní v CMS první) a balíčky bez Previo ID schováme. Jinak běžně aktivní balíčky z CMS. */
+  async nabidka(B) {
+    if (!(await CD.balicky.previoRezim())) return CD.balicky.aktivni(B);
+    const d = CD.balicky.dnes();
+    const platny = b => !(b.platnost_do && String(b.platnost_do).slice(0, 10) < d) && !(/^\d{4}-\d{2}-\d{2}\//.test(b.termin || '') && b.termin.slice(0, 10) <= d);
+    return (B.balicky || []).filter(b => b.previo_stay_id && platny(b))
+      .sort((a, b) => (b.aktivni ? 1 : 0) - (a.aktivni ? 1 : 0) || (b.hlavni ? 1 : 0) - (a.hlavni ? 1 : 0));
+  },
   noci: b => b.noci_min === b.noci_max ? `${b.noci_min} ${b.noci_min < 5 ? 'noci' : 'nocí'}` : `${b.noci_min}–${b.noci_max} nocí`,
   strava: b => ({polopenze: 'polopenze', snidane: 'snídaně v ceně', bez: 'bez stravy'})[b.strava || 'snidane'],
   meta: b => `${CD.balicky.noci(b)} · pro ${b.osoby} osoby · ${CD.balicky.strava(b)}`,

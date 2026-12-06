@@ -30,8 +30,8 @@
   $('facts').innerHTML = N.fakta.map(f => `<div><b>${esc(f.cislo)}</b><span>${esc(f.text)}</span></div>`).join('');
 
   // pobytové balíčky – hlavní (polopenze) zvýrazněný, max. 3
-  Promise.all([CD.load('balicky'), CD.load('rezervace'), CD.balicky.ceny()]).then(([B, RZ, C]) => {
-    const P = CD.balicky.aktivni(B).slice(0, 3);
+  Promise.all([CD.load('balicky'), CD.load('rezervace'), CD.balicky.ceny()]).then(async ([B, RZ, C]) => {
+    const P = (await CD.balicky.nabidka(B)).slice(0, 3);
     if (!P.length) return;
     $('pk-cards').innerHTML = P.map(b => {
       const od = CD.balicky.cenaOd(b, RZ, C);

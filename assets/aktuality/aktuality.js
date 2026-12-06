@@ -75,11 +75,11 @@
   function uvod(el, A) {
     const vyber = A.filter(a => a.na_uvod).slice(0, +el.dataset.limit || 3);
     if (!vyber.length) { el.hidden = true; el.innerHTML = ''; return; }
-    el.classList.add('akt-uvod');
+    el.classList.add('akt-uvod', 'n' + vyber.length);
     el.innerHTML = `<div class="wrap">
       <div class="akt-head"><div><p class="kicker">${esc(el.dataset.kicker || 'Aktuality')}</p><h2 class="title">${em(el.dataset.nadpis || 'Co je *u nás nového*')}</h2></div>
         <a class="akt-all" href="${esc(el.dataset.stranka || 'aktuality.html')}">Všechny aktuality <span aria-hidden="true">→</span></a></div>
-      <div class="akt-grid n${vyber.length}">${vyber.map((a, i) => karta(el, a, vyber.length > 1 && i === 0)).join('')}</div>
+      <div class="akt-grid">${vyber.map(a => karta(el, a)).join('')}</div>
     </div>`;
     el.hidden = false;
   }

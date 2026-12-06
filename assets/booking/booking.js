@@ -111,7 +111,7 @@ window.NMRBooking = (() => {
   // ---------- původní formulář Previo (iframe) – výchozí, dokud nespustíme vlastní formulář s platbou ----------
   function previo(root, {resort, N, B, q, opts}) {
     // Parametry podle dokumentace Previo „Základní nastavení R+“ (help.previo.app/cs/doc/novy-reservation/)
-    const b = B.find(x => x.id === q.get('balicek') && x.aktivni) || null;
+    const b = B.find(x => x.id === q.get('balicek') && (x.aktivni || x.previo_stay_id)) || null; // balíček z Previo jde rezervovat i bez „Aktivní“ v CMS
     const cz = d => /^\d{4}-\d{2}-\d{2}$/.test(d || '') ? d.split('-').reverse().join('.') : ''; // Previo chce DD.MM.RRRR
     const p = new URLSearchParams({hotId: N.previo_hotel_id, lang: 'cs', currency: 'CZK', hideCurrencies: 'EUR', guestFilter: '1', hideTabs: 'review-map'});
     // barva formuláře: šablona Previo z nastavení webu (CMS → Nastavení → Barva formuláře Previo)
