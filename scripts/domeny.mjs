@@ -18,8 +18,15 @@ import {fileURLToPath} from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const NMR = 'nordmoraviaresorts.cz';
-const DOMENY = {'cerveny-dvur': 'resortcervenydvur.cz', 'vila-republika': 'vila-republika.cz'};
-const zapnuto = /^(1|true|ano|yes)$/i.test(process.env.DOMENY_RESORTU || '');
+const VSE = {'cerveny-dvur': 'resortcervenydvur.cz', 'vila-republika': 'vila-republika.cz'};
+// DOMENY_RESORTU=1 → všechny resorty; nebo výčet: DOMENY_RESORTU=cerveny-dvur (případně resortcervenydvur.cz,vila-republika.cz)
+const raw = (process.env.DOMENY_RESORTU || '').trim();
+const AKTIVNI = /^(1|true|ano|yes)$/i.test(raw) ? Object.keys(VSE)
+  : [...new Set(raw.split(/[\s,;]+/).filter(Boolean).map(s => s.replace(/^(https?:\/\/)?(www\.)?/, '').replace(/\/$/, ''))
+      .map(s => Object.keys(VSE).find(k => k === s || VSE[k] === s)).filter(Boolean))];
+const DOMENY = Object.fromEntries(AKTIVNI.map(k => [k, VSE[k]]));
+const zapnuto = AKTIVNI.length > 0;
+const KLICE = Object.keys(DOMENY).join('|');
 
 // ---------- 1) měření ----------
 {
@@ -36,13 +43,12 @@ const zapnuto = /^(1|true|ano|yes)$/i.test(process.env.DOMENY_RESORTU || '');
   }
 }
 
-if (!zapnuto) {
-  console.log('Domény resortů: vypnuto (DOMENY_RESORTU není 1) – odkazy zůstávají relativní.');
-  // Soft release: dokud resorty neběží na vlastních doménách, jsou jejich kopie na NMR pro Google „noindex“
-  // (obsah je stejný jako na starých webech resortcervenydvur.cz a vila-republika.cz – nechceme duplicitu).
-  // Jen při nasazení na Netlify, lokálně se nic nepřepisuje. Po DOMENY_RESORTU=1 se to samo zruší.
-  if (process.env.NETLIFY === 'true') {
-    const slozky = Object.keys(DOMENY);
+// Soft release: dokud resort neběží na vlastní doméně, je jeho kopie na NMR pro Google „noindex“
+// (obsah je stejný jako na jeho starém webu – nechceme duplicitu). Jen při nasazení na Netlify,
+// lokálně se nic nepřepisuje. Po zapnutí domény resortu v DOMENY_RESORTU se to pro něj samo zruší.
+{
+  const slozky = Object.keys(VSE).filter(k => !AKTIVNI.includes(k));
+  if (process.env.NETLIFY === 'true' && slozky.length) {
     await writeFile(path.join(ROOT, '_headers'), slozky.map(k => `/${k}/*\n  X-Robots-Tag: noindex, follow\n/${k}\n  X-Robots-Tag: noindex, follow`).join('\n') + '\n');
     const smF = path.join(ROOT, 'sitemap.xml');
     if (existsSync(smF)) {
@@ -50,10 +56,14 @@ if (!zapnuto) {
       const ven = new RegExp(`\\s*<url>\\s*<loc>https://(?:www\\.)?${NMR.replace('.', '\\.')}/(?:${slozky.join('|')})[/<][\\s\\S]*?</url>`, 'g');
       await writeFile(smF, sm.replace(ven, ''));
     }
-    console.log('Soft release: /cerveny-dvur/ a /vila-republika/ mají noindex a nejsou v sitemapě.');
+    console.log(`Soft release: ${slozky.map(k => '/' + k + '/').join(' a ')} mají noindex a nejsou v sitemapě.`);
   }
+}
+if (!zapnuto) {
+  console.log('Domény resortů: vypnuto (DOMENY_RESORTU je prázdné) – odkazy zůstávají relativní.');
   process.exit(0);
 }
+console.log(`Domény resortů: ${AKTIVNI.map(k => VSE[k]).join(', ')}`);
 
 // ---------- 2) domény ----------
 const strom = async (dir, out = []) => {
@@ -69,10 +79,10 @@ const rel = f => path.relative(ROOT, f).split(path.sep).join('/');
 
 // logická adresa (vše na NMR) → produkční adresa
 const produkcni = u => {
-  const m = u.pathname.match(/^\/(cerveny-dvur|vila-republika)(\/.*|$)/);
+  const m = u.pathname.match(new RegExp(`^/(${KLICE})(/.*|$)`));
   return (m ? new URL((m[2] || '/') + u.search + u.hash, 'https://' + DOMENY[m[1]]) : new URL(u.pathname + u.search + u.hash, 'https://' + NMR)).href;
 };
-const absolutni = s => s.replace(/https:\/\/(?:www\.)?nordmoraviaresorts\.cz\/(cerveny-dvur|vila-republika)(?:\/|(?=["'<\s)]|$))/g, (_, k) => `https://${DOMENY[k]}/`);
+const absolutni = s => s.replace(new RegExp(`https://(?:www\\.)?nordmoraviaresorts\\.cz/(${KLICE})(?:/|(?=["'<\\s)]|$))`, 'g'), (_, k) => `https://${DOMENY[k]}/`);
 
 let n = 0;
 for (const f of soubory.filter(f => f.endsWith('.html'))) {
@@ -92,7 +102,7 @@ for (const f of soubory.filter(f => f.endsWith('.html'))) {
     return pre + q + cil.href + q;
   });
   html = absolutni(html);
-  if (!/name="nmr-domeny"/.test(html)) html = html.replace(/<head>/i, '<head>\n<meta name="nmr-domeny" content="1">');
+  if (!/name="nmr-domeny"/.test(html)) html = html.replace(/<head>/i, `<head>\n<meta name="nmr-domeny" content="${AKTIVNI.join(',')}">`);
   if (html !== puvodni) { await writeFile(f, html); n++; }
 }
 console.log(`Domény resortů: upraveno ${n} stránek`);

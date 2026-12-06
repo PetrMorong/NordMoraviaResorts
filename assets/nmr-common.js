@@ -29,10 +29,14 @@
   // Na doméně resortu (resortcervenydvur.cz, vila-republika.cz) i na NMR po přepnutí domén (<meta name="nmr-domeny">)
   // se odkazy převedou na správnou doménu. Na náhledech Netlify a lokálně zůstávají relativní.
   const NMR_HOST = 'nordmoraviaresorts.cz';
-  const DOMENY = {'cerveny-dvur': 'resortcervenydvur.cz', 'vila-republika': 'vila-republika.cz'};
+  const VSE = {'cerveny-dvur': 'resortcervenydvur.cz', 'vila-republika': 'vila-republika.cz'};
   const host = location.hostname.replace(/^www\./, '');
-  const slozka = Object.keys(DOMENY).find(k => DOMENY[k] === host);
-  const domenyOn = !!slozka || (host === NMR_HOST && !!document.querySelector('meta[name="nmr-domeny"]'));
+  const slozka = Object.keys(VSE).find(k => VSE[k] === host);
+  // které resorty už běží na vlastní doméně – <meta name="nmr-domeny" content="cerveny-dvur,…"> (starší „1“ = všechny)
+  const metaD = (document.querySelector('meta[name="nmr-domeny"]') || {}).content || '';
+  const aktivni = metaD === '1' ? Object.keys(VSE) : metaD.split(',').filter(k => VSE[k]);
+  const DOMENY = Object.fromEntries(Object.keys(VSE).filter(k => aktivni.includes(k) || k === slozka).map(k => [k, VSE[k]]));
+  const domenyOn = !!slozka || (host === NMR_HOST && aktivni.length > 0);
   // adresa na produkci → „logická“ adresa, jako by vše leželo na nordmoraviaresorts.cz (/cerveny-dvur/…)
   const logicka = u => {
     const k = Object.keys(DOMENY).find(x => DOMENY[x] === u.hostname.replace(/^www\./, ''));
@@ -41,7 +45,7 @@
   // logická adresa → skutečná adresa na produkční doméně (vždy absolutní, ať je to jednoznačné)
   const produkcni = u => {
     if (u.hostname.replace(/^www\./, '') !== NMR_HOST) return u.href;
-    const m = u.pathname.match(/^\/(cerveny-dvur|vila-republika)(\/.*|$)/);
+    const m = Object.keys(DOMENY).length && u.pathname.match(new RegExp(`^/(${Object.keys(DOMENY).join('|')})(/.*|$)`));
     return (m ? new URL((m[2] || '/') + u.search + u.hash, 'https://' + DOMENY[m[1]]) : new URL(u.pathname + u.search + u.hash, 'https://' + NMR_HOST)).href;
   };
   const stranka = logicka(new URL(location.href)); // tato stránka na „logické“ adrese

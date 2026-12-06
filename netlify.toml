@@ -94,7 +94,7 @@
 
 [[redirects]]
   from = "https://resortcervenydvur.cz/cs/novinky/*"
-  to = "https://resortcervenydvur.cz/akce.html"
+  to = "https://resortcervenydvur.cz/aktuality.html"
   status = 301
   force = true
 

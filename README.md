@@ -111,7 +111,7 @@ Rezervační formulář `cerveny-dvur/rezervace.html` nabízí v kroku 4 stejné
 | `PREVIO_LIVE`, `PREVIO_API_KEY`, `PREVIO_HOTEL_ID` | napojení na Previo, viz `netlify/lib/previo.mjs` |
 | `PREVIO_ZALOHOVY_LIST` | `1` = zálohový list k převodu vystaví API – jen když se platí celá cena, částečnou zálohu posílá recepce (nejdřív ověřit na testovacím hotelu Previo) |
 | `PREVIO_JEN_CIST` | `1` = živé ceny a obsazenost z Previo, ale rezervace a platby se do Previo nezapisují (jen do logu). Na testování proti ostrému hotelu |
-| `DOMENY_RESORTU` | `1` = Červený dvůr a Vila běží na vlastních doménách (odkazy, canonical, sitemapy, přesměrování z NMR) – viz *Tři domény* níže |
+| `DOMENY_RESORTU` | `cerveny-dvur` / `cerveny-dvur,vila-republika` (`1` = všechny) – resorty, které běží na vlastních doménách (odkazy, canonical, sitemapy, přesměrování z NMR) – viz *Tři domény* níže |
 | `GOOGLE_TAG_ID` | `GTM-…` (Tag Manager) nebo `G-…` (GA4) – při nasazení se zapíše do měření pro všechny weby sítě |
 | `META_PIXEL_ID` | ID Meta Pixelu – stejně jako Google tag (načte se až po souhlasu s cookies) |
 
@@ -211,7 +211,7 @@ Vlastní formulář jde vyzkoušet i při vypnutém přepínači: `rezervace.htm
 
 Jeden web na Netlify, tři domény: `nordmoraviaresorts.cz` (NMR + Kouty), `resortcervenydvur.cz` (složka `cerveny-dvur/`), `vila-republika.cz` (složka `vila-republika/`).
 1. V Netlify přidat `resortcervenydvur.cz`, `www.resortcervenydvur.cz`, `vila-republika.cz`, `www.vila-republika.cz` jako domain aliases.
-2. Nastavit `DOMENY_RESORTU=1` a znovu nasadit.
+2. Nastavit `DOMENY_RESORTU` a znovu nasadit: `cerveny-dvur` = jen Červený dvůr, `cerveny-dvur,vila-republika` (nebo `1`) = oba. Resort, který v proměnné není, zůstává na nordmoraviaresorts.cz/<složka>/ s noindex.
 3. Přepnout DNS domén resortů na Netlify.
 
 Přepisy domén a staré adresy (301) jsou v `netlify.toml`. `scripts/domeny.mjs` při nasazení převede odkazy mezi weby, canonical, JSON-LD a sitemapy a vygeneruje `_redirects` (stránky resortů na NMR → 301 na doménu resortu). `assets/nmr-common.js` totéž dělá v prohlížeči pro odkazy vykreslené skripty. Na náhledech (deploy preview) a lokálně zůstává vše relativní.
