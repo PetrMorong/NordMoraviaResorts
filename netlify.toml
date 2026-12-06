@@ -275,6 +275,18 @@
   force = true
 
 [[redirects]]
+  from = "https://resortcervenydvur.cz/assets/aktuality/*"
+  to = "/assets/aktuality/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "https://resortcervenydvur.cz/images/uploads/*"
+  to = "/images/uploads/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
   from = "https://resortcervenydvur.cz/data/nmr/*"
   to = "/data/nmr/:splat"
   status = 200
@@ -321,6 +333,18 @@
 [[redirects]]
   from = "https://vila-republika.cz/assets/booking/*"
   to = "/assets/booking/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "https://vila-republika.cz/assets/aktuality/*"
+  to = "/assets/aktuality/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "https://vila-republika.cz/images/uploads/*"
+  to = "/images/uploads/:splat"
   status = 200
   force = true
 
