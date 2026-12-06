@@ -652,3 +652,30 @@ collections:
           - { label: "Fotky jídel (galerie)", name: "jidla", widget: "object", fields: [{ label: "Nadpis", name: "nadpis", widget: "string" }, { label: "Fotky", name: "fotky", widget: "list", summary: "{{fields.popis}}", hint: "První fotka je velká. Ideálně 9 fotek (1 velká + 8 malých).", fields: [{ label: "Fotka", name: "foto", widget: "image" }, { label: "Název jídla", name: "popis", widget: "string" }, { label: "Krátký popis", name: "text", widget: "string", required: false, hint: "např. hlavní suroviny" }] }] }
           - { label: "Google profil restaurace", name: "google", widget: "object", hint: "Vlastní Google Business restaurace, ne resortu", fields: [{ label: "Známka", name: "znamka", widget: "string", required: false, hint: "např. 4,8 (prázdné = zobrazí se jen odkaz)" }, { label: "Počet recenzí", name: "pocet", widget: "string", required: false }, { label: "Odkaz", name: "odkaz", widget: "string" }] }
           - { label: "Pro firmy", name: "firmy", widget: "object", fields: [{ label: "Nadpis", name: "nadpis", widget: "string" }, { label: "Text", name: "text", widget: "text" }, { label: "Fotka", name: "foto", widget: "image" }] }
+
+  # Aktuality (blog) – sdílená komponenta assets/aktuality/aktuality.js. Pro Vilu / Kouty zkopírovat tento blok,
+  # změnit name (vr_aktuality / soutok_aktuality), label a file (vila-republika/data/aktuality.json …).
+  - name: "cd_aktuality"
+    label: "Červený dvůr – aktuality"
+    files:
+      - name: "aktuality"
+        label: "Aktuality"
+        file: "cerveny-dvur/data/aktuality.json"
+        fields:
+          - label: "Aktuality"
+            name: "aktuality"
+            widget: "list"
+            add_to_top: true
+            summary: "{{fields.datum | date('D. M. YYYY')}} – {{fields.nadpis}}"
+            hint: "Na webu se řadí podle data (nejnovější první). Článek s datem v budoucnu se zobrazí až ten den."
+            fields:
+              - { label: "Nadpis", name: "nadpis", widget: "string" }
+              - { label: "Datum", name: "datum", widget: "datetime", date_format: "D. M. YYYY", time_format: false, format: "YYYY-MM-DD" }
+              - { label: "Perex (krátký úvod)", name: "perex", widget: "text", hint: "1–2 věty. Zobrazí se v náhledu, pod nadpisem článku a při sdílení na Facebooku." }
+              - { label: "Fotka", name: "foto", widget: "image", required: false, hint: "Na šířku, ideálně 1600 × 900 px" }
+              - { label: "Text článku", name: "text", widget: "markdown", buttons: ["bold", "italic", "link", "heading-two", "heading-three", "bulleted-list", "numbered-list", "quote"], editor_components: ["image"], required: false }
+              - { label: "Tlačítko pod článkem – text", name: "tlacitko", widget: "string", required: false, hint: "např. Rezervovat pobyt. Prázdné = bez tlačítka" }
+              - { label: "Tlačítko pod článkem – odkaz", name: "odkaz", widget: "string", required: false, hint: "např. rezervace.html, balicky.html nebo celá adresa https://…" }
+              - { label: "Publikovat", name: "publikovat", widget: "boolean", default: true, hint: "Vypnuto = koncept, na webu se nezobrazí" }
+              - { label: "Zobrazit na úvodní stránce", name: "na_uvod", widget: "boolean", default: false, hint: "Na úvodu resortu se ukážou max. 3 nejnovější zaškrtnuté. Když není zaškrtnutá žádná, sekce Aktuality se na úvodu nezobrazí." }
+              - { label: "Adresa článku (nepovinné)", name: "slug", widget: "string", required: false, hint: "Část adresy, např. vanocni-balicek. Prázdné = vytvoří se z nadpisu. Po zveřejnění už neměnit (rozbily by se sdílené odkazy)." }

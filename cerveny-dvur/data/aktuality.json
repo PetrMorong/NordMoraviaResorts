@@ -1,0 +1,16 @@
+{
+  "aktuality": [
+    {
+      "nadpis": "Polední menu nově od 159 Kč",
+      "slug": "poledni-menu-od-159-kc",
+      "datum": "2026-12-06",
+      "perex": "Ve všední dny vaříme polední menu s polévkou a hlavním jídlem, nově od 159 Kč. Přijďte k nám na oběd do Rapotína, nebo si ho nechte přivézt.",
+      "foto": "images/jidlo-zebra.webp",
+      "text": "Polední menu v Restauraci Červený dvůr podáváme **od pondělí do pátku**. Každý den je polévka a hlavní jídlo, nově **od 159 Kč**.\n\nAktuální nabídku na celý týden najdete v [digitálním menu](https://restaurace.resortcervenydvur.cz). Jídlo si můžete dát u nás, vzít s sebou, nebo objednat s rozvozem.\n\n- parkování zdarma přímo v areálu\n- bezbariérový vstup\n- dětský koutek",
+      "tlacitko": "O restauraci",
+      "odkaz": "restaurace.html",
+      "publikovat": true,
+      "na_uvod": true
+    }
+  ]
+}

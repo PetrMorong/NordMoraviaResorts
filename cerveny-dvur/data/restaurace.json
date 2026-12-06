@@ -2,13 +2,13 @@
   "hero_foto": "images/restaurace-interier.webp",
   "hero_vizualizace": false,
   "hero_nadpis": "Restaurace *Červený dvůr*",
-  "hero_perex": "Z kavárny je restaurace, která vaří celý den. Ve všední dny polední menu od 169 Kč, večer posezení u jídla a vína, o víkendu brunch.",
+  "hero_perex": "Z kavárny je restaurace, která vaří celý den. Ve všední dny polední menu od 159 Kč, večer posezení u jídla a vína, o víkendu brunch.",
   "menu_url": "https://restaurace.resortcervenydvur.cz/menu/section:jidelni-listek/hlavni-chody-666",
   "rezervace_url": "https://restaurace.resortcervenydvur.cz/booking",
   "rozvoz_url": "https://restaurace.resortcervenydvur.cz/",
   "duvody": [
     {
-      "nadpis": "Polední menu od 169 Kč",
+      "nadpis": "Polední menu od 159 Kč",
       "text": "Ve všední dny polévka a hlavní jídlo."
     },
     {

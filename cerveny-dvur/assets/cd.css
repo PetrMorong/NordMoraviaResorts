@@ -202,7 +202,9 @@ h1 em,h2 em{font-style:italic}
 .hdr .logo{display:flex;align-items:center;gap:12px;font-family:var(--disp);font-size:21px;line-height:1;white-space:nowrap}
 .hdr .logo img{height:34px}
 .hdr .logo small{display:block;font-family:var(--body);font-size:10px;letter-spacing:.2em;text-transform:uppercase;opacity:.7;margin-top:4px}
-.strip{position:relative;z-index:41;background:var(--red);color:#fff;text-align:center;font-size:14px;font-weight:500;padding:9px var(--pad)}
+.strip{position:relative;z-index:41;background:var(--red);color:#fff;text-align:center;font-size:14px;font-weight:500;line-height:20px;height:38px;padding:9px var(--pad);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* pruh má vždy jeden řádek (38 px) – hlavička je pod ním posunutá o přesně tolik (.has-strip .hdr) */
+@media (max-width:560px){.strip{font-size:12px;letter-spacing:-.01em;padding:9px 12px}}
 .strip a{border-bottom:1px solid rgba(255,255,255,.6)}
 .has-strip .hdr{top:38px}.has-strip .hdr.solid{top:0}
 .arch{border-radius:4px;outline:1px solid rgba(35,18,4,.12);outline-offset:10px}

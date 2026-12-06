@@ -217,3 +217,22 @@ Jeden web na Netlify, tři domény: `nordmoraviaresorts.cz` (NMR + Kouty), `reso
 Přepisy domén a staré adresy (301) jsou v `netlify.toml`. `scripts/domeny.mjs` při nasazení převede odkazy mezi weby, canonical, JSON-LD a sitemapy a vygeneruje `_redirects` (stránky resortů na NMR → 301 na doménu resortu). `assets/nmr-common.js` totéž dělá v prohlížeči pro odkazy vykreslené skripty. Na náhledech (deploy preview) a lokálně zůstává vše relativní.
 
 **Soft release (bez `DOMENY_RESORTU`):** stránky `/cerveny-dvur/` a `/vila-republika/` na nordmoraviaresorts.cz dostanou při nasazení hlavičku `X-Robots-Tag: noindex` (soubor `_headers`) a vypadnou ze sitemapy, aby Google nebral kopie jako duplicitu starých webů. Po zapnutí domén se to samo zruší.
+
+## Aktuality (blog) – všechny resorty
+
+Sdílená komponenta `assets/aktuality/aktuality.js` + `aktuality.css`. Běží na **Červeném dvoře**, na Vile a v Koutech se zapne stejně.
+
+- **Obsah:** `<resort>/data/aktuality.json`, v CMS *Červený dvůr – aktuality*. Článek = nadpis, datum, perex, fotka, text (markdown), volitelně tlačítko s odkazem.
+- **Publikovat** vypnuto = koncept. Článek s datem v budoucnu se ukáže až ten den (po dalším nasazení / načtení stránky).
+- **Zobrazit na úvodní stránce:** na úvodu resortu se ukážou max. 3 nejnovější zaškrtnuté. Žádný zaškrtnutý = sekce se na úvodu vůbec nezobrazí.
+- **Adresy:** seznam `aktuality.html`, článek `aktuality.html?clanek=<slug>` (slug z nadpisu, nebo vlastní v CMS). Článek si sám nastaví titulek, popis, og:image a JSON-LD `BlogPosting` (sdílení na Facebooku z prohlížeče funguje; roboti bez JavaScriptu vidí předgenerovaný seznam s perexy).
+- Měření: `cteni_aktuality` (s `clanek`).
+
+**Zapnutí na dalším resortu (Vila, Kouty):**
+1. `<resort>/data/aktuality.json` s `{"aktuality": []}`.
+2. V `admin/config.yml` zkopírovat blok `cd_aktuality` (jiné `name`, `label`, `file`).
+3. Stránka `<resort>/aktuality.html` (vzor `cerveny-dvur/aktuality.html` – hlavička s třídou `always`, v `<main>` jen `<section data-nmr-aktuality="seznam" data-resort="…">`).
+4. Na úvod `<section data-nmr-aktuality="uvod" hidden></section>` a skript `../assets/aktuality/aktuality.js`.
+5. Stránku přidat do `PAGES` v `scripts/prerender.mjs` a do `sitemap.xml`, odkaz do patičky.
+
+Vzhled bere z proměnných webu (`--navy --paper --red --ink --muted --line --disp --body`, Kouty `--ink --stone --sand`) a tříd `.wrap .kicker h2.title .btn`. Volitelné atributy: `data-limit`, `data-kicker`, `data-nadpis` (`*slovo*` = zvýraznění), `data-perex`, `data-src`, `data-stranka`.
