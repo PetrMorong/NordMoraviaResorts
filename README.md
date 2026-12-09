@@ -8,6 +8,7 @@ Statický web (HTML/CSS/JS) + Decap CMS + Netlify. Obsah je v JSON souborech a u
 /cerveny-dvur/           web Resortu Červený dvůr (cerveny-dvur/data/*.json) + restaurace.html, akce.html; rezervace = Previo (hotId 769376)
 /vila-republika/         web Vily Republika (vila-republika/data/*.json), rezervace = Previo (hotId 758539), wellness = Reservio
 /portal-vlastniku/       ukázka portálu vlastníků (prototyp, fiktivní data)
+/portal-vlastniku/vybaveni/  vybavení apartmánů – soupis, změny standardu, hlášení rozbitého (prototyp, pravidla dle čl. 7 smlouvy)
 /admin/                  Decap CMS pro celý web
 /netlify/functions/      dostupnost pro rezervace (místo pro napojení na Previo)
 /images/                 fotky úvodu; /images/uploads = nahrávání z CMS

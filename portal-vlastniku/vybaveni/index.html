@@ -1,0 +1,808 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vybavení apartmánů · Portál vlastníků · Nord Moravia Resorts</title>
+<meta name="description" content="Prototyp: soupis vybavení apartmánů, změny standardu a výměny rozbitého vybavení – pro vlastníky i provozní.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,500;1,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    color-scheme: dark;
+    --page:#14100d; --surface:#1e1814; --surface-2:#251e19; --surface-3:#2d251f;
+    --border:rgba(255,255,255,0.09); --border-strong:rgba(255,255,255,0.16);
+    --text-primary:#f3ede4; --text-secondary:#b8ada0; --muted:#8a7f74;
+    --accent:#c9a15a; --accent-soft:rgba(201,161,90,0.14);
+    --good:#2fbf4a; --good-bg:rgba(47,191,74,0.12);
+    --warn:#e0a63a; --warn-bg:rgba(224,166,58,0.14);
+    --critical:#e2554f; --critical-bg:rgba(226,85,79,0.14);
+    --info:#4f9bd6; --info-bg:rgba(79,155,214,0.14);
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--page);color:var(--text-primary);font-family:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh;font-size:14px}
+  .display{font-family:"Fraunces",Georgia,serif;font-style:italic;font-weight:500}
+  .wrap{max-width:1120px;margin:0 auto;padding:24px 20px 80px}
+  .tabular{font-variant-numeric:tabular-nums}
+  a{color:var(--accent)}
+  .topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px}
+  .brand{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .brand .mark{font-size:20px}
+  .badge{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#0f0d0b;background:var(--accent);padding:3px 9px;border-radius:20px;font-weight:600}
+  .badge.outline{background:transparent;color:var(--muted);border:1px solid var(--border)}
+  .link-btn{color:var(--text-secondary);font-size:13px;background:none;border:none;cursor:pointer;text-decoration:underline;text-underline-offset:3px;padding:0;font-family:inherit}
+  .link-btn:hover{color:var(--text-primary)}
+
+  /* login */
+  .login-shell{min-height:74vh;display:flex;align-items:center;justify-content:center}
+  .login-card{width:100%;max-width:460px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:32px 28px}
+  .login-card h1{font-size:30px;margin:4px 0 8px;line-height:1.15}
+  .lede{color:var(--text-secondary);font-size:14px;line-height:1.5;margin:0 0 22px}
+  .seg{display:grid;grid-template-columns:1fr 1fr;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:4px;margin-bottom:18px}
+  .seg button{background:none;border:none;color:var(--text-secondary);padding:9px;border-radius:7px;font-family:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
+  .seg button.on{background:var(--accent);color:#171310}
+  .field{margin-bottom:14px}
+  .field label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
+  .field select,.field input,.field textarea{width:100%;background:var(--surface-2);border:1px solid var(--border);color:var(--text-primary);border-radius:9px;padding:11px 12px;font-size:14px;font-family:inherit}
+  .field textarea{min-height:70px;resize:vertical}
+  .field select:focus,.field input:focus,.field textarea:focus{outline:1px solid var(--accent)}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:600px){.row2{grid-template-columns:1fr}}
+  .btn{background:var(--accent);color:#171310;border:none;border-radius:9px;padding:11px 16px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit}
+  .btn:hover{filter:brightness(1.06)}
+  .btn.full{width:100%}
+  .btn.ghost{background:transparent;color:var(--text-primary);border:1px solid var(--border-strong)}
+  .btn.small{padding:7px 11px;font-size:12.5px}
+  .btn.danger{background:var(--critical-bg);color:var(--critical);border:1px solid rgba(226,85,79,.35)}
+  .btn.ok{background:var(--good-bg);color:var(--good);border:1px solid rgba(47,191,74,.35)}
+  .note{font-size:12px;color:var(--muted);line-height:1.5}
+
+  /* header + tiles */
+  .unit-header{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:16px;margin-bottom:20px;padding-bottom:18px;border-bottom:1px solid var(--border)}
+  .unit-header h1{font-size:28px;margin:0 0 6px}
+  .meta{color:var(--text-secondary);font-size:13.5px;line-height:1.6}
+  .meta b{color:var(--text-primary);font-weight:600}
+  .hero{height:150px;border-radius:var(--radius);background:var(--surface-2) center/cover no-repeat;margin-bottom:20px;position:relative;overflow:hidden}
+  .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(20,16,13,.85),rgba(20,16,13,.1))}
+  .hero .cap{position:absolute;left:20px;bottom:16px;z-index:1;font-size:13px;color:var(--text-secondary)}
+  .hero .cap b{display:block;color:var(--text-primary);font-size:18px;margin-bottom:2px}
+  .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:22px}
+  @media(max-width:820px){.tiles{grid-template-columns:repeat(2,1fr)}}
+  .tile{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px}
+  .tile .k{font-size:11px;color:var(--muted);letter-spacing:.03em;text-transform:uppercase;margin-bottom:8px}
+  .tile .v{font-size:22px;font-weight:600}
+  .tile .v small{font-size:12.5px;color:var(--text-secondary);font-weight:500}
+  .meter{height:6px;background:var(--surface-3);border-radius:4px;margin-top:10px;overflow:hidden}
+  .meter i{display:block;height:100%;background:var(--accent);border-radius:4px}
+
+  .section{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:22px 22px;margin-bottom:18px}
+  .section h2{font-size:16px;margin:0 0 4px}
+  .section .sub{color:var(--text-secondary);font-size:13px;margin:0 0 16px;line-height:1.5}
+  .section.highlight{border-color:rgba(224,166,58,.45)}
+
+  .pill{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:20px;white-space:nowrap}
+  .pill .dot{width:6px;height:6px;border-radius:50%;background:currentColor}
+  .pill.ok{background:var(--good-bg);color:var(--good)}
+  .pill.warn{background:var(--warn-bg);color:var(--warn)}
+  .pill.bad{background:var(--critical-bg);color:var(--critical)}
+  .pill.info{background:var(--info-bg);color:var(--info)}
+  .pill.mut{background:var(--surface-3);color:var(--text-secondary)}
+
+  /* protocol banner */
+  .banner{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:14px 16px;border-radius:11px;margin-bottom:16px;font-size:13.5px;line-height:1.5}
+  .banner.ok{background:var(--good-bg);color:#bfe8c6}
+  .banner.warn{background:var(--warn-bg);color:#f1d9a8}
+
+  /* inventory */
+  .filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+  .chip{background:var(--surface-2);border:1px solid var(--border);color:var(--text-secondary);border-radius:20px;padding:6px 12px;font-size:12.5px;cursor:pointer;font-family:inherit}
+  .chip.on{background:var(--accent-soft);border-color:rgba(201,161,90,.5);color:var(--accent)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+  .item{background:var(--surface-2);border:1px solid var(--border);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+  .item .ph{aspect-ratio:4/3;background:var(--surface-3);display:flex;align-items:center;justify-content:center;color:var(--muted);position:relative}
+  .item .ph img{width:100%;height:100%;object-fit:cover}
+  .item .ph svg{width:44px;height:44px;opacity:.55}
+  .item .ph .nophoto{position:absolute;bottom:6px;right:8px;font-size:10.5px;color:var(--muted)}
+  .item .body{padding:10px 12px 12px;display:flex;flex-direction:column;gap:6px;flex:1}
+  .item .name{font-weight:600;font-size:13.5px;line-height:1.3}
+  .item .sm{font-size:12px;color:var(--muted)}
+  .item .tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:auto}
+  .item.new{border-color:rgba(201,161,90,.55)}
+
+  /* tables */
+  .tscroll{overflow-x:auto;margin:0 -4px}
+  table.t{width:100%;border-collapse:collapse;font-size:13px;min-width:640px}
+  table.t th{text-align:left;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;font-weight:600;padding:8px 6px;border-bottom:1px solid var(--border-strong)}
+  table.t td{padding:10px 6px;border-bottom:1px solid var(--border);vertical-align:top}
+  table.t td.num,table.t th.num{text-align:right;white-space:nowrap}
+  table.t td .sm{font-size:12px;color:var(--muted);margin-top:3px}
+  table.t tfoot td{font-weight:600;border-bottom:none}
+  .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+
+  /* proposals */
+  .proposal{background:var(--surface-2);border:1px solid rgba(224,166,58,.35);border-radius:12px;padding:16px;margin-bottom:10px}
+  .proposal h3{margin:0 0 6px;font-size:15px}
+  .proposal .p{color:var(--text-secondary);font-size:13px;line-height:1.5;margin:0 0 10px}
+  .proposal .foot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+
+  /* rule preview */
+  .outcome{border-radius:11px;padding:13px 15px;font-size:13px;line-height:1.55;margin:4px 0 14px;border:1px solid var(--border);background:var(--surface-2)}
+  .outcome b{color:var(--text-primary)}
+  .outcome.ok{border-color:rgba(47,191,74,.4)}
+  .outcome.warn{border-color:rgba(224,166,58,.45)}
+  .outcome.info{border-color:rgba(79,155,214,.45)}
+  .photo-prev{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .photo-prev img{width:64px;height:64px;object-fit:cover;border-radius:8px;border:1px solid var(--border)}
+  .thumb{width:42px;height:42px;object-fit:cover;border-radius:6px;border:1px solid var(--border);vertical-align:middle;margin-right:6px}
+
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px;border-bottom:1px solid var(--border);padding-bottom:10px}
+  .tabs button{background:none;border:none;color:var(--text-secondary);font-family:inherit;font-size:14px;font-weight:600;padding:8px 12px;border-radius:8px;cursor:pointer}
+  .tabs button.on{background:var(--surface-2);color:var(--text-primary)}
+  .tabs button .cnt{display:inline-block;min-width:18px;padding:1px 6px;border-radius:10px;background:var(--warn-bg);color:var(--warn);font-size:11px;margin-left:5px}
+
+  .rules{font-size:12.5px;color:var(--text-secondary);line-height:1.6}
+  .rules li{margin-bottom:4px}
+  .disclaimer{font-size:12px;color:var(--muted);text-align:center;margin-top:26px;line-height:1.5}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--surface-3);border:1px solid var(--border-strong);padding:11px 16px;border-radius:10px;font-size:13.5px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9;max-width:90vw}
+  .toast.on{opacity:1}
+  .checks{display:flex;gap:14px;flex-wrap:wrap;font-size:13.5px}
+  .checks label{display:flex;gap:6px;align-items:center;cursor:pointer;color:var(--text-primary);font-size:13.5px;margin:0}
+  .field .checks input{width:auto;padding:0;margin:0;accent-color:var(--accent)}
+  .empty{color:var(--muted);font-size:13px;padding:8px 0}
+
+  @media print{
+    :root{color-scheme:light}
+    body{background:#fff;color:#000}
+    .topbar,.no-print,.tabs,.filters,.acts,.btn,.link-btn{display:none!important}
+    .section,.tile,.item{background:#fff;border-color:#ccc;color:#000}
+    .item .ph{display:none}
+    .meta b,.tile .v{color:#000}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand">
+      <span class="mark display">Nord Moravia Resorts</span>
+      <span class="badge">Vybavení apartmánů</span>
+    </div>
+    <span style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+      <a href="../" class="link-btn">← Portál vlastníků</a>
+      <span class="badge outline">Prototyp · fiktivní data</span>
+    </span>
+  </div>
+
+  <!-- LOGIN -->
+  <div id="view-login" class="login-shell">
+    <div class="login-card">
+      <h1 class="display">Vybavení apartmánů</h1>
+      <p class="lede">Soupis vybavení každého apartmánu, změny standardu a výměny rozbitých věcí na jednom místě, pro všechny objekty sítě.</p>
+      <div class="seg" role="tablist">
+        <button id="role-owner" class="on" onclick="setRole('owner')">Vlastník</button>
+        <button id="role-admin" onclick="setRole('admin')">Provozní / správce</button>
+      </div>
+      <div class="field" id="login-unit-field">
+        <label for="login-unit">Jednotka</label>
+        <select id="login-unit"></select>
+      </div>
+      <div class="field" id="login-obj-field" style="display:none">
+        <label for="login-obj">Objekt</label>
+        <select id="login-obj"></select>
+      </div>
+      <div class="field">
+        <label for="pw">Heslo (v prototypu se neověřuje)</label>
+        <input id="pw" type="password" value="ukazka">
+      </div>
+      <button class="btn full" onclick="enter()">Vstoupit</button>
+      <p class="note" style="margin-top:16px">Klikací prototyp. Změny, které tu uděláte, se drží jen do obnovení stránky. Pravidla odpovídají návrhu čl. 7 Smlouvy o zajištění využití (limity jsou zatím zástupné).</p>
+    </div>
+  </div>
+
+  <!-- OWNER -->
+  <div id="view-owner" style="display:none"></div>
+
+  <!-- ADMIN -->
+  <div id="view-admin" style="display:none"></div>
+
+  <div class="disclaimer">Jména, ceny a události jsou vymyšlené a slouží jen k posouzení podoby portálu.</div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* =====================================================================
+   PRAVIDLA (návrh čl. 7 smlouvy – zástupné hodnoty, upravit dle finální smlouvy)
+   ===================================================================== */
+const RULES = {
+  rocniLimit: 5000,        // doplnění standardu bez souhlasu vlastníka, Kč vč. DPH / jednotka / kalendářní rok
+  limitPolozka: 3000,      // výměna rozbitého/opotřebeného bez výzvy, Kč vč. DPH / položka
+  lhutaNamitka: 14,        // dní na námitku k návrhu nad roční limit (pak tichý souhlas)
+  lhutaVyzva: 30,          // dní dle čl. 6 odst. 9 – výměna nad limit položky
+  drobneOpravyProvozovatel: 2500 // čl. 6 odst. 4 – drobné opravy hradí provozovatel do této částky ročně
+};
+const TODAY = new Date('2026-12-10');
+
+/* =====================================================================
+   OBJEKTY, STANDARDY, JEDNOTKY
+   ===================================================================== */
+const ICONS = {
+  'Kuchyňský kout':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 11h16v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+  'Obývací pokoj':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 12a2 2 0 0 1 4 0v3h10v-3a2 2 0 0 1 4 0v6H3z"/><path d="M6 10V8a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v2"/></svg>',
+  'Ložnice':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 18V8M21 18v-5a3 3 0 0 0-3-3H9v5"/><path d="M3 15h18"/><circle cx="6" cy="11.5" r="1.5"/></svg>',
+  'Předsíň':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="6" y="3" width="12" height="18" rx="1"/><circle cx="15" cy="12" r=".8" fill="currentColor"/></svg>',
+  'Koupelna / WC':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 12h16v2a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M6 12V6a2 2 0 0 1 4 0"/></svg>',
+  'Celý byt':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 11l9-7 9 7v9H3z"/><path d="M10 20v-5h4v5"/></svg>',
+  'Pokoj':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 18V8M21 18v-5a3 3 0 0 0-3-3H9v5"/><path d="M3 15h18"/></svg>'
+};
+
+// [místnost, položka, ks, orientační cena za ks]
+const STD_RAPOTIN = [
+ ['Kuchyňský kout','Kuchyňská linka',1,45000],['Kuchyňský kout','Lednice',1,7990],['Kuchyňský kout','Mikrovlnná trouba',1,2490],
+ ['Kuchyňský kout','Kávovar',1,3490],['Kuchyňský kout','Varná konvice',1,690],['Kuchyňský kout','Toastovač',1,590],
+ ['Kuchyňský kout','Hrnek na kávu',4,89],['Kuchyňský kout','Hrnek na čaj',4,89],['Kuchyňský kout','Sklenice na nealko',4,59],
+ ['Kuchyňský kout','Sklenice na sekt',4,79],['Kuchyňský kout','Sklenice na bílé víno',4,79],['Kuchyňský kout','Sklenice na červené víno',4,79],
+ ['Kuchyňský kout','Sklenice na whisky',4,79],['Kuchyňský kout','Talíř hluboký',4,99],['Kuchyňský kout','Talíř mělký',4,99],
+ ['Kuchyňský kout','Talíř dezertní',4,79],['Kuchyňský kout','Miska',4,69],['Kuchyňský kout','Příbory (sada)',4,149],
+ ['Kuchyňský kout','Pánev',2,490],['Kuchyňský kout','Kastrol s poklicí',3,390],['Kuchyňský kout','Vařečka',2,49],
+ ['Kuchyňský kout','Naběračka',1,79],['Kuchyňský kout','Sada nožů',1,690],['Kuchyňský kout','Otvírák na konzervy',1,99],
+ ['Kuchyňský kout','Otvírák na víno',1,149],['Kuchyňský kout','Struhadlo',1,129],['Kuchyňský kout','Prkénko',2,149],
+ ['Kuchyňský kout','Utěrka',4,59],['Kuchyňský kout','Dávkovač na prostředek na nádobí',1,149],['Kuchyňský kout','Solnička a pepřenka',1,149],
+ ['Kuchyňský kout','Odpadkový koš',1,349],
+ ['Obývací pokoj','Sedačka',1,14990],['Obývací pokoj','Deka na sedačku',1,490],['Obývací pokoj','Dekorativní polštář',4,249],
+ ['Obývací pokoj','Konferenční stolek',1,1990],['Obývací pokoj','Televize',1,6990],['Obývací pokoj','Ovladač k TV',1,390],
+ ['Obývací pokoj','Jídelní stůl',1,3490],['Obývací pokoj','Židle',4,1290],['Obývací pokoj','Prostírání na stůl',4,79],
+ ['Obývací pokoj','Komoda',1,3990],
+ ['Ložnice','Postel',1,8990],['Ložnice','Matrace',1,6990],['Ložnice','Chránič matrace',1,590],['Ložnice','Přehoz přes postel',1,990],
+ ['Ložnice','Polštář',4,349],['Ložnice','Malý polštář',2,249],['Ložnice','Peřina',4,890],['Ložnice','Povlečení (set)',4,690],
+ ['Ložnice','Prostěradlo',4,299],['Ložnice','Noční stolek',2,1290],['Ložnice','Sedací stolička před postelí',1,1490],
+ ['Předsíň','Věšák na bundy',1,790],['Předsíň','Sedací lavice',1,1990],['Předsíň','Lžíce na boty',1,59],
+ ['Předsíň','Předložka před vchodem do bytu',1,290],['Předsíň','Smetáček a lopatka',1,99],['Předsíň','Sušák na prádlo',1,690],
+ ['Koupelna / WC','Umyvadlo se skříňkou',1,6990],['Koupelna / WC','Zrcadlo',1,1490],['Koupelna / WC','Sprchová baterie',1,2990],
+ ['Koupelna / WC','WC',1,4990],['Koupelna / WC','WC štětka',1,199],['Koupelna / WC','Držák na toaletní papír',1,199],
+ ['Koupelna / WC','Dávkovač na mýdlo',1,199],['Koupelna / WC','Dávkovač na mýdlo a šampon',1,349],['Koupelna / WC','Fén',1,690],
+ ['Koupelna / WC','Odpadkový koš',1,249],['Koupelna / WC','Předložka ke sprchovému koutu',4,199],['Koupelna / WC','Ručník na ruce',4,149],
+ ['Celý byt','Stropní světlo',3,1290],['Celý byt','Garnýž dvojitá',3,690],['Celý byt','Závěs',6,490],['Celý byt','Záclona',6,290],
+ ['Celý byt','Koberec',2,1490],['Celý byt','Lapička',2,149],['Celý byt','Drobné dekorace',1,500]
+];
+const STD_VILA = STD_RAPOTIN.filter(r => !['Sklenice na whisky','Sedací stolička před postelí','Drobné dekorace'].includes(r[1]))
+  .concat([['Kuchyňský kout','Myčka nádobí',1,8990],['Obývací pokoj','Rozkládací křeslo',1,5990]]);
+const STD_KOUTY = [
+ ['Kuchyňský kout','Kuchyňský kout s lednicí',1,38000],['Kuchyňský kout','Varná konvice',1,690],['Kuchyňský kout','Kávovar na kapsle',1,2490],
+ ['Kuchyňský kout','Hrnek',4,89],['Kuchyňský kout','Sklenice',4,59],['Kuchyňský kout','Sklenice na víno',4,79],['Kuchyňský kout','Talíř',4,99],
+ ['Kuchyňský kout','Příbory (sada)',4,149],
+ ['Pokoj','Postel s matrací',1,15990],['Pokoj','Peřina a polštář (set)',2,1190],['Pokoj','Povlečení (set)',4,690],['Pokoj','Noční stolek',2,1290],
+ ['Pokoj','Šatní skříň',1,6990],['Pokoj','Televize',1,6990],['Pokoj','Křeslo',1,4990],['Pokoj','Stolek',1,1990],
+ ['Koupelna / WC','Fén',1,690],['Koupelna / WC','Zrcadlo s osvětlením',1,2990],['Koupelna / WC','Dávkovač mýdla a šamponu',1,349],
+ ['Koupelna / WC','Osuška',4,299],['Koupelna / WC','Ručník',4,149],['Koupelna / WC','Předložka',2,199],
+ ['Celý byt','Zatemňovací závěs',2,1490],['Celý byt','Svítidla',3,1290]
+];
+
+const OBJECTS = {
+  rapotin:{ id:'rapotin', name:'Resort Červený dvůr', place:'Rapotín, Výzkumníků 267', img:'../../images/cd-apartman.webp',
+    model:'najem', modelLabel:'Garantovaná úplata (smlouva o zajištění využití)', payoutLabel:'úplaty', std:STD_RAPOTIN },
+  vila:{ id:'vila', name:'Vila Republika', place:'Velké Losiny', img:'../../images/vr-apartman.webp',
+    model:'najem', modelLabel:'Smlouva o zajištění využití', payoutLabel:'úplaty', std:STD_VILA },
+  kouty:{ id:'kouty', name:'Wellness Hotel Soutok Kouty', place:'Kouty nad Desnou · provoz od 2028', img:'',
+    model:'pool', modelLabel:'Pool – podíl na výsledku', payoutLabel:'výplaty z poolu', std:STD_KOUTY }
+};
+
+const UNITS = [
+  {id:'267/1', obj:'rapotin', owner:'Manželé Ukázkovi', since:'2026-11-12', protocol:'2026-11-14'},
+  {id:'267/2', obj:'rapotin', owner:'Ing. Jana Vzorová', since:'2026-11-12', protocol:'2026-11-15'},
+  {id:'267/3', obj:'rapotin', owner:'Investice Příklad s.r.o.', since:'2026-11-20', protocol:'2026-11-21'},
+  {id:'267/4', obj:'rapotin', owner:'Tomáš Fiktivní', since:'2026-12-08', protocol:null},
+  {id:'Apartmán 1', obj:'vila', owner:'Petra Demo', since:'2025-06-01', protocol:'2025-06-01'},
+  {id:'Apartmán 2', obj:'vila', owner:'Karel Ukázka', since:'2025-06-01', protocol:'2025-06-02'},
+  {id:'Apartmán 5', obj:'vila', owner:'Manželé Testovi', since:'2025-07-01', protocol:'2025-07-01'},
+  {id:'131/9', obj:'kouty', owner:'Budoucí vlastník (rezervace)', since:'2028-06-01', protocol:null},
+  {id:'131/12', obj:'kouty', owner:'Budoucí vlastník (rezervace)', since:'2028-06-01', protocol:null}
+];
+
+/* inventář = standard objektu + odchylky per jednotka */
+const INV = {};
+UNITS.forEach(u => {
+  INV[u.id] = OBJECTS[u.obj].std.map((r,i) => ({ key:u.id+'#'+i, room:r[0], name:r[1], ks:r[2], price:r[3],
+    owner:'vlastnik', state:'ok', added:u.since, photo:null }));
+  INV[u.id].push({ key:u.id+'#prov1', room:'Celý byt', name:'Informační kniha pro hosty', ks:1, price:0, owner:'provozovatel', state:'ok', added:u.since, photo:null });
+  if (u.obj==='rapotin') INV[u.id].push({ key:u.id+'#prov2', room:'Celý byt', name:'Přímotop', ks:1, price:0, owner:'provozovatel', state:'ok', added:u.since, photo:null });
+});
+INV['267/1'].find(i=>i.name==='Varná konvice').state='vymeneno';
+INV['267/2'].find(i=>i.name==='Sedačka').state='poskozeno';
+INV['Apartmán 2'].find(i=>i.name==='Kávovar').state='vymeneno';
+
+/* =====================================================================
+   UDÁLOSTI (změny standardu, hlášení, výměny)
+   typ: doplneni | vymena | oprava | skoda_host
+   stav: k_zapocteni | zapocteno | navrh | souhlas | namitka | vymahani | uhrazeno_hostem | vyzva | provozovatel
+   ===================================================================== */
+let seq = 100;
+const EVENTS = [];
+function ev(o){ const e=Object.assign({id:++seq, photos:[]}, o); if(e.stav==='navrh') e.nadLimit=true; EVENTS.push(e); }
+
+// Rapotín – hromadné doplnění žehličky (v limitu)
+['267/1','267/2','267/3'].forEach(u => ev({unit:u, date:'2026-11-28', typ:'doplneni', item:'Žehlička + žehlicí prkno', room:'Předsíň', ks:1, cena:1290,
+  duvod:'Za první 2 týdny provozu 7 požadavků hostů na recepci.', stav:'zapocteno', mesic:'11/2026', doklad:'FV-2026-1182 (Alza.cz)', batch:'B1'}));
+// Rapotín – návrh nad limit (smart TV)
+['267/1','267/2','267/3'].forEach(u => ev({unit:u, date:'2026-12-05', typ:'doplneni', item:'Chytrá TV 43" (náhrada stávající TV)', room:'Obývací pokoj', ks:1, cena:7990,
+  duvod:'Hosté opakovaně chtějí Netflix/YouTube; stávající TV aplikace nemá. 4 zmínky v recenzích na Booking.com.', stav: u==='267/3'?'souhlas':'navrh',
+  deadline:'2026-12-19', doklad:'odhad – nabídka Datart', batch:'B2', nadLimit:true}));
+// 267/1 – opotřebení konvice (pod limit položky)
+ev({unit:'267/1', date:'2026-12-02', typ:'vymena', item:'Varná konvice', room:'Kuchyňský kout', ks:1, cena:690, duvod:'Netěsní, přestala vypínat. Běžné opotřebení.', stav:'k_zapocteni', mesic:'12/2026', doklad:'FV-2026-1240 (Alza.cz)'});
+// 267/1 – rozbité sklenice hostem, uhrazeno z kauce
+ev({unit:'267/1', date:'2026-11-30', typ:'skoda_host', item:'Sklenice na červené víno', room:'Kuchyňský kout', ks:2, cena:158, duvod:'Rozbito hostem, rezervace #8841.', stav:'uhrazeno_hostem', doklad:'stržen z kauce'});
+// 267/2 – sedačka poškozená hostem, vymáhání
+ev({unit:'267/2', date:'2026-12-07', typ:'skoda_host', item:'Sedačka', room:'Obývací pokoj', ks:1, cena:3500, duvod:'Propálený potah (cigareta), rezervace přes Booking.com #4519. Uplatněn nárok na náhradu škody.', stav:'vymahani', doklad:'odhad čištění/výměny potahu'});
+// 267/3 – drobná oprava hradí provozovatel
+ev({unit:'267/3', date:'2026-12-03', typ:'oprava', item:'Sprchová baterie', room:'Koupelna / WC', ks:1, cena:450, duvod:'Výměna těsnění, kapala.', stav:'provozovatel', doklad:'interní práce údržby'});
+// Vila – kávovar opotřebení
+ev({unit:'Apartmán 2', date:'2026-10-14', typ:'vymena', item:'Kávovar', room:'Kuchyňský kout', ks:1, cena:3490, duvod:'Po 16 měsících provozu nefunkční čerpadlo, oprava nerentabilní.', stav:'zapocteno', mesic:'11/2026', doklad:'FV-2026-1033 (Datart)', note:'Nad limit položky → výzva dle čl. 6 odst. 9, vlastník odsouhlasil.'});
+// Vila – hromadně sušák
+['Apartmán 1','Apartmán 2','Apartmán 5'].forEach(u => ev({unit:u, date:'2026-09-20', typ:'doplneni', item:'Sušák na lyžáky a boty', room:'Předsíň', ks:1, cena:890, duvod:'Zimní sezóna – hosté nemají kde sušit vybavení.', stav:'zapocteno', mesic:'10/2026', doklad:'FV-2026-0911 (Hornbach)', batch:'B0'}));
+
+/* =====================================================================
+   POMOCNÉ
+   ===================================================================== */
+const fmt = n => (Math.round(n)).toLocaleString('cs-CZ') + ' Kč';
+const d = s => { if(!s) return '–'; const x=new Date(s); return x.getDate()+'. '+(x.getMonth()+1)+'. '+x.getFullYear(); };
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const unitById = id => UNITS.find(u=>u.id===id);
+const objOf = id => OBJECTS[unitById(id).obj];
+const daysLeft = s => Math.ceil((new Date(s) - TODAY)/86400000);
+const addDays = (n) => { const x=new Date(TODAY); x.setDate(x.getDate()+n); return x.toISOString().slice(0,10); };
+const nextMonth = () => { const x=new Date(TODAY); return (x.getMonth()+1)+'/'+x.getFullYear(); };
+function toast(t){ const el=document.getElementById('toast'); el.textContent=t; el.classList.add('on'); clearTimeout(toast._t); toast._t=setTimeout(()=>el.classList.remove('on'),2600); }
+
+function usedLimit(unit, year){
+  return EVENTS.filter(e=>e.unit===unit && e.typ==='doplneni' && e.date.startsWith(String(year))
+    && ['k_zapocteni','zapocteno','souhlas'].includes(e.stav) && !e.nadLimit).reduce((s,e)=>s+e.cena*e.ks,0);
+}
+function usedOpravy(unit, year){
+  return EVENTS.filter(e=>e.unit===unit && e.typ==='oprava' && e.stav==='provozovatel' && e.date.startsWith(String(year))).reduce((s,e)=>s+e.cena*e.ks,0);
+}
+function ownerPays(e){ return ['k_zapocteni','zapocteno','souhlas'].includes(e.stav) ? e.cena*e.ks : 0; }
+
+const STAV = {
+  k_zapocteni:['warn','Strhne se z příští '],
+  zapocteno:['ok','Strženo'],
+  navrh:['warn','Čeká na vyjádření vlastníka'],
+  souhlas:['ok','Odsouhlaseno'],
+  namitka:['bad','Vlastník vznesl námitku – nepořizuje se'],
+  vymahani:['info','Vymáháme po hostovi'],
+  uhrazeno_hostem:['ok','Uhradil host – vlastník neplatí'],
+  vyzva:['warn','Výzva vlastníkovi (čl. 6 odst. 9)'],
+  provozovatel:['mut','Hradí provozovatel (drobná oprava)']
+};
+function stavPill(e){
+  const o = objOf(e.unit); const [c,t] = STAV[e.stav];
+  let txt = t;
+  if (e.stav==='k_zapocteni') txt = t + o.payoutLabel;
+  if (e.stav==='zapocteno') txt = 'Strženo z ' + o.payoutLabel + (e.mesic?' '+e.mesic:'');
+  if (e.stav==='navrh' && e.deadline) txt += ' · zbývá ' + Math.max(0,daysLeft(e.deadline)) + ' dní';
+  if (e.stav==='vyzva' && e.deadline) txt += ' · do ' + d(e.deadline);
+  return `<span class="pill ${c}"><span class="dot"></span>${esc(txt)}</span>`;
+}
+const TYP = {doplneni:'Doplnění standardu', vymena:'Výměna', oprava:'Oprava', skoda_host:'Škoda způsobená hostem'};
+
+/* =====================================================================
+   LOGIN
+   ===================================================================== */
+let ROLE='owner', CUR_UNIT=null, CUR_OBJ='all', ROOM_FILTER='Vše', ADMIN_TAB='hlaseni', OWNER_TAB='soupis';
+function initLogin(){
+  const s=document.getElementById('login-unit');
+  s.innerHTML = Object.values(OBJECTS).map(o => `<optgroup label="${esc(o.name)}">` +
+    UNITS.filter(u=>u.obj===o.id).map(u=>`<option value="${esc(u.id)}">${esc(u.id)} · ${esc(u.owner)}</option>`).join('') + '</optgroup>').join('');
+  const so=document.getElementById('login-obj');
+  so.innerHTML = '<option value="all">Všechny objekty</option>' + Object.values(OBJECTS).map(o=>`<option value="${o.id}">${esc(o.name)}</option>`).join('');
+}
+function setRole(r){
+  ROLE=r;
+  document.getElementById('role-owner').classList.toggle('on', r==='owner');
+  document.getElementById('role-admin').classList.toggle('on', r==='admin');
+  document.getElementById('login-unit-field').style.display = r==='owner'?'':'none';
+  document.getElementById('login-obj-field').style.display = r==='admin'?'':'none';
+}
+function enter(){
+  document.getElementById('view-login').style.display='none';
+  if (ROLE==='owner'){ CUR_UNIT=document.getElementById('login-unit').value; ROOM_FILTER='Vše'; OWNER_TAB='soupis'; renderOwner(); document.getElementById('view-owner').style.display=''; }
+  else { CUR_OBJ=document.getElementById('login-obj').value; renderAdmin(); document.getElementById('view-admin').style.display=''; }
+  window.scrollTo(0,0);
+}
+function logout(){
+  ['view-owner','view-admin'].forEach(id=>document.getElementById(id).style.display='none');
+  document.getElementById('view-login').style.display='';
+}
+
+/* =====================================================================
+   VLASTNÍK
+   ===================================================================== */
+function renderOwner(){
+  const u=unitById(CUR_UNIT), o=OBJECTS[u.obj], inv=INV[u.id], year=TODAY.getFullYear();
+  const evs=EVENTS.filter(e=>e.unit===u.id).sort((a,b)=>b.date.localeCompare(a.date));
+  const pending=evs.filter(e=>e.stav==='navrh' || e.stav==='vyzva');
+  const used=usedLimit(u.id, year);
+  const nextDeduct=evs.filter(e=>e.stav==='k_zapocteni' || e.stav==='souhlas').reduce((s,e)=>s+e.cena*e.ks,0);
+  const ownItems=inv.filter(i=>i.owner==='vlastnik');
+  const rooms=['Vše', ...new Set(inv.map(i=>i.room))];
+
+  let h = `
+  <div class="unit-header">
+    <div>
+      <h1 class="display">${esc(o.name)} · ${esc(u.id)}</h1>
+      <div class="meta">${esc(u.owner)} · ${esc(o.place)}<br>Model: <b>${esc(o.modelLabel)}</b></div>
+    </div>
+    <div class="no-print" style="display:flex;gap:14px;align-items:center">
+      <button class="btn ghost small" onclick="window.print()">Stáhnout výpis (PDF)</button>
+      <button class="link-btn" onclick="logout()">Odhlásit</button>
+    </div>
+  </div>
+  ${o.img?`<div class="hero no-print" style="background-image:url('${o.img}')"><div class="cap"><b>Soupis vybavení vašeho apartmánu</b>Vede se jen tady v portálu, ne v papírové smlouvě (čl. 7 smlouvy).</div></div>`:''}
+  <div class="tiles">
+    <div class="tile"><div class="k">Položek ve vybavení</div><div class="v tabular">${ownItems.length}<small> · ${ownItems.reduce((s,i)=>s+i.ks,0)} ks</small></div></div>
+    <div class="tile"><div class="k">Roční limit doplnění ${year}</div><div class="v tabular">${fmt(used)}<small> z ${fmt(RULES.rocniLimit)}</small></div><div class="meter"><i style="width:${Math.min(100,used/RULES.rocniLimit*100)}%"></i></div></div>
+    <div class="tile"><div class="k">Strhne se z příští ${esc(o.payoutLabel)}</div><div class="v tabular">${fmt(nextDeduct)}</div></div>
+    <div class="tile"><div class="k">Čeká na vaše vyjádření</div><div class="v tabular">${pending.length}</div></div>
+  </div>`;
+
+  if (pending.length){
+    h += `<div class="section highlight"><h2>Čeká na vaše vyjádření</h2>
+    <p class="sub">Návrhy nad roční limit. Když se do ${RULES.lhutaNamitka} dní nevyjádříte, platí, že souhlasíte (tichý souhlas dle čl. 7 odst. 2 písm. b). Upozornění vám přišlo i e-mailem.</p>
+    ${pending.map(e=>`<div class="proposal">
+      <h3>${esc(e.item)} · ${fmt(e.cena*e.ks)}</h3>
+      <p class="p"><b>Proč:</b> ${esc(e.duvod)}<br><b>Cena:</b> ${esc(e.doklad||'')}</p>
+      <div class="foot">${stavPill(e)}
+        <span class="acts" style="margin-top:0">
+          <button class="btn ok small" onclick="ownerDecide(${e.id},'souhlas')">Souhlasím</button>
+          <button class="btn danger small" onclick="ownerDecide(${e.id},'namitka')">Nesouhlasím</button>
+        </span></div>
+    </div>`).join('')}</div>`;
+  }
+
+  h += `<div class="tabs no-print">
+    <button class="${OWNER_TAB==='soupis'?'on':''}" onclick="OWNER_TAB='soupis';renderOwner()">Soupis vybavení</button>
+    <button class="${OWNER_TAB==='zmeny'?'on':''}" onclick="OWNER_TAB='zmeny';renderOwner()">Změny a výměny</button>
+    <button class="${OWNER_TAB==='vyuctovani'?'on':''}" onclick="OWNER_TAB='vyuctovani';renderOwner()">Vyúčtování</button>
+  </div>`;
+
+  if (OWNER_TAB==='soupis'){
+    h += `<div class="section"><h2>Soupis vybavení</h2>
+      <p class="sub">Aktuální stav vybavení vašeho apartmánu. Položky označené „provozovatel“ jsou majetek správce a nejsou součástí vybavení bytu.</p>
+      ${u.protocol ? `<div class="banner ok"><span>Výchozí soupis jste potvrdili při předání <b>${d(u.protocol)}</b>. Od té doby se mění jen postupem dle čl. 7, historie je v záložce „Změny a výměny“.</span></div>`
+        : `<div class="banner warn"><span><b>Předávací protokol zatím nemáte potvrzený.</b> Zkontrolujte prosím soupis a fotky. Potvrzením souhlasíte, že takto byl apartmán předán (čl. 6 odst. 2).</span><button class="btn small" onclick="confirmProtocol()">Potvrdit soupis</button></div>`}
+      <div class="filters no-print">${rooms.map(r=>`<button class="chip ${ROOM_FILTER===r?'on':''}" onclick="ROOM_FILTER='${esc(r)}';renderOwner()">${esc(r)}</button>`).join('')}</div>
+      <div class="grid">${inv.filter(i=>ROOM_FILTER==='Vše'||i.room===ROOM_FILTER).map(itemCard).join('')}</div>
+    </div>`;
+  }
+  if (OWNER_TAB==='zmeny'){
+    h += `<div class="section"><h2>Změny a výměny</h2>
+      <p class="sub">Vše, co se ve vybavení změnilo – s důvodem, cenou a dokladem. Škody, které uhradí host, se vám neúčtují.</p>
+      ${eventsTable(evs,false)}</div>`;
+  }
+  if (OWNER_TAB==='vyuctovani'){
+    const charged=evs.filter(e=>ownerPays(e)>0);
+    const tot=charged.reduce((s,e)=>s+ownerPays(e),0);
+    h += `<div class="section"><h2>Vyúčtování vybavení</h2>
+      <p class="sub">Částky se započítávají proti ${esc(o.payoutLabel)} v nejbližším výplatním termínu, za pořizovací cenu bez přirážky (čl. 7 odst. 4).</p>
+      ${charged.length?`<div class="tscroll"><table class="t"><thead><tr><th>Datum</th><th>Položka</th><th>Doklad</th><th>Započteno</th><th class="num">Částka</th></tr></thead><tbody>
+      ${charged.map(e=>`<tr><td>${d(e.date)}</td><td>${esc(e.item)}<div class="sm">${TYP[e.typ]}</div></td><td>${esc(e.doklad||'–')}</td><td>${e.stav==='zapocteno'?esc(e.mesic):'příští výplata'}</td><td class="num tabular">${fmt(ownerPays(e))}</td></tr>`).join('')}
+      </tbody><tfoot><tr><td colspan="4">Celkem</td><td class="num tabular">${fmt(tot)}</td></tr></tfoot></table></div>`:'<div class="empty">Zatím nic.</div>'}
+    </div>`;
+  }
+  document.getElementById('view-owner').innerHTML=h;
+}
+function itemCard(i){
+  const st = {ok:'', vymeneno:'<span class="pill ok">Vyměněno</span>', poskozeno:'<span class="pill bad">Poškozeno – řeší se</span>', chybi:'<span class="pill bad">Chybí</span>', nove:'<span class="pill warn">Nově doplněno</span>'}[i.state]||'';
+  return `<div class="item ${i.state==='nove'?'new':''}">
+    <div class="ph">${i.photo?`<img src="${i.photo}" alt="">`:(ICONS[i.room]||ICONS['Celý byt'])+'<span class="nophoto">foto doplní provoz</span>'}</div>
+    <div class="body"><div class="name">${esc(i.name)}</div>
+      <div class="sm">${esc(i.room)} · ${i.ks} ks</div>
+      <div class="tags">${i.owner==='provozovatel'?'<span class="pill mut">Provozovatel</span>':''}${st}</div>
+    </div></div>`;
+}
+function eventsTable(evs, admin){
+  if(!evs.length) return '<div class="empty">Zatím žádné změny.</div>';
+  return `<div class="tscroll"><table class="t"><thead><tr><th>Datum</th>${admin?'<th>Jednotka</th>':''}<th>Co</th><th>Důvod</th><th class="num">Cena</th><th>Stav</th></tr></thead><tbody>
+  ${evs.map(e=>`<tr>
+    <td>${d(e.date)}</td>
+    ${admin?`<td>${esc(e.unit)}<div class="sm">${esc(objOf(e.unit).name)}</div></td>`:''}
+    <td>${e.photos.map(p=>`<img class="thumb" src="${p}" alt="">`).join('')}<b>${esc(e.item)}</b>${e.ks>1?' · '+e.ks+' ks':''}<div class="sm">${TYP[e.typ]} · ${esc(e.room)}</div></td>
+    <td>${esc(e.duvod)}${e.note?`<div class="sm">${esc(e.note)}</div>`:''}<div class="sm">Doklad: ${esc(e.doklad||'–')}</div></td>
+    <td class="num tabular">${fmt(e.cena*e.ks)}</td>
+    <td>${stavPill(e)}${admin?adminActions(e):''}</td>
+  </tr>`).join('')}</tbody></table></div>`;
+}
+function ownerDecide(id, s){
+  const e=EVENTS.find(x=>x.id===id);
+  if (e.stav==='vyzva'){ e.stav = s==='souhlas'?'k_zapocteni':'namitka'; }
+  else e.stav=s;
+  if (s==='souhlas'){ const it=INV[e.unit].find(i=>i.name===e.item); if(!it && e.typ==='doplneni') addInvItem(e); }
+  toast(s==='souhlas'?'Děkujeme, souhlas uložen.':'Námitka uložena, položka se nepořídí.');
+  renderOwner();
+}
+function confirmProtocol(){ unitById(CUR_UNIT).protocol=TODAY.toISOString().slice(0,10); toast('Soupis potvrzen. Děkujeme.'); renderOwner(); }
+function addInvItem(e){
+  INV[e.unit].push({key:e.unit+'#e'+e.id, room:e.room, name:e.item, ks:e.ks, price:e.cena, owner:'vlastnik', state:'nove', added:e.date, photo:e.photos[0]||null});
+}
+
+/* =====================================================================
+   PROVOZNÍ / SPRÁVCE
+   ===================================================================== */
+let FORM_PHOTOS=[];
+function adminUnits(){ return UNITS.filter(u=>CUR_OBJ==='all'||u.obj===CUR_OBJ); }
+function renderAdmin(){
+  const units=adminUnits(), ids=units.map(u=>u.id);
+  const evs=EVENTS.filter(e=>ids.includes(e.unit)).sort((a,b)=>b.date.localeCompare(a.date));
+  const open=evs.filter(e=>['vymahani','vyzva','navrh'].includes(e.stav));
+  const toDeduct=evs.filter(e=>['k_zapocteni','souhlas'].includes(e.stav));
+  const objName = CUR_OBJ==='all'?'Všechny objekty':OBJECTS[CUR_OBJ].name;
+
+  let h=`<div class="unit-header">
+    <div><h1 class="display">Vybavení · ${esc(objName)}</h1>
+    <div class="meta">Pohled provozní / správce · ${units.length} jednotek</div></div>
+    <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+      <div class="field" style="margin:0;min-width:200px"><select onchange="CUR_OBJ=this.value;renderAdmin()">
+        <option value="all" ${CUR_OBJ==='all'?'selected':''}>Všechny objekty</option>
+        ${Object.values(OBJECTS).map(o=>`<option value="${o.id}" ${CUR_OBJ===o.id?'selected':''}>${esc(o.name)}</option>`).join('')}
+      </select></div>
+      <button class="link-btn" onclick="logout()">Odhlásit</button>
+    </div></div>
+  <div class="tiles">
+    <div class="tile"><div class="k">Otevřené případy</div><div class="v tabular">${open.length}</div></div>
+    <div class="tile"><div class="k">Vymáháme po hostech</div><div class="v tabular">${fmt(evs.filter(e=>e.stav==='vymahani').reduce((s,e)=>s+e.cena*e.ks,0))}</div></div>
+    <div class="tile"><div class="k">Čeká na vlastníky</div><div class="v tabular">${evs.filter(e=>e.stav==='navrh'||e.stav==='vyzva').length}</div></div>
+    <div class="tile"><div class="k">K započtení ${nextMonth()}</div><div class="v tabular">${fmt(toDeduct.reduce((s,e)=>s+e.cena*e.ks,0))}</div></div>
+  </div>
+  <div class="tabs">
+    <button class="${ADMIN_TAB==='hlaseni'?'on':''}" onclick="setAdminTab('hlaseni')">Nahlásit rozbité / chybějící</button>
+    <button class="${ADMIN_TAB==='standard'?'on':''}" onclick="setAdminTab('standard')">Doplnit do všech apartmánů</button>
+    <button class="${ADMIN_TAB==='pripady'?'on':''}" onclick="setAdminTab('pripady')">Případy${open.length?`<span class="cnt">${open.length}</span>`:''}</button>
+    <button class="${ADMIN_TAB==='zapocteni'?'on':''}" onclick="setAdminTab('zapocteni')">Započtení</button>
+    <button class="${ADMIN_TAB==='soupisy'?'on':''}" onclick="setAdminTab('soupisy')">Soupisy</button>
+  </div>`;
+
+  if (ADMIN_TAB==='hlaseni') h += hlaseniForm(units);
+  if (ADMIN_TAB==='standard') h += standardForm();
+  if (ADMIN_TAB==='pripady') h += `<div class="section"><h2>Případy</h2><p class="sub">Všechna hlášení a změny. Otevřené případy posuňte tlačítky – vlastník stav vidí hned v portálu.</p>${eventsTable(evs,true)}</div>`;
+  if (ADMIN_TAB==='zapocteni') h += zapocteniView(units);
+  if (ADMIN_TAB==='soupisy') h += soupisyView(units);
+  h += rulesBox();
+  document.getElementById('view-admin').innerHTML=h;
+  if (ADMIN_TAB==='hlaseni') { fillItems(); updateOutcome(); }
+  if (ADMIN_TAB==='standard') updateStdPreview();
+}
+function setAdminTab(t){ ADMIN_TAB=t; FORM_PHOTOS=[]; renderAdmin(); }
+
+function hlaseniForm(units){
+  return `<div class="section"><h2>Nahlásit rozbité nebo chybějící vybavení</h2>
+  <p class="sub">Vyplníte na mobilu přímo v apartmánu. Portál podle pravidel ve smlouvě sám určí, kdo to platí a co se stane dál.</p>
+  <div class="row2">
+    <div class="field"><label>Jednotka</label><select id="f-unit" onchange="fillItems();updateOutcome()">${units.map(u=>`<option value="${esc(u.id)}">${esc(OBJECTS[u.obj].name)} · ${esc(u.id)}</option>`).join('')}</select></div>
+    <div class="field"><label>Položka ze soupisu</label><select id="f-item" onchange="itemChanged()"></select></div>
+  </div>
+  <div class="field" id="f-newname-wrap" style="display:none"><label>Název nové položky</label><input id="f-newname" placeholder="např. Odkapávač na nádobí" oninput="updateOutcome()"></div>
+  <div class="field"><label>Co se stalo</label><select id="f-cause" onchange="updateOutcome()">
+    <option value="host">Rozbil / poškodil host</option>
+    <option value="opotrebeni">Běžné opotřebení – nefunkční, nutná výměna</option>
+    <option value="ztraceno">Ztraceno / zmizelo (host neznámý)</option>
+    <option value="oprava">Stačí oprava (ne výměna)</option>
+    <option value="chybi">Chybí od předání / zapomněli jsme doplnit</option>
+  </select></div>
+  <div class="row2">
+    <div class="field"><label>Počet kusů</label><input id="f-ks" type="number" min="1" value="1" oninput="updateOutcome()"></div>
+    <div class="field"><label>Cena náhrady / opravy za kus (Kč vč. DPH)</label><input id="f-cena" type="number" min="0" step="10" oninput="updateOutcome()"></div>
+  </div>
+  <div class="row2">
+    <div class="field"><label>Rezervace / host (u škody hostem)</label><input id="f-rez" placeholder="např. Booking #4519"></div>
+    <div class="field"><label>Doklad / odkud koupíme</label><input id="f-doklad" placeholder="např. Alza – odkaz nebo č. faktury"></div>
+  </div>
+  <div class="field"><label>Popis</label><textarea id="f-popis" placeholder="Co přesně je rozbité, kdy se zjistilo…"></textarea></div>
+  <div class="field"><label>Fotky (doporučeno – vidí je vlastník)</label><input id="f-photo" type="file" accept="image/*" capture="environment" multiple onchange="addPhotos(this)"><div class="photo-prev" id="f-prev"></div></div>
+  <div id="f-outcome" class="outcome"></div>
+  <button class="btn" onclick="submitHlaseni()">Uložit hlášení</button>
+  </div>`;
+}
+function fillItems(){
+  const u=document.getElementById('f-unit').value;
+  const s=document.getElementById('f-item');
+  const rooms=[...new Set(INV[u].map(i=>i.room))];
+  s.innerHTML = rooms.map(r=>`<optgroup label="${esc(r)}">`+INV[u].filter(i=>i.room===r).map(i=>`<option value="${esc(i.key)}">${esc(i.name)}${i.owner==='provozovatel'?' (provozovatel)':''}</option>`).join('')+'</optgroup>').join('')
+    + '<option value="__new">+ Položka, která v soupisu není…</option>';
+  itemChanged();
+}
+function itemChanged(){
+  const u=document.getElementById('f-unit').value, k=document.getElementById('f-item').value;
+  document.getElementById('f-newname-wrap').style.display = k==='__new'?'':'none';
+  const it=INV[u].find(i=>i.key===k);
+  if (it) document.getElementById('f-cena').value = it.price || '';
+  if (k==='__new') document.getElementById('f-cause').value='chybi';
+  updateOutcome();
+}
+function addPhotos(inp){
+  [...inp.files].slice(0,4).forEach(f=>{ const r=new FileReader(); r.onload=()=>{ FORM_PHOTOS.push(r.result); document.getElementById('f-prev').innerHTML=FORM_PHOTOS.map(p=>`<img src="${p}">`).join(''); }; r.readAsDataURL(f); });
+}
+
+/* hlavní rozhodovací logika – kdo platí a co se stane */
+function decide(unit, cause, total, perItem, itemOwner){
+  const o=objOf(unit), year=TODAY.getFullYear();
+  if (itemOwner==='provozovatel') return {stav:'provozovatel', typ:'vymena', cls:'info', text:'Položka je majetek provozovatele – hradí ji provozovatel, vlastníkovi se nic neúčtuje.'};
+  if (cause==='host') return {stav:'vymahani', typ:'skoda_host', cls:'info', text:`<b>Vymáháme po hostovi</b> (kauce / nárok přes rezervační platformu do 7 dnů, čl. 6 odst. 6). Vlastníkovi se zatím nic neúčtuje. Pokud se škodu nepodaří vymoci, jde na pojistku vlastníka, případně se naúčtuje podle pravidel pro výměnu.`};
+  if (cause==='oprava'){
+    const used=usedOpravy(unit, year), rest=Math.max(0,RULES.drobneOpravyProvozovatel-used);
+    if (total<=rest) return {stav:'provozovatel', typ:'oprava', cls:'ok', text:`<b>Hradí provozovatel</b> – drobné opravy do ${fmt(RULES.drobneOpravyProvozovatel)} ročně (čl. 6 odst. 4). Letos zbývá ${fmt(rest)}.`};
+    return {stav:'k_zapocteni', typ:'oprava', cls:'warn', text:`Roční částka na drobné opravy hrazená provozovatelem je vyčerpaná (zbývá ${fmt(rest)}). <b>Hradí vlastník</b>, strhne se z příští ${o.payoutLabel}.`};
+  }
+  if (cause==='chybi'){
+    const used=usedLimit(unit, year), rest=RULES.rocniLimit-used;
+    if (total<=rest) return {stav:'k_zapocteni', typ:'doplneni', cls:'ok', text:`<b>Doplníme hned</b> – vejde se do ročního limitu (letos zbývá ${fmt(rest)} z ${fmt(RULES.rocniLimit)}, čl. 7 odst. 2 písm. a). Vlastník dostane informaci v portálu, cena se strhne z příští ${o.payoutLabel}.`};
+    return {stav:'navrh', typ:'doplneni', cls:'warn', text:`Nad roční limit (zbývá ${fmt(Math.max(0,rest))}). <b>Odejde návrh vlastníkovi</b> do portálu + e-mail. Pokud do ${RULES.lhutaNamitka} dní nevznese námitku, bere se jako souhlas (čl. 7 odst. 2 písm. b).`};
+  }
+  // opotřebení / ztraceno
+  if (perItem<=RULES.limitPolozka) return {stav:'k_zapocteni', typ:'vymena', cls:'ok', text:`<b>Vyměňte hned</b> – cena za položku je do ${fmt(RULES.limitPolozka)}, výměna bez výzvy (čl. 7 odst. 3). Vlastník to uvidí v portálu, strhne se z příští ${o.payoutLabel}.`};
+  return {stav:'vyzva', typ:'vymena', cls:'warn', text:`Cena položky je nad ${fmt(RULES.limitPolozka)} → <b>výzva vlastníkovi</b> (čl. 6 odst. 9). Má ${RULES.lhutaVyzva} dní, aby výměnu zajistil sám nebo odsouhlasil; jinak ji zajistíme my a strhneme z ${o.payoutLabel}.`};
+}
+function updateOutcome(){
+  const el=document.getElementById('f-outcome'); if(!el) return;
+  const unit=document.getElementById('f-unit').value, k=document.getElementById('f-item').value;
+  const it=INV[unit].find(i=>i.key===k);
+  const ks=Math.max(1,+document.getElementById('f-ks').value||1), cena=+document.getElementById('f-cena').value||0;
+  const cause=document.getElementById('f-cause').value;
+  if(!cena && cause!=='host'){ el.className='outcome'; el.innerHTML='Doplňte cenu – podle ní portál určí, co se stane.'; return; }
+  const r=decide(unit, cause, cena*ks, cena, it?it.owner:'vlastnik');
+  el.className='outcome '+r.cls; el.innerHTML=`Celkem ${fmt(cena*ks)}. `+r.text;
+}
+function submitHlaseni(){
+  const unit=document.getElementById('f-unit').value, k=document.getElementById('f-item').value;
+  const it=INV[unit].find(i=>i.key===k);
+  const name = it?it.name:document.getElementById('f-newname').value.trim();
+  if(!name){ toast('Vyplňte název položky.'); return; }
+  const ks=Math.max(1,+document.getElementById('f-ks').value||1), cena=+document.getElementById('f-cena').value||0;
+  const cause=document.getElementById('f-cause').value;
+  if(!cena && cause!=='host'){ toast('Doplňte cenu.'); return; }
+  const r=decide(unit, cause, cena*ks, cena, it?it.owner:'vlastnik');
+  const popis=document.getElementById('f-popis').value.trim(), rez=document.getElementById('f-rez').value.trim();
+  const e={unit, date:TODAY.toISOString().slice(0,10), typ:r.typ, item:name, room:it?it.room:'Celý byt', ks, cena,
+    duvod:[{host:'Poškozeno hostem.',opotrebeni:'Běžné opotřebení.',ztraceno:'Ztraceno.',oprava:'Oprava.',chybi:'Chybí – doplnění.'}[cause], popis, rez?('Rezervace: '+rez):''].filter(Boolean).join(' '),
+    stav:r.stav, doklad:document.getElementById('f-doklad').value.trim()||'doplní se', photos:FORM_PHOTOS.slice()};
+  if (r.stav==='navrh') e.deadline=addDays(RULES.lhutaNamitka);
+  if (r.stav==='vyzva') e.deadline=addDays(RULES.lhutaVyzva);
+  ev(e);
+  if (it){ it.state = cause==='host'?'poskozeno':(cause==='oprava'?it.state:(r.stav==='k_zapocteni'?'vymeneno':'poskozeno')); }
+  else if (r.stav==='k_zapocteni') addInvItem(EVENTS[EVENTS.length-1]);
+  FORM_PHOTOS=[];
+  toast('Uloženo. Vlastník to uvidí v portálu.');
+  ADMIN_TAB='pripady'; renderAdmin();
+}
+function adminActions(e){
+  const b=[];
+  if (e.stav==='vymahani'){
+    b.push(`<button class="btn ok small" onclick="adm(${e.id},'uhrazeno_hostem')">Host uhradil</button>`);
+    b.push(`<button class="btn ghost small" onclick="adm(${e.id},'nevymozeno')">Nevymoženo</button>`);
+  }
+  if (e.stav==='navrh') b.push(`<button class="btn ghost small" onclick="adm(${e.id},'souhlas')">Lhůta uplynula → tichý souhlas</button>`);
+  if (e.stav==='vyzva') b.push(`<button class="btn ghost small" onclick="adm(${e.id},'k_zapocteni')">Lhůta uplynula → vyměníme sami</button>`);
+  if (e.stav==='k_zapocteni'||e.stav==='souhlas') b.push(`<button class="btn ghost small" onclick="adm(${e.id},'zapocteno')">Označit jako strženo</button>`);
+  return b.length?`<div class="acts">${b.join('')}</div>`:'';
+}
+function adm(id, s){
+  const e=EVENTS.find(x=>x.id===id);
+  if (s==='nevymozeno'){
+    const r=decide(e.unit, 'opotrebeni', e.cena*e.ks, e.cena, 'vlastnik');
+    e.stav=r.stav; e.typ='vymena'; e.note='Škodu se nepodařilo vymoci po hostovi ani z pojistky.';
+    if (r.stav==='vyzva') e.deadline=addDays(RULES.lhutaVyzva);
+  } else if (s==='zapocteno'){ e.stav='zapocteno'; e.mesic=nextMonth(); }
+  else {
+    e.stav=s;
+    if (s==='souhlas' && e.typ==='doplneni' && !INV[e.unit].find(i=>i.name===e.item)) addInvItem(e);
+    if (s==='uhrazeno_hostem'){ const it=INV[e.unit].find(i=>i.name===e.item); if(it) it.state='vymeneno'; }
+  }
+  toast('Stav změněn.'); renderAdmin();
+}
+
+/* hromadné doplnění standardu */
+function standardForm(){
+  return `<div class="section"><h2>Doplnit vybavení do všech apartmánů</h2>
+  <p class="sub">Typicky po měsíci–dvou provozu, když se ukáže, že hosté něco postrádají (sušák, žehlička…). U každé jednotky portál zkontroluje roční limit: kde se cena vejde, doplní se hned; kde ne, odejde vlastníkovi návrh s lhůtou ${RULES.lhutaNamitka} dní.</p>
+  <div class="field"><label>Objekty</label><div class="checks">${Object.values(OBJECTS).map(o=>`<label><input type="checkbox" class="s-obj" value="${o.id}" ${CUR_OBJ==='all'||CUR_OBJ===o.id?'checked':''} onchange="updateStdPreview()"> ${esc(o.name)}</label>`).join('')}</div></div>
+  <div class="row2">
+    <div class="field"><label>Položka</label><input id="s-item" placeholder="např. Žehlička + žehlicí prkno" oninput="updateStdPreview()"></div>
+    <div class="field"><label>Místnost</label><select id="s-room">${Object.keys(ICONS).map(r=>`<option>${r}</option>`).join('')}</select></div>
+  </div>
+  <div class="row2">
+    <div class="field"><label>Cena za apartmán (Kč vč. DPH)</label><input id="s-cena" type="number" min="0" step="10" oninput="updateStdPreview()"></div>
+    <div class="field"><label>Doklad / dodavatel</label><input id="s-doklad" placeholder="např. Alza – objednávka"></div>
+  </div>
+  <div class="field"><label>Důvod (vidí vlastník)</label><textarea id="s-duvod" placeholder="např. Za 2 měsíce 12 hostů žádalo na recepci sušák na prádlo."></textarea></div>
+  <div id="s-preview"></div>
+  <button class="btn" onclick="submitStandard()">Doplnit a informovat vlastníky</button>
+  </div>`;
+}
+function stdTargets(){
+  const objs=[...document.querySelectorAll('.s-obj:checked')].map(x=>x.value);
+  return UNITS.filter(u=>objs.includes(u.obj) && new Date(u.since)<=TODAY);
+}
+function stdNotYet(){
+  const objs=[...document.querySelectorAll('.s-obj:checked')].map(x=>x.value);
+  return UNITS.filter(u=>objs.includes(u.obj) && new Date(u.since)>TODAY);
+}
+function updateStdPreview(){
+  const el=document.getElementById('s-preview'); if(!el) return;
+  const cena=+document.getElementById('s-cena').value||0, item=document.getElementById('s-item').value.trim();
+  const t=stdTargets(), year=TODAY.getFullYear();
+  if(!cena||!t.length){ el.innerHTML='<div class="outcome">Vyberte objekty a zadejte cenu – uvidíte, jak to dopadne u každého apartmánu.</div>'; return; }
+  let inL=0, over=0;
+  const rows=t.map(u=>{ const used=usedLimit(u.id,year), rest=RULES.rocniLimit-used, ok=cena<=rest; ok?inL++:over++;
+    const has = item && INV[u.id].some(i=>i.name.toLowerCase()===item.toLowerCase());
+    return `<tr><td>${esc(OBJECTS[u.obj].name)} · ${esc(u.id)}</td><td class="num tabular">${fmt(Math.max(0,rest))}</td><td>${has?'<span class="pill mut">Už má</span>':ok?'<span class="pill ok">Doplní se hned</span>':'<span class="pill warn">Návrh vlastníkovi</span>'}</td></tr>`; }).join('');
+  el.innerHTML=`<div class="outcome ${over?'warn':'ok'}">${inL} apartmánů doplníme hned, ${over} dostane návrh ke schválení. Celkem ${fmt(cena*t.length)}.</div>
+  <div class="tscroll" style="margin-bottom:14px"><table class="t"><thead><tr><th>Jednotka</th><th class="num">Zbývá z limitu ${year}</th><th>Výsledek</th></tr></thead><tbody>${rows}${stdNotYet().map(u=>`<tr><td>${esc(OBJECTS[u.obj].name)} · ${esc(u.id)}</td><td class="num">–</td><td><span class="pill mut">Ještě není v provozu – upravte standard objektu</span></td></tr>`).join('')}</tbody></table></div>`;
+}
+function submitStandard(){
+  const cena=+document.getElementById('s-cena').value||0, item=document.getElementById('s-item').value.trim();
+  const duvod=document.getElementById('s-duvod').value.trim(), room=document.getElementById('s-room').value;
+  const t=stdTargets();
+  if(!item||!cena||!t.length){ toast('Vyplňte položku, cenu a objekty.'); return; }
+  if(!duvod){ toast('Napište důvod – vlastník ho uvidí.'); return; }
+  const year=TODAY.getFullYear(), batch='B'+(++seq); let n=0;
+  t.forEach(u=>{
+    if (INV[u.id].some(i=>i.name.toLowerCase()===item.toLowerCase())) return;
+    const ok = cena <= RULES.rocniLimit-usedLimit(u.id,year);
+    ev({unit:u.id, date:TODAY.toISOString().slice(0,10), typ:'doplneni', item, room, ks:1, cena, duvod, stav: ok?'k_zapocteni':'navrh',
+      deadline: ok?undefined:addDays(RULES.lhutaNamitka), doklad:document.getElementById('s-doklad').value.trim()||'doplní se', batch});
+    if (ok) addInvItem(EVENTS[EVENTS.length-1]);
+    n++;
+  });
+  toast(`Hotovo – ${n} apartmánů. Vlastníci dostali informaci do portálu.`);
+  ADMIN_TAB='pripady'; renderAdmin();
+}
+
+function zapocteniView(units){
+  const rows=units.map(u=>{ const list=EVENTS.filter(e=>e.unit===u.id && ['k_zapocteni','souhlas'].includes(e.stav));
+    return {u, list, sum:list.reduce((s,e)=>s+e.cena*e.ks,0)}; }).filter(r=>r.sum>0);
+  const tot=rows.reduce((s,r)=>s+r.sum,0);
+  return `<div class="section"><h2>Započtení proti výplatám · ${nextMonth()}</h2>
+  <p class="sub">Podklad pro účetní: o kolik ponížit výplatu jednotlivým vlastníkům. Po odeslání výplat označte jako strženo.</p>
+  ${rows.length?`<div class="tscroll"><table class="t"><thead><tr><th>Jednotka</th><th>Vlastník</th><th>Položky</th><th class="num">Strhnout</th></tr></thead><tbody>
+  ${rows.map(r=>`<tr><td>${esc(OBJECTS[r.u.obj].name)} · ${esc(r.u.id)}<div class="sm">${esc(OBJECTS[r.u.obj].modelLabel)}</div></td><td>${esc(r.u.owner)}</td><td>${r.list.map(e=>esc(e.item)+' ('+fmt(e.cena*e.ks)+')').join('<br>')}</td><td class="num tabular">${fmt(r.sum)}</td></tr>`).join('')}
+  </tbody><tfoot><tr><td colspan="3">Celkem</td><td class="num tabular">${fmt(tot)}</td></tr></tfoot></table></div>
+  <div class="acts" style="margin-top:14px"><button class="btn ghost small" onclick="exportCsv()">Stáhnout CSV pro účetní</button><button class="btn small" onclick="markAllDeducted()">Vše označit jako strženo</button></div>`
+  :'<div class="empty">Tento měsíc není co strhávat.</div>'}</div>`;
+}
+function markAllDeducted(){ EVENTS.filter(e=>adminUnits().some(u=>u.id===e.unit) && ['k_zapocteni','souhlas'].includes(e.stav)).forEach(e=>{e.stav='zapocteno'; e.mesic=nextMonth();}); toast('Označeno jako strženo.'); renderAdmin(); }
+function exportCsv(){
+  const ids=adminUnits().map(u=>u.id);
+  const lines=[['objekt','jednotka','vlastnik','datum','polozka','typ','castka','doklad'].join(';')];
+  EVENTS.filter(e=>ids.includes(e.unit)&&['k_zapocteni','souhlas'].includes(e.stav)).forEach(e=>{ const u=unitById(e.unit);
+    lines.push([OBJECTS[u.obj].name,u.id,u.owner,e.date,e.item,TYP[e.typ],e.cena*e.ks,e.doklad].map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(';')); });
+  const blob=new Blob(['﻿'+lines.join('\n')],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='zapocteni-vybaveni-'+nextMonth().replace('/','-')+'.csv'; a.click();
+}
+function soupisyView(units){
+  return `<div class="section"><h2>Soupisy jednotek</h2><p class="sub">Stav předávacích protokolů a odchylky od standardu.</p>
+  <div class="tscroll"><table class="t"><thead><tr><th>Jednotka</th><th>Vlastník</th><th>Protokol</th><th class="num">Položek</th><th>Odchylky</th></tr></thead><tbody>
+  ${units.map(u=>{ const inv=INV[u.id], dev=inv.filter(i=>i.state!=='ok');
+    return `<tr><td>${esc(OBJECTS[u.obj].name)} · ${esc(u.id)}</td><td>${esc(u.owner)}</td>
+    <td>${u.protocol?`<span class="pill ok">Potvrzen ${d(u.protocol)}</span>`:'<span class="pill warn">Nepotvrzen</span>'}</td>
+    <td class="num">${inv.filter(i=>i.owner==='vlastnik').length}</td>
+    <td>${dev.length?dev.map(i=>esc(i.name)+' – '+({vymeneno:'vyměněno',poskozeno:'poškozeno',nove:'nově doplněno',chybi:'chybí'}[i.state])).join('<br>'):'–'}</td></tr>`; }).join('')}
+  </tbody></table></div></div>`;
+}
+function rulesBox(){
+  return `<div class="section"><h2>Pravidla (návrh čl. 7 smlouvy)</h2><ul class="rules">
+    <li>Doplnění vybavení bez souhlasu vlastníka do <b>${fmt(RULES.rocniLimit)}</b> za apartmán a rok. Nad limit návrh vlastníkovi, tichý souhlas po <b>${RULES.lhutaNamitka} dnech</b>.</li>
+    <li>Výměna rozbitého / opotřebeného do <b>${fmt(RULES.limitPolozka)}</b> za položku hned bez výzvy. Nad to výzva dle čl. 6 odst. 9 (${RULES.lhutaVyzva} dní).</li>
+    <li>Škoda způsobená hostem se vymáhá po hostovi (kauce, platforma). Vlastník platí jen to, co se nevymůže a nepokryje pojistka.</li>
+    <li>Drobné opravy hradí provozovatel do <b>${fmt(RULES.drobneOpravyProvozovatel)}</b> ročně (čl. 6 odst. 4).</li>
+    <li>Vše za pořizovací cenu bez přirážky, s dokladem v portálu. Strhává se z nejbližší úplaty / výplaty z poolu.</li>
+    <li>Pořízené věci patří vlastníkovi bytu. Majetek provozovatele (přímotop, informační kniha) je v soupisu označený.</li>
+  </ul></div>`;
+}
+
+initLogin();
+</script>
+</body>
+</html>
