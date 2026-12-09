@@ -301,5 +301,3 @@ function demoUkoly() {
 }
 const _ukDemo = demoModules;
 demoModules = function () { _ukDemo(); demoUkoly(); };
-
-boot();

@@ -273,6 +273,16 @@
   }
 
 
+
+  /* ---- doklady ---- */
+  .dkt td{vertical-align:top}
+  .dkt tr.upoz td{background:var(--warn-bg)}
+  .dkt td.bad{color:var(--critical);font-weight:700}
+  .dkt input[type=checkbox]{width:18px;height:18px}
+  .stbar{display:grid;grid-template-columns:minmax(120px,220px) 1fr auto;gap:10px;align-items:center;font-size:13.5px;padding:4px 0;cursor:pointer}
+  .stbar div{background:var(--surface-3);border-radius:4px;height:10px;overflow:hidden}
+  .stbar i{display:block;height:100%;background:var(--accent)}
+  select:disabled,input:disabled{opacity:.75}
   /* ---- úkoly ---- */
   .kanban{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(200px,1fr);gap:10px;overflow-x:auto;padding-bottom:8px;margin:10px 0}
   .kcol{background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:8px;min-height:120px}
@@ -365,11 +375,12 @@
 </div>
 <div class="lightbox" id="lightbox" onclick="this.classList.remove('on')"><img id="lb-img" alt=""></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="app.js?v=7"></script>
-<script src="moduly.js?v=7"></script>
-<script src="vzory.js?v=7"></script>
-<script src="provoz.js?v=7"></script>
-<script src="ukoly.js?v=7"></script>
+<script src="app.js?v=8"></script>
+<script src="moduly.js?v=8"></script>
+<script src="vzory.js?v=8"></script>
+<script src="provoz.js?v=8"></script>
+<script src="ukoly.js?v=8"></script>
+<script src="doklady.js?v=8"></script>
 
 </body>
 </html>

@@ -6,7 +6,7 @@
 let POBYTY = [], DOKUMENTY = [], ZAVADY = [], INVENTURY = [], SKLAD = [], POHYBY = [], OBJEDNAVKY = [], KATEGORIE = {}, TEAM = {};
 let ZAV_FILTER = 'otevrene', ZAV_OPEN = null, UKLID_UNIT = null, INV_STATE = {}, SKLAD_KAT = 'vse', VYPL_MESIC = null, ZAV_FILES = [], ZAV_AFTER = [], DOC_FILE = null;
 
-const ROLE_LABEL = { vlastnik: 'Vlastník', recepce: 'Recepce', uklid: 'Úklid', udrzba: 'Údržba', restaurace: 'Vedoucí restaurace', provozni: 'Provozní', spravce: 'Správce' };
+const ROLE_LABEL = { vlastnik: 'Vlastník', recepce: 'Recepce', uklid: 'Úklid', udrzba: 'Údržba', restaurace: 'Vedoucí restaurace', provozni: 'Provozní', asistentka: 'Asistentka (doklady)', ucetni: 'Účetní (jen čtení)', spravce: 'Správce' };
 const canBill = () => ['provozni', 'spravce'].includes(ME && ME.role);
 const ZSTAV = { nove: ['bad', 'Nové'], prirazeno: ['warn', 'Přiřazeno'], resi_se: ['info', 'Řeší se'], hotovo: ['ok', 'Hotovo'], zruseno: ['mut', 'Zrušeno'] };
 const PSTAV = { pozadavek: ['warn', 'Čeká na potvrzení'], potvrzeno: ['ok', 'Potvrzeno'], zamitnuto: ['bad', 'Nelze – viz odpověď'], zruseno: ['mut', 'Zrušeno'] };

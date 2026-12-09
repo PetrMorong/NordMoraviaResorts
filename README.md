@@ -284,7 +284,7 @@ Dokud Supabase není nastavené, stránka běží jako **ukázka s fiktivními d
 ### Zprovoznění (jednorázově, ~20 min)
 1. **Supabase** – https://supabase.com → New project, region **Frankfurt (eu-central-1)**, silné heslo k DB si uložit.
 2. **SQL Editor** → postupně vložit a spustit: `supabase/migrations/001_vybaveni.sql`, `002_storage.sql`, `003_provoz.sql`, `004_budouci_vlastnici.sql`,
-   `005_rizeni.sql`, `006_role_zacvik.sql`, pak `supabase/seed.sql` (objekty + standardy), `supabase/seed_rapotin_jednotky.sql` (39 jednotek Rapotína dle prohlášení vlastníka, bez jmen)
+   `005_rizeni.sql`, `006_role_zacvik.sql`, `007_ukoly.sql`, `008_finance_import.sql`, `009_doklady.sql`, pak `supabase/seed.sql` (objekty + standardy), `supabase/seed_rapotin_jednotky.sql` (39 jednotek Rapotína dle prohlášení vlastníka, bez jmen)
    a `supabase/seed_vzory.sql` (obecné vzorové postupy, checklisty a plány zácviku – označené „vzor“, upravit na míru).
    Jména vlastníků a úplaty (`vlastnici_rapotin_SOUKROME.sql`) a firemní postupy, odkazy na Disk a katalog systémů (`prirucka_a_odkazy_SOUKROME.sql`)
    se nahrávají mimo git – repozitář je veřejný.
@@ -310,6 +310,30 @@ Dokud Supabase není nastavené, stránka běží jako **ukázka s fiktivními d
 - Návrh nad limit a výzva k výměně odcházejí vlastníkovi e-mailem (`/.netlify/functions/portal-upozorneni`). **Lhůta pro tichý souhlas začíná běžet až odesláním e-mailu**; bez něj se nic samo neschválí.
 - Každá změna stavu se zapisuje do `udalosti_historie` (kdo, kdy) – pro případné spory.
 - Fotky jsou v soukromém úložišti `vybaveni`, zobrazují se přes dočasné podepsané odkazy.
+
+### Úkoly (náhrada Trella) a úkoly z e-mailů
+- Záložka **Úkoly**: nástěnka podle stavu (Nové → Řeší se → Čeká se → Ke kontrole → Hotovo) nebo podle plánu (Dnes / Tento týden / Tento měsíc / Později).
+  Pohledy Moje, Zadal(a) jsem, Ke kontrole, Vše (vedení), Soukromé (vidí jen autor). Když úkol dokončí někdo jiný než zadavatel, jde zadavateli ke kontrole – hlídá to databáze.
+- **E-maily → úkoly**: `integrace/gmail-ukoly.gs` (Google Apps Script v Gmailu správce, návod v hlavičce souboru) + funkce `portal-ukoly`.
+  První e-mail lidem z týmu (v poli Komu) = úkol, odpovědi ve vlákně = komentáře, odpověď „Hotovo“ od řešitele = ke kontrole. `[info]` nebo FYI v předmětu = bez úkolu.
+  Netlify: `UKOLY_EMAIL_SECRET` (dlouhý náhodný řetězec, stejný jako ve skriptu).
+- Ranní souhrn úkolů e-mailem (po–so 7:00, `portal-ukoly-souhrn`, vypnout `UKOLY_SOUHRN=0`), e-mail řešiteli o novém úkolu z portálu.
+- Převod z Trella: soukromý `trello_import_SOUKROME.sql` (otevřené karty, hotové ne). Migrace `007_ukoly.sql`.
+
+### Finance – tržby automaticky
+`portal-finance-import` každou noc načte tržby za aktuální a minulý měsíc: **Previo** (ubytování podle nocí v měsíci, bez DPH – `PREVIO_DPH`, výchozí 12)
+a **Dotykačka** (proměnné níže). Ve Financích je log a tlačítko „Zkusit nanečisto“ – při prvním spuštění zkontrolovat čísla proti Previu a Dotykačce.
+Dotykačka: `DOTYKACKA_REFRESH_TOKEN` + `DOTYKACKA_CLOUD_ID` (Dotykačka → Doplňky → API, nebo podle https://docs.api.dotypos.com/authorization), volitelně `DOTYKACKA_OBJEKT`, `DOTYKACKA_STREDISKA`.
+Migrace `008_finance_import.sql`. Náklady jdou do Financí z Dokladů.
+
+### Doklady a náklady (náhrada Platební tabulky) – fáze 1
+- Migrace `009_doklady.sql`: číselník firem, **pevný číselník středisek** (s aliasy pro import a vazbou na středisko ve Financích), tabulka `doklady`,
+  přílohy (fotky účtenek v úložišti `d/<doklad>/…`), historie. Nové role **asistentka** (kontroluje, zapisuje platby) a **ucetni** (jen čte).
+- Stav: ke kontrole → zkontrolováno (asistentka) → schváleno (správce) → zaplaceno → odesláno do Flexi. Kdo smí co, hlídá databáze.
+  Středisko „Mzdy a odměny“ je důvěrné – provozní ho nevidí. Duplicita (stejný VS + částka + dodavatel) se při vložení označí upozorněním.
+- Import historie: `python3 scripts/doklady_import.py tabulka.xlsx --objekt rapotin --firma mori-reality --duverne "jména" > doklady_SOUKROME.sql`
+  (xlsx = Soubor → Stáhnout → Microsoft Excel). Normalizuje střediska, doplní chybějící data, vynechá součty a příjmy, vypíše duplicity. Výstup NEDÁVAT DO GITU.
+- Další fáze: QR platby a hromadný příkaz (pole pro QR už jsou), odeslání do ABRA Flexi, Digitoo, náklady poolu Kouty a vybavení na apartmán, archiv PDF na Google Disk.
 
 ### Funkce
 `portal-config` (veřejné URL + anon klíč), `portal-pozvat` (pozvánky, jen správce), `portal-upozorneni` (e-maily vlastníkům, provozní/správce).

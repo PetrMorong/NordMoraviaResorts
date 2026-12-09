@@ -317,7 +317,7 @@ function showLogin() {
     c.innerHTML = `<h1 class="display">Vybavení apartmánů</h1>
       <p class="lede">Ukázka s fiktivními daty: soupis vybavení, změny a výměny rozbitých věcí pro všechny objekty sítě.</p>
       <div class="seg" role="tablist"><button id="role-owner" class="on" onclick="setRole('owner')">Vlastník</button><button id="role-staff" onclick="setRole('staff')">Tým hotelu</button></div>
-      <div class="field" id="login-role-field" style="display:none"><label>Role</label><select id="login-role"><option value="spravce">Správce (majitel) – vše vč. financí</option><option value="provozni">Provozní</option><option value="recepce" selected>Recepční (nováček v zácviku)</option><option value="restaurace">Vedoucí restaurace</option><option value="udrzba">Údržba</option><option value="uklid">Úklid</option></select></div>
+      <div class="field" id="login-role-field" style="display:none"><label>Role</label><select id="login-role"><option value="spravce">Správce (majitel) – vše vč. financí</option><option value="provozni">Provozní</option><option value="recepce" selected>Recepční (nováček v zácviku)</option><option value="restaurace">Vedoucí restaurace</option><option value="udrzba">Údržba</option><option value="uklid">Úklid</option><option value="asistentka">Asistentka (kontrola dokladů)</option><option value="ucetni">Účetní (jen čtení dokladů)</option></select></div>
       <div class="field" id="login-unit-field"><label for="login-unit">Jednotka</label><select id="login-unit">${Object.values(OBJECTS).map(o => `<optgroup label="${esc(o.name)}">` + UNITS.filter(u => u.obj === o.id).map(u => `<option value="${esc(u.id)}">${esc(u.label)} · ${esc(u.owner)}</option>`).join('') + '</optgroup>').join('')}</select></div>
       <div class="field" id="login-obj-field" style="display:none"><label for="login-obj">Objekt</label><select id="login-obj"><option value="all">Všechny objekty</option>${Object.values(OBJECTS).map(o => `<option value="${o.id}">${esc(o.name)}</option>`).join('')}</select></div>
       <button class="btn full" onclick="enterDemo()">Vstoupit do ukázky</button>
@@ -330,7 +330,7 @@ function setRole(r) { DEMO_ROLE = r; ['owner', 'staff'].forEach(k => $('role-' +
 function enterDemo() {
   if (DEMO_ROLE === 'owner') { const sel = $('login-unit').value; ME = { id: 'demo-vlastnik', role: 'vlastnik', units: sel === 'u-267/1' ? [sel, 'u-267/19'] : [sel], email: 'vlastnik@ukazka.cz' }; openOwner(sel); return; }
   const role = $('login-role').value, p = (TEAM.rapotin || []).find(x => x.id === 'demo-' + role);
-  ME = { id: 'demo-' + role, role, jmeno: p ? p.jmeno.replace(/ \(.*\)$/, '') : '', objekty: role === 'spravce' ? Object.keys(OBJECTS) : role === 'provozni' ? ['rapotin', 'vila'] : ['rapotin'], units: [], email: role + '@ukazka.cz' };
+  ME = { id: 'demo-' + role, role, jmeno: p ? p.jmeno.replace(/ \(.*\)$/, '') : '', objekty: ['spravce', 'asistentka', 'ucetni'].includes(role) ? Object.keys(OBJECTS) : role === 'provozni' ? ['rapotin', 'vila'] : ['rapotin'], units: [], email: role + '@ukazka.cz' };
   CUR_OBJ = ME.objekty.length === 1 ? ME.objekty[0] : $('login-obj').value; ADMIN_TAB = defaultTab(); openAdmin();
 }
 async function sendLink() {
@@ -350,7 +350,7 @@ async function afterLogin(user) {
       SB.from('vlastnici_jednotek').select('jednotka_id').eq('uzivatel_id', user.id)
     ]);
     await DB.load();
-    ME = { id: user.id, email: user.email, jmeno: (prof?.jmeno || '').split(' ')[0], role: prof?.role || 'vlastnik', objekty: prof?.role === 'spravce' ? Object.keys(OBJECTS) : (po || []).map(x => x.objekt_id), units: (vj || []).map(x => x.jednotka_id) };
+    ME = { id: user.id, email: user.email, jmeno: (prof?.jmeno || '').split(' ')[0], role: prof?.role || 'vlastnik', objekty: ['spravce', 'asistentka', 'ucetni'].includes(prof?.role) ? Object.keys(OBJECTS) : (po || []).map(x => x.objekt_id), units: (vj || []).map(x => x.jednotka_id) };
     await loadTeam();
     history.replaceState(null, '', location.pathname);
     if (ME.role === 'vlastnik') {
@@ -815,7 +815,7 @@ function lideView(units) {
   <h2 style="margin-top:22px">Tým</h2>
   <p class="sub">Každý vidí jen objekty, ke kterým je přiřazen/a. Úklid: inventura a závady. Údržba: závady a sklad. Provozní: vše v objektu včetně vyúčtování vlastníkům.</p>
   <div class="row2"><div class="field"><label>E-mail</label><input id="np-email" type="email"></div><div class="field"><label>Objekt</label><select id="np-obj">${adminObjects().map(o => `<option value="${o.id}">${esc(o.name)}</option>`).join('')}</select></div></div>
-  <div class="row2"><div class="field"><label>Jméno</label><input id="np-name"></div><div class="field"><label>Role</label><select id="np-role"><option value="recepce">Recepce</option><option value="uklid">Úklid</option><option value="udrzba">Údržba</option><option value="restaurace">Vedoucí restaurace</option><option value="provozni" selected>Provozní</option><option value="spravce">Správce (vidí a mění vše)</option></select></div></div>
+  <div class="row2"><div class="field"><label>Jméno</label><input id="np-name"></div><div class="field"><label>Role</label><select id="np-role"><option value="recepce">Recepce</option><option value="uklid">Úklid</option><option value="udrzba">Údržba</option><option value="restaurace">Vedoucí restaurace</option><option value="provozni" selected>Provozní</option><option value="asistentka">Asistentka (kontrola dokladů, platby)</option><option value="ucetni">Účetní (jen čtení dokladů)</option><option value="spravce">Správce (vidí a mění vše)</option></select></div></div>
   <button class="btn" onclick="inviteStaff()">Pozvat</button></div>`;
 }
 async function unitEdit(id, f, v) { await run(async () => { await DB.updateUnit(unitById(id), { [f]: v }); unitById(id)[f] = v; }, 'Uloženo.'); }

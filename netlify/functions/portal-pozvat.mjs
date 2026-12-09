@@ -1,7 +1,7 @@
 // Pozvání vlastníka nebo provozní do portálu (jen správce).
 //
 // POST /.netlify/functions/portal-pozvat   (hlavička Authorization: Bearer <token přihlášeného správce>)
-//   { email, jmeno?, role: 'vlastnik'|'recepce'|'uklid'|'udrzba'|'restaurace'|'provozni'|'spravce', jednotka_id?, objekt_id? }
+//   { email, jmeno?, role: 'vlastnik'|'recepce'|'uklid'|'udrzba'|'restaurace'|'provozni'|'asistentka'|'ucetni'|'spravce', jednotka_id?, objekt_id? }
 // → { ok, novy: true|false, uzivatel_id }
 //
 // Nový e-mail dostane pozvánku od Supabase (šablona „Invite user“ v Supabase → Authentication → Emails).
@@ -18,7 +18,7 @@ export default async (req) => {
 
   let b; try { b = await req.json(); } catch { return json({ chyba: 'Neplatná data' }, 400); }
   const email = String(b.email || '').trim().toLowerCase();
-  const role = ['vlastnik', 'recepce', 'uklid', 'udrzba', 'restaurace', 'provozni', 'spravce'].includes(b.role) ? b.role : 'vlastnik';
+  const role = ['vlastnik', 'recepce', 'uklid', 'udrzba', 'restaurace', 'provozni', 'asistentka', 'ucetni', 'spravce'].includes(b.role) ? b.role : 'vlastnik';
   if (!EMAIL.test(email)) return json({ chyba: 'Neplatný e-mail' }, 400);
   if (role === 'vlastnik' && !b.jednotka_id) return json({ chyba: 'Vyberte jednotku' }, 400);
   if (['recepce', 'uklid', 'udrzba', 'restaurace', 'provozni'].includes(role) && !b.objekt_id) return json({ chyba: 'Vyberte objekt' }, 400);
@@ -36,7 +36,7 @@ export default async (req) => {
       if (!profil) [profil] = await rest('uzivatele', { method: 'POST', body: { id: r.data.id, email }, prefer: 'return=representation' });
     }
     // role se jen zvyšuje (vlastník → recepce/úklid/údržba/restaurace → provozní → správce; mezi pracovními rolemi lze přepnout), pozvánka vlastníka nikoho nedegraduje
-    const poradi = { vlastnik: 0, recepce: 1, uklid: 1, udrzba: 1, restaurace: 1, provozni: 2, spravce: 3 };
+    const poradi = { vlastnik: 0, recepce: 1, uklid: 1, udrzba: 1, restaurace: 1, asistentka: 1, ucetni: 1, provozni: 2, spravce: 3 };
     const novaRole = poradi[role] > poradi[profil.role] || (poradi[role] === 1 && poradi[profil.role] === 1) ? role : profil.role;
     await rest(`uzivatele?id=eq.${profil.id}`, { method: 'PATCH', body: { role: novaRole, ...(b.jmeno ? { jmeno: b.jmeno } : {}) } });
 
