@@ -6,7 +6,7 @@
 let POBYTY = [], DOKUMENTY = [], ZAVADY = [], INVENTURY = [], SKLAD = [], POHYBY = [], OBJEDNAVKY = [], KATEGORIE = {}, TEAM = {};
 let ZAV_FILTER = 'otevrene', ZAV_OPEN = null, UKLID_UNIT = null, INV_STATE = {}, SKLAD_KAT = 'vse', VYPL_MESIC = null, ZAV_FILES = [], ZAV_AFTER = [], DOC_FILE = null;
 
-const ROLE_LABEL = { vlastnik: 'Vlastník', uklid: 'Úklid', udrzba: 'Údržba', provozni: 'Provozní', spravce: 'Správce' };
+const ROLE_LABEL = { vlastnik: 'Vlastník', recepce: 'Recepce', uklid: 'Úklid', udrzba: 'Údržba', restaurace: 'Vedoucí restaurace', provozni: 'Provozní', spravce: 'Správce' };
 const canBill = () => ['provozni', 'spravce'].includes(ME && ME.role);
 const ZSTAV = { nove: ['bad', 'Nové'], prirazeno: ['warn', 'Přiřazeno'], resi_se: ['info', 'Řeší se'], hotovo: ['ok', 'Hotovo'], zruseno: ['mut', 'Zrušeno'] };
 const PSTAV = { pozadavek: ['warn', 'Čeká na potvrzení'], potvrzeno: ['ok', 'Potvrzeno'], zamitnuto: ['bad', 'Nelze – viz odpověď'], zruseno: ['mut', 'Zrušeno'] };
@@ -28,7 +28,7 @@ function adminTabs() {
   if (r === 'spravce') t.push(['lide', 'Jednotky a lidé']);
   return t;
 }
-const defaultTab = () => ME.role === 'uklid' ? 'uklid' : 'zavady';
+function defaultTab() { return ME.role === 'uklid' ? 'uklid' : 'zavady'; }
 function tabCount(k, openEvents) {
   const ids = adminUnits().map(u => u.id);
   const n = k === 'pripady' ? openEvents.length
@@ -651,7 +651,7 @@ function demoModules() {
     vila: [{ nazev: 'Apartmán', uroven: 2, cena: 2400 }],
     kouty: [['Malý pokoj', 1, 1900], ['Apartmán 1+kk', 2, 2400], ['Apartmán 2+kk', 3, 3200], ['Mezonet / loft', 4, 3600]].map(([nazev, uroven, cena]) => ({ nazev, uroven, cena }))
   };
-  TEAM = { rapotin: [{ id: 'demo-spravce', jmeno: 'Petr (správce)', role: 'spravce' }, { id: 'demo-provozni', jmeno: 'Andrea', role: 'provozni' }, { id: 'demo-udrzba', jmeno: 'Pavel', role: 'udrzba' }, { id: 'demo-uklid', jmeno: 'Jana', role: 'uklid' }] };
+  TEAM = { rapotin: [{ id: 'demo-spravce', jmeno: 'Petr (správce)', role: 'spravce' }, { id: 'demo-provozni', jmeno: 'Martina (provozní)', role: 'provozni' }, { id: 'demo-udrzba', jmeno: 'Pavel', role: 'udrzba' }, { id: 'demo-uklid', jmeno: 'Jana', role: 'uklid' }] };
   TEAM.vila = TEAM.rapotin; TEAM.kouty = TEAM.rapotin;
   POBYTY = [
     { id: uid(), unit: U('267/1'), cilObj: 'rapotin', cilUnit: U('267/1'), cilKat: null, od: dd(-60), do: dd(-57), hoste: 2, poznamka: '', stav: 'potvrzeno', h: 0, m: 3, nad: 0, priplatek: 0, uklid: 600, snizeni: 0, previo: 'R-48211', odpoved: '', vyuctovano: null },
@@ -682,5 +682,3 @@ function demoModules() {
     { id: uid(), obj: 'rapotin', unit: null, typ: 'jine', nazev: 'Domovní řád', cesta: '../../images/og-nmr.jpg', platnost: null, proVlastniky: true, vytvoreno: ago(5000) }
   ];
 }
-
-boot();

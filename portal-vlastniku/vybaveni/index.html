@@ -271,6 +271,53 @@
     .item .ph{display:none}
     .meta b,.tile .v{color:#000}
   }
+
+  /* ---- řízení provozu ---- */
+  input[type=checkbox],input[type=radio]{accent-color:var(--accent)}
+  .alerts{display:flex;flex-wrap:wrap;gap:8px}
+  .alert{border:1px solid var(--border);background:var(--surface-2);color:var(--text-primary);border-radius:10px;padding:10px 14px;font:inherit;font-size:14px;cursor:pointer;text-align:left}
+  .alert.bad{border-color:rgba(226,85,79,.45);background:var(--critical-bg)}
+  .alert.warn{border-color:rgba(224,166,58,.45);background:var(--warn-bg)}
+  .alert.info{border-color:var(--accent-soft)}
+  .card.urgc{border-color:rgba(226,85,79,.45)}
+  .clrow{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);font-size:14px;cursor:pointer}
+  .clrow input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--accent)}
+  .clrow span{flex:1}
+  .clval{width:110px;background:var(--surface-3);border:1px solid var(--border);color:var(--text-primary);border-radius:7px;padding:6px 8px;font:inherit}
+  .prcard{cursor:pointer}
+  .prcard:hover{border-color:var(--accent)}
+  .mdbody{font-size:15px;line-height:1.65;margin:16px 0;max-width:760px}
+  .mdbody h2,.mdbody h3,.mdbody h4{margin:20px 0 8px}
+  .mdbody ul,.mdbody ol{margin:6px 0 10px 22px}
+  .mdbody li{margin:3px 0}
+  .mdbody p{margin:6px 0}
+  .mdbody ul.mdcheck{list-style:none;margin-left:4px}
+  .mdnote{border-left:3px solid var(--warn);background:var(--warn-bg);padding:8px 12px;border-radius:6px;margin:8px 0;font-size:14px}
+  .mdt td{vertical-align:top}
+  .zcrow{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);font-size:14px}
+  .zcrow.done span:not(.pill){color:var(--muted)}
+  .stars{display:flex;gap:14px;font-size:15px}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:10px 0}
+  .kpis div{background:var(--surface-3);border-radius:8px;padding:8px 10px}
+  .kpis span{display:block;font-size:11px;color:var(--muted)}
+  .kpis b{font-size:16px}
+  .bars{display:flex;align-items:flex-end;gap:6px;height:150px;padding-top:10px}
+  .barcol{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:4px}
+  .barcol i{display:block;width:100%;max-width:42px;background:var(--accent);border-radius:4px 4px 0 0;min-height:2px}
+  .barcol span{font-size:10px;color:var(--muted);white-space:nowrap}
+  .pl{display:flex;gap:6px;height:180px;margin:14px 0 6px}
+  .plcol{flex:1;display:flex;flex-direction:column;align-items:center;cursor:pointer;border-radius:6px}
+  .plcol.on{background:var(--surface-3)}
+  .plcol .pos,.plcol .neg{flex:1;width:100%;display:flex;justify-content:center}
+  .plcol .pos{align-items:flex-end;border-bottom:1px solid var(--border)}
+  .plcol .neg{align-items:flex-start}
+  .plcol .pos i{width:70%;max-width:36px;background:var(--good);border-radius:4px 4px 0 0;display:block}
+  .plcol .neg i{width:70%;max-width:36px;background:var(--critical);border-radius:0 0 4px 4px;display:block}
+  .plcol span{font-size:10px;color:var(--muted);padding:3px 0}
+  .linkgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px;margin-bottom:8px}
+  .linkitem{background:var(--surface-2);border:1px solid var(--border);border-radius:9px;padding:10px 12px;display:flex;justify-content:space-between;gap:8px;font-size:14px}
+  details.card summary{cursor:pointer}
+  @media print{.topbar,.tabs,.bar,.btn,.unit-header,.tiles{display:none!important}.section{border:none}.mdbody{color:#000}}
 </style>
 
 </head>
@@ -293,8 +340,10 @@
 </div>
 <div class="lightbox" id="lightbox" onclick="this.classList.remove('on')"><img id="lb-img" alt=""></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="app.js?v=5"></script>
-<script src="moduly.js?v=5"></script>
+<script src="app.js?v=6"></script>
+<script src="moduly.js?v=6"></script>
+<script src="vzory.js?v=6"></script>
+<script src="provoz.js?v=6"></script>
 
 </body>
 </html>

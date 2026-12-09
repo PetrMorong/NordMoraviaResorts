@@ -246,8 +246,17 @@ Soupis vybavení každého apartmánu (s fotkami), doplňování a výměny podl
 odsouhlasení vlastníkem, podklad pro započtení proti úplatě. Data jsou v **Supabase** (Postgres + přihlášení + fotky).
 Dokud Supabase není nastavené, stránka běží jako **ukázka s fiktivními daty** (vynutit lze i adresou `?demo=1` – na předvádění týmu).
 
-**Role:** vlastník (své jednotky: soupis, pobyty, hlášení závad, dokumenty, souhlasy) · úklid (inventura, závady) · údržba (závady, sklad) ·
-provozní (vše v přiřazených objektech vč. vyúčtování) · správce (vše + jednotky, pozvánky). Oprávnění hlídá databáze (RLS), ne stránka.
+**Role** (oprávnění hlídá databáze – RLS a práva na sloupce, ne stránka):
+
+| Role | Vidí |
+|---|---|
+| vlastník | své jednotky: soupis, pobyty, hlášení závad, dokumenty, souhlasy |
+| recepce | Dnes, pobyty vlastníků (potvrzení), závady, příručka pro recepci, zácvik, systémy, ke kterým má přístup. **Nevidí** úplaty, budoucí vlastníky, vyúčtování, výplaty, dokumenty, finance, reporty ani postupy jen pro provozní |
+| úklid | Dnes, úklid a inventura, závady, příručka, zácvik |
+| údržba | Dnes, závady a úkoly, sklad, příručka, zácvik |
+| vedoucí restaurace | Dnes, report restaurace, závady, sklad, příručka, zácvik |
+| provozní | vše v přiřazených objektech vč. vyúčtování, checklistů, reportů a zácviku |
+| správce | vše + finance (zisk/ztráta), jednotky, pozvánky, objekty |
 
 **Moduly:**
 - *Pobyty vlastníků* – čerpání vlastních nocí (Rapotín 5 v hlavní sezóně + 5 mimo, čl. 5 odst. 2; Vila/Kouty 14 ročně – nastavitelné u objektu i jednotky),
@@ -261,11 +270,25 @@ provozní (vše v přiřazených objektech vč. vyúčtování) · správce (vš
 - *Budoucí vlastníci* – kupující se SoSBK, termín předání, kuchyň v ceně a klimatizace u jednotky (Jednotky a lidé, Soupisy).
 - *Dokumenty* – smlouvy, protokoly, pojistky (vlastník nahrává sám), revize; hlídání konce platnosti.
 
+**Řízení provozu** (`provoz.js`, migrace `005_rizeni.sql`, `006_role_zacvik.sql`):
+- *Dnes* – první obrazovka každé role: checklisty na dnešek, upozornění (urgentní a přiřazené závady, příjezdy vlastníků, docházející sklad, nepřečtené postupy, zácvik). Vedení vidí plnění checklistů týmu za 7 dní.
+- *Příručka* – postupy, procesy a manuály na jednom místě, zápis jako jednoduchý text (nadpisy, odrážky, kroky). Každý postup má roli, verzi a termín revize; zaměstnanec potvrdí „Přečetl/a jsem“, po změně textu znovu. „Návrh“ vidí jen vedení. Kategorie *Role a kompetence* = co kdo dělá a co smí rozhodnout sám (recepce: kompenzace do 10 % / 1 000 Kč, pozdní odjezd do 12:00, …).
+- *Checklisty* – opakované úkoly (denně / týdně / měsíčně…) pro jednotlivé role, s body vyžadujícími hodnotu (teplota, chlor). Nesplněné vidí provozní.
+- *Zácvik* – plán prvního týdne pro každou roli (přečíst postupy, přístupy, stínování, samostatná směna). Postupy se odškrtnou samy, dokončení potvrzuje provozní/mentor (nováček sám ne).
+- *Reporty* – týdenní report restaurace (vedoucí restaurace) a ubytování / wellness / akcí (provozní): čísla bez DPH → food cost %, mzdy %, průměrná útrata, obsazenost, ADR, RevPAR; co se povedlo, nepovedlo, co potřebují od vedení.
+- *Finance* (jen správce) – zisk/ztráta po měsících, objektech a střediscích. Zdroj: ruční zadání nebo CSV z účetnictví; dokud nejsou, odhad z reportů a úplat vlastníkům. Měsíce bez tržeb se do výsledku nepočítají.
+- *Systémy* – katalog systémů (Previo, Reservio, Dotykačka, Digitoo, Smartkey, …) a kdo má jaký přístup. **Bez hesel** – hesla patří do správce hesel (Bitwarden / 1Password Teams); při odchodu kolegy podle tabulky změnit hesla sdílených účtů.
+- *Odkazy* – rozcestník tabulek a složek na Google Disku, dokud se nepřesunou do portálu.
+- *Nový objekt (Kouty)* – Jednotky a lidé → Objekty → zkopírovat checklisty z Rapotína (`kopirovat_sablony`). Postupy bez objektu platí všude.
+
 ### Zprovoznění (jednorázově, ~20 min)
 1. **Supabase** – https://supabase.com → New project, region **Frankfurt (eu-central-1)**, silné heslo k DB si uložit.
 2. **SQL Editor** → postupně vložit a spustit: `supabase/migrations/001_vybaveni.sql`, `002_storage.sql`, `003_provoz.sql`, `004_budouci_vlastnici.sql`,
-   pak `supabase/seed.sql` (objekty + standardy) a `supabase/seed_rapotin_jednotky.sql` (39 jednotek Rapotína dle prohlášení vlastníka, bez jmen).
-   Jména vlastníků a úplaty se doplňují mimo git (soukromý SQL soubor) nebo v portálu – repozitář je veřejný.
+   `005_rizeni.sql`, `006_role_zacvik.sql`, pak `supabase/seed.sql` (objekty + standardy), `supabase/seed_rapotin_jednotky.sql` (39 jednotek Rapotína dle prohlášení vlastníka, bez jmen)
+   a `supabase/seed_vzory.sql` (obecné vzorové postupy, checklisty a plány zácviku – označené „vzor“, upravit na míru).
+   Jména vlastníků a úplaty (`vlastnici_rapotin_SOUKROME.sql`) a firemní postupy, odkazy na Disk a katalog systémů (`prirucka_a_odkazy_SOUKROME.sql`)
+   se nahrávají mimo git – repozitář je veřejný.
+   ⚠️ `006` odebírá zaměstnancům čtení citlivých sloupců `jednotky` (úplata, budoucí vlastník). Pokud by pozdější migrace dělala `grant … on all tables`, musí blok práv na sloupce z `006` zopakovat.
 3. **Authentication → URL Configuration:** Site URL `https://nordmoraviaresorts.cz`, Redirect URLs přidat
    `https://nordmoraviaresorts.cz/portal-vlastniku/vybaveni/` (a případně `https://*--nordmoraviaresorts.netlify.app/**` pro náhledy).
 4. **Authentication → Sign In / Providers → Email:** vypnout „Allow new users to sign up“ (účty vznikají jen pozvánkou).
@@ -278,7 +301,7 @@ provozní (vše v přiřazených objektech vč. vyúčtování) · správce (vš
 7. **První správce:** v Supabase *Authentication → Users → Invite user* (svůj e-mail), pak v SQL Editoru:
    `update public.uzivatele set role = 'spravce', jmeno = 'Petr Morong' where email = 'petr@nordmoraviaresorts.cz';`
 8. Přihlásit se na `/portal-vlastniku/vybaveni/` → záložka **Jednotky a lidé**: založit jednotky (dostanou soupis dle standardu),
-   pozvat vlastníky a provozní. V **Standard vybavení** nahrát fotky – ukážou se jako ilustrační ve všech apartmánech objektu.
+   pozvat vlastníky a tým (recepce, úklid, údržba, restaurace, provozní). Novému člověku pak v záložce **Zácvik** zahájit zácvik. V **Standard vybavení** nahrát fotky – ukážou se jako ilustrační ve všech apartmánech objektu.
 9. (Doporučeno) automatické lhůty – *Database → Extensions → pg_cron* zapnout a spustit:
    `select cron.schedule('vybaveni-lhuty', '15 6 * * *', $$select public.zpracovat_lhuty()$$);`
 

@@ -204,7 +204,7 @@ function itemRow(it) {
 async function liveLoad() {
   const [obj, units, items, std, evs] = await Promise.all([
     fetchAll('objekty', '*', [['id']]),
-    fetchAll('jednotky', '*', [['objekt_id'], ['oznaceni']]),
+    fetchAll('jednotky', 'id, objekt_id, oznaceni, vlastnik_jmeno, v_provozu_od, protokol_potvrzen, kategorie, dispozice, plocha, podlazi, stav_jednotky, noci_hlavni, noci_mimo, noci_celkem, provozovatel_vlastni, kuchyn_v_cene, klimatizace', [['objekt_id'], ['oznaceni']]),
     fetchAll('polozky', '*', [['jednotka_id'], ['poradi'], ['id']]),
     fetchAll('standard_polozky', '*', [['objekt_id'], ['poradi'], ['id']]),
     fetchAll('udalosti', '*, udalost_fotky(cesta)', [['datum', false], ['vytvoreno', false]])
@@ -213,8 +213,10 @@ async function liveLoad() {
   obj.forEach(o => OBJECTS[o.id] = { id: o.id, name: o.nazev, place: o.misto || '', img: o.foto || '', model: o.model, modelLabel: o.model_popis || '', payoutLabel: o.vyplata_popis || 'úplaty', theme: o.theme, nociH: o.noci_hlavni, nociM: o.noci_mimo, nociC: o.noci_celkem, uklid: o.uklid_cena,
     rules: { rocniLimit: o.rocni_limit, limitPolozka: o.limit_polozka, lhutaNamitka: o.lhuta_namitka, lhutaVyzva: o.lhuta_vyzva, drobneOpravy: o.drobne_opravy } });
   UNITS = units.map(u => ({ id: u.id, label: u.oznaceni, obj: u.objekt_id, owner: u.vlastnik_jmeno || '', since: u.v_provozu_od, protocol: u.protokol_potvrzen,
-    kategorie: u.kategorie, dispozice: u.dispozice, plocha: u.plocha, stavJ: u.stav_jednotky, uplata: u.uplata_mesicni, nociH: u.noci_hlavni, nociM: u.noci_mimo, nociC: u.noci_celkem, mine: u.provozovatel_vlastni,
-    budouci: u.budouci_vlastnik || '', dokonceni: u.dokonceni_dle_smlouvy, kuchyn: u.kuchyn_v_cene, klima: u.klimatizace, poznProdej: u.poznamka_prodej || '' }));
+    kategorie: u.kategorie, dispozice: u.dispozice, plocha: u.plocha, stavJ: u.stav_jednotky, uplata: null, nociH: u.noci_hlavni, nociM: u.noci_mimo, nociC: u.noci_celkem, mine: u.provozovatel_vlastni,
+    budouci: '', dokonceni: null, kuchyn: u.kuchyn_v_cene, klima: u.klimatizace, poznProdej: '' }));
+  // citlivé údaje (úplata, budoucí vlastník) jen pro vedení a vlastníka – přes RPC, recepce je nedostane
+  try { const { data } = await SB.rpc('jednotky_citlive'); (data || []).forEach(c => { const u = UNITS.find(x => x.id === c.id); if (u) Object.assign(u, { uplata: c.uplata_mesicni, budouci: c.budouci_vlastnik || '', poznProdej: c.poznamka_prodej || '', dokonceni: c.dokonceni_dle_smlouvy }); }); } catch (e) { console.warn(e); }
   INV = {}; UNITS.forEach(u => INV[u.id] = []);
   items.filter(p => !p.odstraneno).forEach(p => (INV[p.jednotka_id] ||= []).push({ key: p.id, unit: p.jednotka_id, room: p.mistnost, name: p.nazev, ks: p.ks, price: p.cena, owner: p.vlastnik, state: p.stav, added: p.pridano, photo: p.foto, stdId: p.standard_id, order: p.poradi }));
   STD = {}; std.forEach(s => (STD[s.objekt_id] ||= []).push({ id: s.id, obj: s.objekt_id, room: s.mistnost, name: s.nazev, ks: s.ks, price: s.cena, owner: s.vlastnik, photo: s.foto, order: s.poradi }));
@@ -278,7 +280,7 @@ function newItemFromEvent(e) {
 function applyTheme(objId) {
   document.body.classList.remove('theme-cd');
   const t = OBJECTS[objId] && OBJECTS[objId].theme; if (t) document.body.classList.add(t);
-  document.querySelector('.brand .badge').textContent = t === 'theme-cd' ? 'Portál vlastníků · vybavení' : 'Vybavení apartmánů';
+  document.querySelector('.brand .badge').textContent = t === 'theme-cd' ? 'Portál Červený dvůr' : 'Portál NMR';
 }
 
 /* =====================================================================
@@ -314,7 +316,8 @@ function showLogin() {
   } else {
     c.innerHTML = `<h1 class="display">Vybavení apartmánů</h1>
       <p class="lede">Ukázka s fiktivními daty: soupis vybavení, změny a výměny rozbitých věcí pro všechny objekty sítě.</p>
-      <div class="seg seg4" role="tablist"><button id="role-owner" class="on" onclick="setRole('owner')">Vlastník</button><button id="role-admin" onclick="setRole('admin')">Provozní</button><button id="role-udrzba" onclick="setRole('udrzba')">Údržba</button><button id="role-uklid" onclick="setRole('uklid')">Úklid</button></div>
+      <div class="seg" role="tablist"><button id="role-owner" class="on" onclick="setRole('owner')">Vlastník</button><button id="role-staff" onclick="setRole('staff')">Tým hotelu</button></div>
+      <div class="field" id="login-role-field" style="display:none"><label>Role</label><select id="login-role"><option value="spravce">Správce (majitel) – vše vč. financí</option><option value="provozni">Provozní</option><option value="recepce" selected>Recepční (nováček v zácviku)</option><option value="restaurace">Vedoucí restaurace</option><option value="udrzba">Údržba</option><option value="uklid">Úklid</option></select></div>
       <div class="field" id="login-unit-field"><label for="login-unit">Jednotka</label><select id="login-unit">${Object.values(OBJECTS).map(o => `<optgroup label="${esc(o.name)}">` + UNITS.filter(u => u.obj === o.id).map(u => `<option value="${esc(u.id)}">${esc(u.label)} · ${esc(u.owner)}</option>`).join('') + '</optgroup>').join('')}</select></div>
       <div class="field" id="login-obj-field" style="display:none"><label for="login-obj">Objekt</label><select id="login-obj"><option value="all">Všechny objekty</option>${Object.values(OBJECTS).map(o => `<option value="${o.id}">${esc(o.name)}</option>`).join('')}</select></div>
       <button class="btn full" onclick="enterDemo()">Vstoupit do ukázky</button>
@@ -322,12 +325,13 @@ function showLogin() {
   }
 }
 let DEMO_ROLE = 'owner';
-function setRole(r) { DEMO_ROLE = r; ['owner', 'admin', 'udrzba', 'uklid'].forEach(k => $('role-' + k).classList.toggle('on', r === k)); $('login-unit-field').style.display = r === 'owner' ? '' : 'none'; $('login-obj-field').style.display = r !== 'owner' ? '' : 'none'; }
+const RIZENI_TABS = ['dnes', 'prirucka', 'zacvik', 'checklisty', 'reporty', 'finance', 'systemy', 'odkazy'];
+function setRole(r) { DEMO_ROLE = r; ['owner', 'staff'].forEach(k => $('role-' + k).classList.toggle('on', r === k)); $('login-unit-field').style.display = r === 'owner' ? '' : 'none'; $('login-obj-field').style.display = $('login-role-field').style.display = r !== 'owner' ? '' : 'none'; }
 function enterDemo() {
   if (DEMO_ROLE === 'owner') { const sel = $('login-unit').value; ME = { id: 'demo-vlastnik', role: 'vlastnik', units: sel === 'u-267/1' ? [sel, 'u-267/19'] : [sel], email: 'vlastnik@ukazka.cz' }; openOwner(sel); return; }
-  const role = { admin: 'spravce', udrzba: 'udrzba', uklid: 'uklid' }[DEMO_ROLE];
-  ME = { id: 'demo-' + role, role, objekty: Object.keys(OBJECTS), units: [], email: role + '@ukazka.cz' };
-  CUR_OBJ = $('login-obj').value; ADMIN_TAB = defaultTab(); openAdmin();
+  const role = $('login-role').value, p = (TEAM.rapotin || []).find(x => x.id === 'demo-' + role);
+  ME = { id: 'demo-' + role, role, jmeno: p ? p.jmeno.replace(/ \(.*\)$/, '') : '', objekty: role === 'spravce' ? Object.keys(OBJECTS) : role === 'provozni' ? ['rapotin', 'vila'] : ['rapotin'], units: [], email: role + '@ukazka.cz' };
+  CUR_OBJ = ME.objekty.length === 1 ? ME.objekty[0] : $('login-obj').value; ADMIN_TAB = defaultTab(); openAdmin();
 }
 async function sendLink() {
   const email = $('login-email').value.trim(); if (!email) return;
@@ -346,7 +350,7 @@ async function afterLogin(user) {
       SB.from('vlastnici_jednotek').select('jednotka_id').eq('uzivatel_id', user.id)
     ]);
     await DB.load();
-    ME = { id: user.id, email: user.email, role: prof?.role || 'vlastnik', objekty: prof?.role === 'spravce' ? Object.keys(OBJECTS) : (po || []).map(x => x.objekt_id), units: (vj || []).map(x => x.jednotka_id) };
+    ME = { id: user.id, email: user.email, jmeno: (prof?.jmeno || '').split(' ')[0], role: prof?.role || 'vlastnik', objekty: prof?.role === 'spravce' ? Object.keys(OBJECTS) : (po || []).map(x => x.objekt_id), units: (vj || []).map(x => x.jednotka_id) };
     await loadTeam();
     history.replaceState(null, '', location.pathname);
     if (ME.role === 'vlastnik') {
@@ -489,12 +493,12 @@ function renderAdmin() {
     <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
       ${objs.length > 1 ? `<div class="field" style="margin:0;min-width:200px"><select onchange="CUR_OBJ=this.value;EDIT_UNIT=null;applyTheme(CUR_OBJ);renderAdmin()"><option value="all" ${CUR_OBJ === 'all' ? 'selected' : ''}>Všechny objekty</option>${objs.map(o => `<option value="${o.id}" ${CUR_OBJ === o.id ? 'selected' : ''}>${esc(o.name)}</option>`).join('')}</select></div>` : ''}
       <button class="link-btn" onclick="logout()">Odhlásit</button></div></div>
-  ${canBill() ? `<div class="tiles">
+  ${RIZENI_TABS.includes(ADMIN_TAB) ? '' : canBill() ? `<div class="tiles">
     <div class="tile"><div class="k">Otevřené případy</div><div class="v tabular">${open.length}</div></div>
     <div class="tile"><div class="k">Vymáháme po hostech</div><div class="v tabular">${fmt(evs.filter(e => e.stav === 'vymahani').reduce((s, e) => s + e.cena * e.ks, 0))}</div></div>
     <div class="tile"><div class="k">Čeká na vlastníky</div><div class="v tabular">${evs.filter(e => e.stav === 'navrh' || e.stav === 'vyzva').length}</div></div>
-    <div class="tile"><div class="k">K započtení</div><div class="v tabular">${fmt(toDeduct.reduce((s, e) => s + e.cena * e.ks, 0))}</div></div></div>` : opsTiles(units)}
-  ${unsent.length && canBill() ? `<div class="banner warn"><span><b>${unsent.length} návrhů / výzev ještě neodešlo vlastníkům e-mailem.</b> Dokud e-mail neodejde, lhůta pro tichý souhlas neběží.</span><button class="btn small" onclick="sendNotify()">Odeslat upozornění</button></div>` : ''}
+    <div class="tile"><div class="k">K započtení</div><div class="v tabular">${fmt(toDeduct.reduce((s, e) => s + e.cena * e.ks, 0))}</div></div></div>` : ['uklid', 'udrzba', 'provozni', 'spravce'].includes(ME.role) ? opsTiles(units) : ''}
+  ${unsent.length && canBill() && !RIZENI_TABS.includes(ADMIN_TAB) ? `<div class="banner warn"><span><b>${unsent.length} návrhů / výzev ještě neodešlo vlastníkům e-mailem.</b> Dokud e-mail neodejde, lhůta pro tichý souhlas neběží.</span><button class="btn small" onclick="sendNotify()">Odeslat upozornění</button></div>` : ''}
   <div class="tabs">${tabs.map(([k, t]) => k.startsWith('|') ? `<span class="tabgrp">${t}</span>` : `<button class="${ADMIN_TAB === k ? 'on' : ''}" onclick="setAdminTab('${k}')">${t}${tabCount(k, open)}</button>`).join('')}</div>`;
   if (ADMIN_TAB === 'hlaseni') h += hlaseniForm(units.filter(u => !u.since || u.since <= today()));
   if (ADMIN_TAB === 'standard') h += standardForm();
@@ -509,7 +513,8 @@ function renderAdmin() {
   if (ADMIN_TAB === 'dokumenty') h += dokumentyAdmin(units);
   if (ADMIN_TAB === 'soupisy') h += EDIT_UNIT && unitById(EDIT_UNIT) ? soupisEditor(unitById(EDIT_UNIT)) : soupisyView(units);
   if (ADMIN_TAB === 'vzor') h += stdEditor();
-  if (ADMIN_TAB === 'lide') h += lideView(units);
+  if (ADMIN_TAB === 'lide') h += lideView(units) + objektyBox();
+  h += rizeniTab(ADMIN_TAB, units);
   if (['hlaseni', 'standard', 'pripady'].includes(ADMIN_TAB)) h += rulesBox();
   $('view-admin').innerHTML = h;
   afterAdminRender();
@@ -810,7 +815,7 @@ function lideView(units) {
   <h2 style="margin-top:22px">Tým</h2>
   <p class="sub">Každý vidí jen objekty, ke kterým je přiřazen/a. Úklid: inventura a závady. Údržba: závady a sklad. Provozní: vše v objektu včetně vyúčtování vlastníkům.</p>
   <div class="row2"><div class="field"><label>E-mail</label><input id="np-email" type="email"></div><div class="field"><label>Objekt</label><select id="np-obj">${adminObjects().map(o => `<option value="${o.id}">${esc(o.name)}</option>`).join('')}</select></div></div>
-  <div class="row2"><div class="field"><label>Jméno</label><input id="np-name"></div><div class="field"><label>Role</label><select id="np-role"><option value="uklid">Úklid</option><option value="udrzba">Údržba</option><option value="provozni" selected>Provozní</option><option value="spravce">Správce (vidí a mění vše)</option></select></div></div>
+  <div class="row2"><div class="field"><label>Jméno</label><input id="np-name"></div><div class="field"><label>Role</label><select id="np-role"><option value="recepce">Recepce</option><option value="uklid">Úklid</option><option value="udrzba">Údržba</option><option value="restaurace">Vedoucí restaurace</option><option value="provozni" selected>Provozní</option><option value="spravce">Správce (vidí a mění vše)</option></select></div></div>
   <button class="btn" onclick="inviteStaff()">Pozvat</button></div>`;
 }
 async function unitEdit(id, f, v) { await run(async () => { await DB.updateUnit(unitById(id), { [f]: v }); unitById(id)[f] = v; }, 'Uloženo.'); }
