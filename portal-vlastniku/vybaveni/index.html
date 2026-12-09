@@ -10,7 +10,7 @@
 <link rel="icon" href="../../icons/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,500;1,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,500;1,500&family=Inter:wght@400;500;600;700&family=DM+Serif+Display:ital@0;1&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root{
     color-scheme: dark;
@@ -156,6 +156,50 @@
   .field .checks input{width:auto;padding:0;margin:0;accent-color:var(--accent)}
   .empty{color:var(--muted);font-size:13px;padding:8px 0}
 
+  /* ===== Brand Resort Červený dvůr (Rapotín) – podle cerveny-dvur/assets/cd.css ===== */
+  @font-face{font-family:"Beatrix Antiqua";src:url("../../cerveny-dvur/assets/fonts/beatrix-antiqua-regular.woff2") format("woff2");font-weight:400;font-display:swap}
+  body.theme-cd{
+    color-scheme:light;
+    --page:#FBF7F2; --surface:#FFFFFF; --surface-2:#F6EFE6; --surface-3:#EDE3D6;
+    --border:#E3D7C9; --border-strong:#D3C3B0;
+    --text-primary:#231204; --text-secondary:#6E6157; --muted:#8C7E72;
+    --accent:#8E2429; --accent-soft:rgba(142,36,41,.08);
+    --good:#2E7D32; --good-bg:rgba(46,125,50,.10);
+    --warn:#9A5B06; --warn-bg:rgba(201,140,30,.14);
+    --critical:#8E2429; --critical-bg:rgba(142,36,41,.10);
+    --info:#2F6390; --info-bg:rgba(47,99,144,.10);
+    font-family:"Poppins",system-ui,sans-serif;
+  }
+  body.theme-cd .display{font-family:"DM Serif Display","Beatrix Antiqua",Georgia,serif;font-style:normal;font-weight:400;letter-spacing:-.01em}
+  body.theme-cd .section h2,body.theme-cd .proposal h3{font-family:"DM Serif Display","Beatrix Antiqua",Georgia,serif;font-weight:400;font-size:20px}
+  body.theme-cd .btn{background:#8E2429;color:#fff;border-radius:999px}
+  body.theme-cd .btn:hover{background:#741C20;filter:none}
+  body.theme-cd .btn.ghost{background:transparent;color:#231204;border:1.5px solid #231204}
+  body.theme-cd .btn.ok{background:var(--good-bg);color:var(--good);border-color:rgba(46,125,50,.35)}
+  body.theme-cd .btn.danger{background:var(--critical-bg);color:var(--critical);border-color:rgba(142,36,41,.35)}
+  body.theme-cd .badge{background:#8E2429;color:#fff}
+  body.theme-cd .badge.outline{background:transparent;color:var(--muted)}
+  body.theme-cd .tile .k,body.theme-cd table.t th{color:#8E2429;font-weight:700;letter-spacing:.12em}
+  body.theme-cd .tile .v{font-family:"DM Serif Display","Beatrix Antiqua",Georgia,serif;font-weight:400;font-size:26px}
+  body.theme-cd .item,body.theme-cd .section,body.theme-cd .tile{border-radius:4px}
+  body.theme-cd .item{background:#fff}
+  body.theme-cd .item .ph{background:#F6EFE6;color:#B08A73;border-bottom:1px solid var(--border)}
+  body.theme-cd .hero{border-radius:4px;outline:1px solid var(--border);outline-offset:6px}
+  body.theme-cd .hero::after{background:linear-gradient(90deg,rgba(35,18,4,.82),rgba(35,18,4,.05))}
+  body.theme-cd .hero .cap{color:rgba(246,239,230,.8)}
+  body.theme-cd .hero .cap b{color:#F6EFE6;font-family:"DM Serif Display",Georgia,serif;font-weight:400;font-size:22px}
+  body.theme-cd .banner.ok{color:#1F5A23}
+  body.theme-cd .banner.warn{color:#6E4204}
+  body.theme-cd .chip.on{border-color:#8E2429;color:#8E2429}
+  body.theme-cd .tabs button.on{background:#231204;color:#F6EFE6}
+  body.theme-cd .toast{background:#231204;color:#F6EFE6;border-color:#231204}
+  body.theme-cd .field select,body.theme-cd .field input,body.theme-cd .field textarea{background:#fff}
+  body.theme-cd .meter i{background:#8E2429}
+  .brand .logo-cd{display:none;height:38px;width:auto}
+  body.theme-cd .brand .logo-cd{display:block}
+  body.theme-cd .brand .mark{display:none}
+  body.theme-cd .brand{align-items:center}
+
   @media print{
     :root{color-scheme:light}
     body{background:#fff;color:#000}
@@ -170,7 +214,7 @@
 <div class="wrap">
   <div class="topbar">
     <div class="brand">
-      <span class="mark display">Nord Moravia Resorts</span>
+      <img class="logo-cd" src="../../cerveny-dvur/images/logo-dark.svg" alt="Resort Červený dvůr" width="130" height="38"><span class="mark display">Nord Moravia Resorts</span>
       <span class="badge">Vybavení apartmánů</span>
     </div>
     <span style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
@@ -389,6 +433,14 @@ function stavPill(e){
 }
 const TYP = {doplneni:'Doplnění standardu', vymena:'Výměna', oprava:'Oprava', skoda_host:'Škoda způsobená hostem'};
 
+/* vizuál objektu: Rapotín = brand Resortu Červený dvůr, ostatní zatím NMR */
+const THEMES = { rapotin:'theme-cd' };
+function applyTheme(objId){
+  Object.values(THEMES).forEach(c=>document.body.classList.remove(c));
+  if (THEMES[objId]) document.body.classList.add(THEMES[objId]);
+  document.querySelector('.brand .badge').textContent = objId==='rapotin' ? 'Portál vlastníků · vybavení' : 'Vybavení apartmánů';
+}
+
 /* =====================================================================
    LOGIN
    ===================================================================== */
@@ -409,11 +461,12 @@ function setRole(r){
 }
 function enter(){
   document.getElementById('view-login').style.display='none';
-  if (ROLE==='owner'){ CUR_UNIT=document.getElementById('login-unit').value; ROOM_FILTER='Vše'; OWNER_TAB='soupis'; renderOwner(); document.getElementById('view-owner').style.display=''; }
-  else { CUR_OBJ=document.getElementById('login-obj').value; renderAdmin(); document.getElementById('view-admin').style.display=''; }
+  if (ROLE==='owner'){ CUR_UNIT=document.getElementById('login-unit').value; applyTheme(unitById(CUR_UNIT).obj); ROOM_FILTER='Vše'; OWNER_TAB='soupis'; renderOwner(); document.getElementById('view-owner').style.display=''; }
+  else { CUR_OBJ=document.getElementById('login-obj').value; applyTheme(CUR_OBJ); renderAdmin(); document.getElementById('view-admin').style.display=''; }
   window.scrollTo(0,0);
 }
 function logout(){
+  applyTheme(null);
   ['view-owner','view-admin'].forEach(id=>document.getElementById(id).style.display='none');
   document.getElementById('view-login').style.display='';
 }
@@ -545,7 +598,7 @@ function renderAdmin(){
     <div><h1 class="display">Vybavení · ${esc(objName)}</h1>
     <div class="meta">Pohled provozní / správce · ${units.length} jednotek</div></div>
     <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
-      <div class="field" style="margin:0;min-width:200px"><select onchange="CUR_OBJ=this.value;renderAdmin()">
+      <div class="field" style="margin:0;min-width:200px"><select onchange="CUR_OBJ=this.value;applyTheme(CUR_OBJ);renderAdmin()">
         <option value="all" ${CUR_OBJ==='all'?'selected':''}>Všechny objekty</option>
         ${Object.values(OBJECTS).map(o=>`<option value="${o.id}" ${CUR_OBJ===o.id?'selected':''}>${esc(o.name)}</option>`).join('')}
       </select></div>
