@@ -37,6 +37,7 @@ const daysLeft = s => Math.ceil((new Date(s + 'T12:00') - new Date(today() + 'T1
 const plusDays = n => { const x = new Date(); x.setDate(x.getDate() + n); return iso(x); };
 const curMonth = () => { const x = new Date(); return (x.getMonth() + 1) + '/' + x.getFullYear(); };
 const uid = () => (crypto.randomUUID ? crypto.randomUUID() : 'id-' + Math.random().toString(36).slice(2));
+const ownerLabel = u => u.budouci ? `${u.owner || '–'} → ${u.budouci} (budoucí)` : (u.owner || '');
 const lbl = unitId => { const u = unitById(unitId); return u ? u.label : '?'; };
 function toast(t, ms = 2800) { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove('on'), ms); }
 function photoUrl(path) { if (!path) return null; if (/^(data:|blob:|https?:|\/|\.\.)/.test(path)) return path; return URLS[path] || null; }
@@ -148,6 +149,7 @@ const DB = {
     const row = {}; if ('owner' in patch) row.vlastnik_jmeno = patch.owner; if ('since' in patch) row.v_provozu_od = patch.since || null;
     if ('uplata' in patch) row.uplata_mesicni = patch.uplata === '' || patch.uplata == null ? null : +patch.uplata;
     if ('kategorie' in patch) row.kategorie = patch.kategorie || null; if ('mine' in patch) row.provozovatel_vlastni = !!patch.mine;
+    if ('budouci' in patch) row.budouci_vlastnik = patch.budouci || null; if ('dokonceni' in patch) row.dokonceni_dle_smlouvy = patch.dokonceni || null;
     const { error } = await SB.from('jednotky').update(row).eq('id', u.id); if (error) throw error;
   },
   async notify(ids) {
@@ -211,7 +213,8 @@ async function liveLoad() {
   obj.forEach(o => OBJECTS[o.id] = { id: o.id, name: o.nazev, place: o.misto || '', img: o.foto || '', model: o.model, modelLabel: o.model_popis || '', payoutLabel: o.vyplata_popis || 'úplaty', theme: o.theme, nociH: o.noci_hlavni, nociM: o.noci_mimo, nociC: o.noci_celkem, uklid: o.uklid_cena,
     rules: { rocniLimit: o.rocni_limit, limitPolozka: o.limit_polozka, lhutaNamitka: o.lhuta_namitka, lhutaVyzva: o.lhuta_vyzva, drobneOpravy: o.drobne_opravy } });
   UNITS = units.map(u => ({ id: u.id, label: u.oznaceni, obj: u.objekt_id, owner: u.vlastnik_jmeno || '', since: u.v_provozu_od, protocol: u.protokol_potvrzen,
-    kategorie: u.kategorie, dispozice: u.dispozice, plocha: u.plocha, stavJ: u.stav_jednotky, uplata: u.uplata_mesicni, nociH: u.noci_hlavni, nociM: u.noci_mimo, nociC: u.noci_celkem, mine: u.provozovatel_vlastni }));
+    kategorie: u.kategorie, dispozice: u.dispozice, plocha: u.plocha, stavJ: u.stav_jednotky, uplata: u.uplata_mesicni, nociH: u.noci_hlavni, nociM: u.noci_mimo, nociC: u.noci_celkem, mine: u.provozovatel_vlastni,
+    budouci: u.budouci_vlastnik || '', dokonceni: u.dokonceni_dle_smlouvy, kuchyn: u.kuchyn_v_cene, klima: u.klimatizace, poznProdej: u.poznamka_prodej || '' }));
   INV = {}; UNITS.forEach(u => INV[u.id] = []);
   items.filter(p => !p.odstraneno).forEach(p => (INV[p.jednotka_id] ||= []).push({ key: p.id, unit: p.jednotka_id, room: p.mistnost, name: p.nazev, ks: p.ks, price: p.cena, owner: p.vlastnik, state: p.stav, added: p.pridano, photo: p.foto, stdId: p.standard_id, order: p.poradi }));
   STD = {}; std.forEach(s => (STD[s.objekt_id] ||= []).push({ id: s.id, obj: s.objekt_id, room: s.mistnost, name: s.nazev, ks: s.ks, price: s.cena, owner: s.vlastnik, photo: s.foto, order: s.poradi }));
@@ -713,7 +716,7 @@ function soupisyView(units) {
   return `<div class="section"><h2>Soupisy jednotek</h2><p class="sub">Vyberte apartmán a nahrajte vybavení a fotky. Po potvrzení předávacího protokolu vlastníkem se soupis mění už jen přes hlášení a doplnění (čl. 7).</p>
   <div class="unitlist">${units.map(u => { const inv = INV[u.id] || [], foto = inv.filter(i => i.photo).length, dev = inv.filter(i => i.state !== 'ok').length;
     return `<button class="unitbtn" onclick="EDIT_UNIT='${q(u.id)}';renderAdmin()"><b>${esc(OBJECTS[u.obj].name)} · ${esc(u.label)}</b>
-      <span>${esc(u.owner || 'bez vlastníka')}</span><br><span>${inv.filter(i => i.owner === 'vlastnik').length} položek · ${foto} vlastních fotek${dev ? ' · ' + dev + ' změn' : ''}</span><br>
+      <span>${esc(u.owner || 'bez vlastníka')}</span>${u.budouci ? `<br><span class="pill info" style="margin-top:4px">Budoucí: ${esc(u.budouci)}${u.dokonceni ? ' · do ' + d(u.dokonceni) : ''}</span>` : ''}<br><span>${inv.filter(i => i.owner === 'vlastnik').length} položek · ${foto} vlastních fotek${dev ? ' · ' + dev + ' změn' : ''}</span><br>
       ${u.protocol ? `<span class="pill ok" style="margin-top:6px">Protokol ${d(u.protocol)}</span>` : '<span class="pill warn" style="margin-top:6px">Protokol nepotvrzen</span>'}</button>`; }).join('')}</div></div>`;
 }
 function soupisEditor(u) {
@@ -722,6 +725,8 @@ function soupisEditor(u) {
   return `<div class="section"><div class="bar"><button class="btn ghost small" onclick="EDIT_UNIT=null;renderAdmin()">← Všechny jednotky</button>
       <button class="btn ghost small" onclick="openOwner('${q(u.id)}')">Zobrazit jako vlastník</button></div>
     <h2>Soupis · ${esc(OBJECTS[u.obj].name)} ${esc(u.label)}</h2>
+    ${u.budouci || u.kuchyn != null || u.klima ? `<div class="banner ${u.budouci ? 'warn' : 'ok'}"><span>${u.budouci ? `<b>Budoucí vlastník: ${esc(u.budouci)}</b>${u.dokonceni ? ' · předání podle smlouvy do ' + d(u.dokonceni) : ''}<br>` : ''}
+      ${u.kuchyn != null ? `Kuchyň v ceně: <b>${u.kuchyn ? 'ano – linka a spotřebiče patří do soupisu vlastníka' : 'ne – linku hradí / dodává vlastník zvlášť'}</b>` : ''}${u.klima ? ` · Klimatizace: <b>${{ ano: 'ano', ne: 'ne', nejasne: 'nejasné – ověřit'}[u.klima]}</b>` : ''}${u.poznProdej ? `<br><span class="note">${esc(u.poznProdej)}</span>` : ''}</span></div>` : ''}
     <p class="sub">${locked ? `Protokol potvrzen ${d(u.protocol)} – měnit jde fotky a orientační ceny. Přidání nebo výměnu řešte přes „Nahlásit“ / „Doplnit do všech“, aby to vlastník viděl s důvodem.` : 'Před potvrzením protokolu můžete soupis volně upravovat: přidávat, mazat, měnit počty a nahrávat fotky. Fotka ze standardu se zobrazí jako ilustrační, dokud nenahrajete vlastní.'}</p>
     <div class="tscroll"><table class="ed"><thead><tr><th>Foto</th><th>Položka</th><th>Ks</th><th>Cena/ks</th><th>Patří</th><th></th></tr></thead><tbody>
     ${rooms.map(r => `<tr class="room"><td colspan="6">${esc(r)}</td></tr>` + inv.filter(i => i.room === r).map(i => { const ph = itemPhoto(i);
@@ -784,9 +789,11 @@ function lideView(units) {
   const acc = id => (OWNERS_CACHE || []).filter(v => v.jednotka_id === id).map(v => v.uzivatele?.email).filter(Boolean);
   return `<div class="section"><h2>Jednotky a vlastníci</h2>
   <p class="sub">Nová jednotka dostane soupis podle standardu objektu. Vlastníka pozvete e-mailem – přijde mu odkaz do portálu.</p>
-  <div class="tscroll"><table class="ed"><thead><tr><th>Jednotka</th><th>Vlastník (jak se zobrazuje)</th><th>V provozu od</th><th>Kategorie</th><th>Úplata / měs.</th><th>Můj</th><th>Přístup do portálu</th><th>Pozvat e-mail</th></tr></thead><tbody>
+  <div class="tscroll"><table class="ed"><thead><tr><th>Jednotka</th><th>Vlastník (jak se zobrazuje)</th><th>Budoucí vlastník</th><th>Předání do</th><th>V provozu od</th><th>Kategorie</th><th>Úplata / měs.</th><th>Můj</th><th>Přístup do portálu</th><th>Pozvat e-mail</th></tr></thead><tbody>
   ${units.map(u => `<tr><td><b>${esc(OBJECTS[u.obj].name)} · ${esc(u.label)}</b></td>
     <td><input value="${esc(u.owner)}" onchange="unitEdit('${q(u.id)}','owner',this.value)"></td>
+    <td><input value="${esc(u.budouci || '')}" placeholder="–" title="${esc(u.poznProdej || '')}" onchange="unitEdit('${q(u.id)}','budouci',this.value)"></td>
+    <td><input type="date" value="${esc(u.dokonceni || '')}" onchange="unitEdit('${q(u.id)}','dokonceni',this.value)"></td>
     <td><input type="date" value="${esc(u.since || '')}" onchange="unitEdit('${q(u.id)}','since',this.value)"></td>
     <td><select onchange="unitEdit('${q(u.id)}','kategorie',this.value)"><option value="">–</option>${(KATEGORIE[u.obj] || []).map(k => `<option ${k.nazev === u.kategorie ? 'selected' : ''}>${esc(k.nazev)}</option>`).join('')}</select></td>
     <td><input type="number" min="0" style="width:100px" value="${u.uplata ?? ''}" placeholder="–" onchange="unitEdit('${q(u.id)}','uplata',this.value===''?null:+this.value)"></td>
@@ -888,6 +895,8 @@ function buildDemo() {
   ]).map(([label, obj, owner, since, protocol, x]) => Object.assign({ id: 'u-' + label, label, obj, owner, since, protocol, kategorie: obj === 'vila' ? 'Apartmán' : null, uplata: obj === 'vila' ? 11000 : null, stavJ: 'dokoncena' }, x || {}));
   UNITS.find(u => u.label === '267/1').owner = 'Manželé Ukázkovi'; UNITS.find(u => u.label === '267/2').owner = 'Ing. Jana Vzorová'; UNITS.find(u => u.label === '267/3').owner = 'Investice Příklad s.r.o.';
   UNITS.find(u => u.label === '267/19').owner = 'Manželé Ukázkovi';
+  [['267/4', 'Ukázka s.r.o.', 31, true, 'ne'], ['267/6', 'Jana Příkladová', 53, false, 'ne'], ['267/29', 'Jan Testovací', 52, true, 'ano'], ['267/32', 'Manželé Vzoroví', 36, false, 'nejasne']]
+    .forEach(([l, n, dn, k, kl]) => Object.assign(UNITS.find(u => u.label === l), { budouci: n, dokonceni: dd(dn), kuchyn: k, klima: kl }));
   INV = {}; UNITS.forEach(u => INV[u.id] = STD[u.obj].map(s => ({ key: u.id + '#' + s.id, unit: u.id, room: s.room, name: s.name, ks: s.ks, price: s.price, owner: s.owner, state: 'ok', added: u.since, photo: null, stdId: s.id, order: s.order })));
   const it = (u, n) => INV['u-' + u].find(i => i.name === n);
   it('267/1', 'Varná konvice').state = 'vymeneno'; it('267/2', 'Sedačka').state = 'poskozeno'; it('Apartmán 2', 'Kávovar').state = 'vymeneno';

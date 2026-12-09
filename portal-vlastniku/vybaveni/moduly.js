@@ -225,7 +225,7 @@ function pobytyAdmin(units) {
   const next = list.filter(p => p.stav === 'potvrzeno' && p.do >= today()).sort((a, b) => a.od.localeCompare(b.od));
   const row = (p, act) => { const u = unitById(p.unit) || {}, cands = UNITS.filter(x => x.obj === p.cilObj && inProvoz(x) && (!p.cilKat || x.kategorie === p.cilKat));
     return `<div class="card"><div class="card-h"><b>${d(p.od)} – ${d(p.do)}</b> · ${p.h + p.m} nocí · ${p.hoste} os.${p.nad ? ` · ${pill('warn', 'nad limit ' + p.nad)}` : ''}</div>
-      <div class="sm">Vlastník: ${esc(OBJECTS[u.obj]?.name || '')} ${esc(u.label || '')} · ${esc(u.owner || '')}</div>
+      <div class="sm">Vlastník: ${esc(OBJECTS[u.obj]?.name || '')} ${esc(u.label || '')} · ${esc(u.owner || '')}${u.budouci ? ' (budoucí: ' + esc(u.budouci) + ')' : ''}</div>
       <div class="sm">Chce: <b>${esc(OBJECTS[p.cilObj]?.name || '')}</b> – ${p.cilKat ? esc(p.cilKat) : 'vlastní apartmán'}${p.poznamka ? ' · „' + esc(p.poznamka) + '“' : ''}</div>
       <div class="sm">Úhrady: úklid ${fmt(p.uklid)}${p.priplatek ? ' · příplatek ' + fmt(p.priplatek) : ''}${p.snizeni ? ' · snížení úplaty ' + fmt(p.snizeni) : ''}</div>
       ${act ? `<div class="row2" style="margin-top:10px"><div class="field"><label>Pokoj</label><select id="pa-u-${esc(p.id)}">${cands.map(x => `<option value="${esc(x.id)}" ${x.id === (p.cilUnit || p.unit) ? 'selected' : ''}>${esc(x.label)}${x.kategorie ? ' · ' + esc(x.kategorie) : ''}</option>`).join('')}</select></div>
@@ -615,7 +615,7 @@ function vyplatyView(units) {
     <div class="bar"><div class="field"><select onchange="VYPL_MESIC=this.value;renderAdmin()">${months.map(m => `<option ${m === VYPL_MESIC ? 'selected' : ''}>${m}</option>`).join('')}</select></div>
       <button class="btn ghost small" onclick="exportPay()">Export pro účetní (CSV)</button>${CUR_OBJ !== 'all' ? `<button class="btn small" onclick="closeMonth()">Uzavřít ${esc(VYPL_MESIC)}</button>` : '<span class="note">Pro uzavření měsíce vyberte objekt.</span>'}</div>
     ${rows.length ? `<div class="tscroll"><table class="t"><thead><tr><th>Jednotka</th><th>Vlastník</th><th class="num">Úplata</th><th class="num">Vybavení</th><th class="num">Pobyty</th><th class="num">Snížení</th><th class="num">K výplatě</th></tr></thead><tbody>
-    ${rows.map(r => `<tr><td><b>${esc(r.u.label)}</b>${CUR_OBJ === 'all' ? `<div class="sm">${esc(OBJECTS[r.u.obj].name)}</div>` : ''}${r.u.mine ? ' ' + pill('mut', 'můj') : ''}${r.closed ? ' ' + pill('ok', 'uzavřeno') : ''}</td><td>${esc(r.u.owner)}</td>
+    ${rows.map(r => `<tr><td><b>${esc(r.u.label)}</b>${CUR_OBJ === 'all' ? `<div class="sm">${esc(OBJECTS[r.u.obj].name)}</div>` : ''}${r.u.mine ? ' ' + pill('mut', 'můj') : ''}${r.closed ? ' ' + pill('ok', 'uzavřeno') : ''}</td><td>${esc(ownerLabel(r.u))}</td>
       <td class="num tabular">${r.uplata == null ? '<span class="note">pool</span>' : r.uplata ? fmt(r.uplata) : '<span class="pill warn">doplnit</span>'}</td>
       <td class="num tabular">${r.vyb ? '−' + fmt(r.vyb) : '–'}${r.ev.length ? `<div class="sm">${r.ev.map(e => esc(e.item)).join(', ')}</div>` : ''}</td>
       <td class="num tabular">${r.pob ? '−' + fmt(r.pob) : '–'}${r.st.length ? `<div class="sm">${r.st.map(p => d(p.od)).join(', ')}</div>` : ''}</td>
