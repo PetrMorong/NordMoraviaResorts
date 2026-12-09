@@ -1,0 +1,51 @@
+// Pozvání vlastníka nebo provozní do portálu (jen správce).
+//
+// POST /.netlify/functions/portal-pozvat   (hlavička Authorization: Bearer <token přihlášeného správce>)
+//   { email, jmeno?, role: 'vlastnik'|'provozni'|'spravce', jednotka_id?, objekt_id? }
+// → { ok, novy: true|false, uzivatel_id }
+//
+// Nový e-mail dostane pozvánku od Supabase (šablona „Invite user“ v Supabase → Authentication → Emails).
+// Existující účet se jen přiřadí k jednotce / objektu a přihlásí se jako obvykle odkazem v e-mailu.
+import { serviceZapnuto, volajici, rest, authAdmin, json } from '../lib/supabase.mjs';
+
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+export default async (req) => {
+  if (req.method !== 'POST') return json({ chyba: 'Použijte POST' }, 405);
+  if (!serviceZapnuto()) return json({ chyba: 'Na Netlify chybí SUPABASE_SERVICE_ROLE_KEY.' }, 503);
+  const kdo = await volajici(req);
+  if (!kdo || kdo.role !== 'spravce') return json({ chyba: 'Zvát může jen správce.' }, 403);
+
+  let b; try { b = await req.json(); } catch { return json({ chyba: 'Neplatná data' }, 400); }
+  const email = String(b.email || '').trim().toLowerCase();
+  const role = ['vlastnik', 'provozni', 'spravce'].includes(b.role) ? b.role : 'vlastnik';
+  if (!EMAIL.test(email)) return json({ chyba: 'Neplatný e-mail' }, 400);
+  if (role === 'vlastnik' && !b.jednotka_id) return json({ chyba: 'Vyberte jednotku' }, 400);
+  if (role === 'provozni' && !b.objekt_id) return json({ chyba: 'Vyberte objekt' }, 400);
+
+  try {
+    let [profil] = await rest(`uzivatele?email=eq.${encodeURIComponent(email)}&select=id,role`);
+    let novy = false;
+    if (!profil) {
+      const zpet = new URL('/portal-vlastniku/vybaveni/', req.url).toString();
+      const r = await authAdmin(`invite?redirect_to=${encodeURIComponent(zpet)}`, { body: { email, data: { jmeno: b.jmeno || '' } } });
+      if (!r.ok) return json({ chyba: `Pozvánku se nepodařilo odeslat: ${r.data?.msg || r.data?.message || r.status}` }, 502);
+      novy = true;
+      // profil zakládá trigger po vytvoření účtu
+      [profil] = await rest(`uzivatele?id=eq.${r.data.id}&select=id,role`);
+      if (!profil) [profil] = await rest('uzivatele', { method: 'POST', body: { id: r.data.id, email }, prefer: 'return=representation' });
+    }
+    // role se jen zvyšuje (vlastník → provozní → správce), pozvánka vlastníka nikoho nedegraduje
+    const poradi = { vlastnik: 0, provozni: 1, spravce: 2 };
+    const novaRole = poradi[role] > poradi[profil.role] ? role : profil.role;
+    await rest(`uzivatele?id=eq.${profil.id}`, { method: 'PATCH', body: { role: novaRole, ...(b.jmeno ? { jmeno: b.jmeno } : {}) } });
+
+    if (b.jednotka_id) await rest('vlastnici_jednotek', { method: 'POST', body: { uzivatel_id: profil.id, jednotka_id: b.jednotka_id }, prefer: 'resolution=ignore-duplicates' });
+    if (role === 'provozni' && b.objekt_id) await rest('provozni_objekty', { method: 'POST', body: { uzivatel_id: profil.id, objekt_id: b.objekt_id }, prefer: 'resolution=ignore-duplicates' });
+
+    return json({ ok: true, novy, uzivatel_id: profil.id });
+  } catch (e) {
+    console.error(e);
+    return json({ chyba: e.message }, 500);
+  }
+};

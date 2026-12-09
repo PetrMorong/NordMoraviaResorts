@@ -8,7 +8,8 @@ Statický web (HTML/CSS/JS) + Decap CMS + Netlify. Obsah je v JSON souborech a u
 /cerveny-dvur/           web Resortu Červený dvůr (cerveny-dvur/data/*.json) + restaurace.html, akce.html; rezervace = Previo (hotId 769376)
 /vila-republika/         web Vily Republika (vila-republika/data/*.json), rezervace = Previo (hotId 758539), wellness = Reservio
 /portal-vlastniku/       ukázka portálu vlastníků (prototyp, fiktivní data)
-/portal-vlastniku/vybaveni/  vybavení apartmánů – soupis, změny standardu, hlášení rozbitého (prototyp, pravidla dle čl. 7 smlouvy)
+/portal-vlastniku/vybaveni/  portál vlastníků – vybavení apartmánů (Supabase; bez nastavení běží jako ukázka)
+/supabase/               schéma databáze portálu (migrations/) a výchozí data (seed.sql)
 /admin/                  Decap CMS pro celý web
 /netlify/functions/      dostupnost pro rezervace (místo pro napojení na Previo)
 /images/                 fotky úvodu; /images/uploads = nahrávání z CMS
@@ -237,3 +238,41 @@ Sdílená komponenta `assets/aktuality/aktuality.js` + `aktuality.css`. Běží 
 5. Stránku přidat do `PAGES` v `scripts/prerender.mjs` a do `sitemap.xml`, odkaz do patičky.
 
 Vzhled bere z proměnných webu (`--navy --paper --red --ink --muted --line --disp --body`, Kouty `--ink --stone --sand`) a tříd `.wrap .kicker h2.title .btn`. Volitelné atributy: `data-limit`, `data-kicker`, `data-nadpis` (`*slovo*` = zvýraznění), `data-perex`, `data-src`, `data-stranka`.
+
+
+## Portál vlastníků – vybavení apartmánů (`/portal-vlastniku/vybaveni/`)
+
+Soupis vybavení každého apartmánu (s fotkami), doplňování a výměny podle čl. 7 Smlouvy o zajištění využití,
+odsouhlasení vlastníkem, podklad pro započtení proti úplatě. Data jsou v **Supabase** (Postgres + přihlášení + fotky).
+Dokud Supabase není nastavené, stránka běží jako **ukázka s fiktivními daty** (vynutit lze i adresou `?demo=1` – na předvádění týmu).
+
+**Role:** vlastník (vidí jen své jednotky, souhlasí / nesouhlasí, potvrzuje protokol) · provozní (jen přiřazené objekty:
+hlášení, fotky, soupisy, případy) · správce (vše + jednotky, pozvánky). Oprávnění hlídá databáze (RLS), ne stránka.
+
+### Zprovoznění (jednorázově, ~20 min)
+1. **Supabase** – https://supabase.com → New project, region **Frankfurt (eu-central-1)**, silné heslo k DB si uložit.
+2. **SQL Editor** → postupně vložit a spustit: `supabase/migrations/001_vybaveni.sql`, `002_storage.sql`, `supabase/seed.sql`.
+3. **Authentication → URL Configuration:** Site URL `https://nordmoraviaresorts.cz`, Redirect URLs přidat
+   `https://nordmoraviaresorts.cz/portal-vlastniku/vybaveni/` (a případně `https://*--nordmoraviaresorts.netlify.app/**` pro náhledy).
+4. **Authentication → Sign In / Providers → Email:** vypnout „Allow new users to sign up“ (účty vznikají jen pozvánkou).
+5. **E-maily:** výchozí odesílání Supabase má nízký hodinový limit – pro ostrý provoz v *Authentication → Emails → SMTP Settings*
+   zadat SMTP (např. Resend: host `smtp.resend.com`, port 465, uživatel `resend`, heslo = Resend API klíč, odesílatel
+   `finance@nordmoraviaresorts.cz`; doménu je potřeba v Resend ověřit přes DNS). Šablony „Magic Link“ a „Invite user“ přeložit do češtiny, např.:
+   *Předmět:* `Přihlášení do portálu vlastníků` · *Text:* `Dobrý den, pro přihlášení do portálu vlastníků Nord Moravia Resorts klikněte: <a href="{{ .ConfirmationURL }}">Přihlásit se</a>`
+6. **Netlify → Environment variables:** `SUPABASE_URL`, `SUPABASE_ANON_KEY` (Project Settings → API Keys: anon / publishable),
+   `SUPABASE_SERVICE_ROLE_KEY` (service_role / secret – jen sem!), `RESEND_API_KEY`. Pak redeploy.
+7. **První správce:** v Supabase *Authentication → Users → Invite user* (svůj e-mail), pak v SQL Editoru:
+   `update public.uzivatele set role = 'spravce', jmeno = 'Petr Morong' where email = 'petr@nordmoraviaresorts.cz';`
+8. Přihlásit se na `/portal-vlastniku/vybaveni/` → záložka **Jednotky a lidé**: založit jednotky (dostanou soupis dle standardu),
+   pozvat vlastníky a provozní. V **Standard vybavení** nahrát fotky – ukážou se jako ilustrační ve všech apartmánech objektu.
+9. (Doporučeno) automatické lhůty – *Database → Extensions → pg_cron* zapnout a spustit:
+   `select cron.schedule('vybaveni-lhuty', '15 6 * * *', $$select public.zpracovat_lhuty()$$);`
+
+### Pravidla a lhůty
+- Limity jsou u každého objektu v tabulce `objekty` (`rocni_limit`, `limit_polozka`, `lhuta_namitka`, `lhuta_vyzva`, `drobne_opravy`) – po podpisu finální smlouvy je stačí přepsat.
+- Návrh nad limit a výzva k výměně odcházejí vlastníkovi e-mailem (`/.netlify/functions/portal-upozorneni`). **Lhůta pro tichý souhlas začíná běžet až odesláním e-mailu**; bez něj se nic samo neschválí.
+- Každá změna stavu se zapisuje do `udalosti_historie` (kdo, kdy) – pro případné spory.
+- Fotky jsou v soukromém úložišti `vybaveni`, zobrazují se přes dočasné podepsané odkazy.
+
+### Funkce
+`portal-config` (veřejné URL + anon klíč), `portal-pozvat` (pozvánky, jen správce), `portal-upozorneni` (e-maily vlastníkům, provozní/správce).
