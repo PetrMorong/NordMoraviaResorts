@@ -1,7 +1,7 @@
 // Pozvání vlastníka nebo provozní do portálu (jen správce).
 //
 // POST /.netlify/functions/portal-pozvat   (hlavička Authorization: Bearer <token přihlášeného správce>)
-//   { email, jmeno?, role: 'vlastnik'|'provozni'|'spravce', jednotka_id?, objekt_id? }
+//   { email, jmeno?, role: 'vlastnik'|'uklid'|'udrzba'|'provozni'|'spravce', jednotka_id?, objekt_id? }
 // → { ok, novy: true|false, uzivatel_id }
 //
 // Nový e-mail dostane pozvánku od Supabase (šablona „Invite user“ v Supabase → Authentication → Emails).
@@ -18,10 +18,10 @@ export default async (req) => {
 
   let b; try { b = await req.json(); } catch { return json({ chyba: 'Neplatná data' }, 400); }
   const email = String(b.email || '').trim().toLowerCase();
-  const role = ['vlastnik', 'provozni', 'spravce'].includes(b.role) ? b.role : 'vlastnik';
+  const role = ['vlastnik', 'uklid', 'udrzba', 'provozni', 'spravce'].includes(b.role) ? b.role : 'vlastnik';
   if (!EMAIL.test(email)) return json({ chyba: 'Neplatný e-mail' }, 400);
   if (role === 'vlastnik' && !b.jednotka_id) return json({ chyba: 'Vyberte jednotku' }, 400);
-  if (role === 'provozni' && !b.objekt_id) return json({ chyba: 'Vyberte objekt' }, 400);
+  if (['uklid', 'udrzba', 'provozni'].includes(role) && !b.objekt_id) return json({ chyba: 'Vyberte objekt' }, 400);
 
   try {
     let [profil] = await rest(`uzivatele?email=eq.${encodeURIComponent(email)}&select=id,role`);
@@ -35,13 +35,13 @@ export default async (req) => {
       [profil] = await rest(`uzivatele?id=eq.${r.data.id}&select=id,role`);
       if (!profil) [profil] = await rest('uzivatele', { method: 'POST', body: { id: r.data.id, email }, prefer: 'return=representation' });
     }
-    // role se jen zvyšuje (vlastník → provozní → správce), pozvánka vlastníka nikoho nedegraduje
-    const poradi = { vlastnik: 0, provozni: 1, spravce: 2 };
+    // role se jen zvyšuje (vlastník → úklid/údržba → provozní → správce), pozvánka vlastníka nikoho nedegraduje
+    const poradi = { vlastnik: 0, uklid: 1, udrzba: 1, provozni: 2, spravce: 3 };
     const novaRole = poradi[role] > poradi[profil.role] ? role : profil.role;
     await rest(`uzivatele?id=eq.${profil.id}`, { method: 'PATCH', body: { role: novaRole, ...(b.jmeno ? { jmeno: b.jmeno } : {}) } });
 
     if (b.jednotka_id) await rest('vlastnici_jednotek', { method: 'POST', body: { uzivatel_id: profil.id, jednotka_id: b.jednotka_id }, prefer: 'resolution=ignore-duplicates' });
-    if (role === 'provozni' && b.objekt_id) await rest('provozni_objekty', { method: 'POST', body: { uzivatel_id: profil.id, objekt_id: b.objekt_id }, prefer: 'resolution=ignore-duplicates' });
+    if (['uklid', 'udrzba', 'provozni'].includes(role) && b.objekt_id) await rest('provozni_objekty', { method: 'POST', body: { uzivatel_id: profil.id, objekt_id: b.objekt_id }, prefer: 'resolution=ignore-duplicates' });
 
     return json({ ok: true, novy, uzivatel_id: profil.id });
   } catch (e) {

@@ -246,12 +246,25 @@ Soupis vybavení každého apartmánu (s fotkami), doplňování a výměny podl
 odsouhlasení vlastníkem, podklad pro započtení proti úplatě. Data jsou v **Supabase** (Postgres + přihlášení + fotky).
 Dokud Supabase není nastavené, stránka běží jako **ukázka s fiktivními daty** (vynutit lze i adresou `?demo=1` – na předvádění týmu).
 
-**Role:** vlastník (vidí jen své jednotky, souhlasí / nesouhlasí, potvrzuje protokol) · provozní (jen přiřazené objekty:
-hlášení, fotky, soupisy, případy) · správce (vše + jednotky, pozvánky). Oprávnění hlídá databáze (RLS), ne stránka.
+**Role:** vlastník (své jednotky: soupis, pobyty, hlášení závad, dokumenty, souhlasy) · úklid (inventura, závady) · údržba (závady, sklad) ·
+provozní (vše v přiřazených objektech vč. vyúčtování) · správce (vše + jednotky, pozvánky). Oprávnění hlídá databáze (RLS), ne stránka.
+
+**Moduly:**
+- *Pobyty vlastníků* – čerpání vlastních nocí (Rapotín 5 v hlavní sezóně + 5 mimo, čl. 5 odst. 2; Vila/Kouty 14 ročně – nastavitelné u objektu i jednotky),
+  jiný / větší pokoj nebo jiný objekt za příplatek (rozdíl referenčních cen kategorií v tabulce `kategorie`), úklid po pobytu, snížení úplaty za noci nad limit.
+  Výpočet dělá databáze (`spocitat_pobyt`), recepce potvrzuje po kontrole v Previo.
+- *Závady a údržba* – náhrada WhatsApp skupiny: fotka → přiřazení → termín → hotovo s fotkou po opravě; komentáře a historie; vlastník hlásí ze svého apartmánu.
+- *Úklid a inventura* – uklízečka na mobilu označí jen to, co chybí / je poškozené; vznikne závada, případně výdej ze skladu.
+- *Sklad* – prádlo, náhradní vybavení, spotřební a údržbový materiál, minima, pohyby (kdo, kam).
+- *Objednávky* – návrh vzniká z „Doplnit do všech“ a z docházejících zásob; po doručení se faktura rozpočítá na apartmány (cena vlastníkovi se nikdy nezvýší nad oznámenou) a naskladní.
+- *Výplaty* – podklad pro účetní: úplata − vybavení − pobyty − snížení = k výplatě, export CSV, uzavření měsíce.
+- *Dokumenty* – smlouvy, protokoly, pojistky (vlastník nahrává sám), revize; hlídání konce platnosti.
 
 ### Zprovoznění (jednorázově, ~20 min)
 1. **Supabase** – https://supabase.com → New project, region **Frankfurt (eu-central-1)**, silné heslo k DB si uložit.
-2. **SQL Editor** → postupně vložit a spustit: `supabase/migrations/001_vybaveni.sql`, `002_storage.sql`, `supabase/seed.sql`.
+2. **SQL Editor** → postupně vložit a spustit: `supabase/migrations/001_vybaveni.sql`, `002_storage.sql`, `003_provoz.sql`,
+   pak `supabase/seed.sql` (objekty + standardy) a `supabase/seed_rapotin_jednotky.sql` (39 jednotek Rapotína dle prohlášení vlastníka, bez jmen).
+   Jména vlastníků a úplaty se doplňují mimo git (soukromý SQL soubor) nebo v portálu – repozitář je veřejný.
 3. **Authentication → URL Configuration:** Site URL `https://nordmoraviaresorts.cz`, Redirect URLs přidat
    `https://nordmoraviaresorts.cz/portal-vlastniku/vybaveni/` (a případně `https://*--nordmoraviaresorts.netlify.app/**` pro náhledy).
 4. **Authentication → Sign In / Providers → Email:** vypnout „Allow new users to sign up“ (účty vznikají jen pozvánkou).
