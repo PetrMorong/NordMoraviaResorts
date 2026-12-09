@@ -3,7 +3,7 @@
    Dnes · Příručka (postupy, kompetence) · Zácvik · Systémy · Reporty · Finance · Odkazy · Objekty
    Navazuje na app.js a moduly.js.
    ===================================================================== */
-let POSTUPY = [], PRECTENO = [], CHECKLISTY = [], PLNENI = [], REPORTY = [], FINANCE = [], ODKAZY = [], SYSTEMY = [], ZACVIK = [], ZSABLONY = [];
+let INTEG_LOG = [], POSTUPY = [], PRECTENO = [], CHECKLISTY = [], PLNENI = [], REPORTY = [], FINANCE = [], ODKAZY = [], SYSTEMY = [], ZACVIK = [], ZSABLONY = [];
 let PR_KAT = 'vse', PR_Q = '', PR_OPEN = null, PR_EDIT = false, CL_OPEN = null, CL_EDIT = false, RP_STR = null, FIN_OBJ = 'all', FIN_OPEN = null, ZC_OPEN = null;
 
 ROLE_LABEL.recepce = 'Recepce'; ROLE_LABEL.restaurace = 'Vedoucí restaurace';
@@ -67,6 +67,7 @@ async function loadRizeni() {
     safe(fetchAll('reporty', '*', [['od', false]])), safe(fetchAll('finance', '*', [['mesic', false]])), safe(fetchAll('odkazy', '*', [['kategorie'], ['poradi']])),
     safe(fetchAll('systemy', '*', [['kategorie'], ['poradi']])), safe(fetchAll('zacvik', '*', [['zacatek', false]])), safe(fetchAll('zacvik_sablony', '*', [['role']]))
   ]);
+  if (ME && ME.role === 'spravce') { try { const { data } = await SB.from('integrace_log').select('*').order('kdy', { ascending: false }).limit(20); INTEG_LOG = data || []; } catch (e) { INTEG_LOG = []; } }
   POSTUPY = po.map(p => ({ id: p.id, obj: p.objekt_id, kat: p.kategorie, nazev: p.nazev, obsah: p.obsah, role: p.role || [], odpovida: p.odpovida || '', verze: p.verze, stav: p.stav, revize: p.revize_do, zdroj: p.zdroj || '', vzor: p.vzor, akt: p.aktualizovano }));
   PRECTENO = pr.map(x => ({ postup: x.postup_id, user: x.uzivatel_id, verze: x.verze, kdy: x.kdy }));
   CHECKLISTY = cl.map(c => ({ id: c.id, obj: c.objekt_id, nazev: c.nazev, popis: c.popis || '', role: c.role, frek: c.frekvence, den: c.den, cas: c.cas || '', polozky: c.polozky || [], aktivni: c.aktivni, vzor: c.vzor }));
@@ -174,6 +175,7 @@ function dnesView(units) {
     <p class="sub">Tvoje úkoly na dnes. Co není hotové, je vidět i provozní.</p>
     ${alerts.length ? `<div class="alerts">${alerts.map(([c, t, tab]) => `<button class="alert ${c}" onclick="setAdminTab('${tab}')">${esc(t)} →</button>`).join('')}</div>` : '<div class="empty">Nic naléhavého. 👍</div>'}</div>
     ${VEDENI() ? teamToday() : ''}
+    ${typeof ukolyDnes === 'function' ? ukolyDnes() : ''}
     <div class="section"><h2>Moje checklisty</h2>${due.length ? due.sort((a, b) => a.done - b.done || b.late - a.late).map(clCard).join('') : '<div class="empty">Na dnes nic.</div>'}</div>
     ${VEDENI() && pct != null ? `<div class="section"><h2>Plnění checklistů – posledních 7 dní: ${pct} %</h2>
       <div class="tscroll"><table class="t"><thead><tr><th>Checklist</th><th>Role</th><th class="num">Splněno</th></tr></thead><tbody>
@@ -487,6 +489,12 @@ function financeView() {
       <td class="num">${x.prazdny ? '–' : ''}${x.prazdny ? '' : `<b style="color:${x.z >= 0 ? 'var(--good)' : 'var(--critical)'}">${x.z < 0 ? '−' : ''}${fmt(Math.abs(x.z))}</b>`}</td><td class="num">${x.v ? Math.round(x.z / x.v * 100) + ' %' : '–'}</td></tr>`).join('')}</tbody></table></div></div>
     ${open ? `<div class="section"><h2>${open.m.slice(5)}/${open.m.slice(0, 4)} po střediscích</h2>${byStr.map(([s, x]) => `<div class="card"><div class="card-h"><b>${STRED[s] || s}</b> výnosy ${fmt(x.v)} · náklady ${fmt(x.n)} · <b style="color:${x.v - x.n >= 0 ? 'var(--good)' : 'var(--critical)'}">${fmt(x.v - x.n)}</b></div>
       ${x.rows.map(r => `<div class="sm">${r.typ === 'vynos' ? '+' : '−'} ${esc(r.kat)}: ${fmt(r.castka)} <span class="note">(${{ report: 'z reportu', auto: 'automaticky', rucne: 'zadáno', import: 'import', ucetnictvi: 'účetnictví' }[r.src] || r.src})${r.pozn ? ' ' + esc(r.pozn) : ''}</span></div>`).join('')}</div>`).join('') || '<div class="empty">Žádná data.</div>'}</div>` : ''}
+    <div class="section"><h2>Napojení: Previo a Dotykačka</h2>
+      <p class="sub">Tržby ubytování (Previo, bez DPH, podle nocí v měsíci) a restaurace (Dotykačka, bez DPH) se načítají samy každou noc za aktuální a minulý měsíc. Náklady přijdou z Dokladů.</p>
+      ${INTEG_LOG.length ? `<div class="tscroll"><table class="t"><thead><tr><th>Kdy</th><th>Zdroj</th><th>Měsíc</th><th>Výsledek</th></tr></thead><tbody>${INTEG_LOG.slice(0, 8).map(l => `<tr><td>${new Date(l.kdy).toLocaleString('cs-CZ')}</td><td>${esc(l.integrace)}</td><td>${String(l.mesic || '').slice(0, 7)}</td><td>${l.ok ? pill('ok', l.radku + ' řádků') : pill('bad', 'chyba')} <span class="sm">${esc(l.zprava || '')}</span></td></tr>`).join('')}</tbody></table></div>` : '<p class="note">Zatím neproběhlo – na Netlify chybí klíče nebo import ještě neběžel.</p>'}
+      <div class="bar" style="margin-top:10px"><div class="field" style="margin:0"><input id="fi-im" type="month" value="${ym(new Date(new Date().setDate(0)))}"></div>
+        <button class="btn ghost small" onclick="finImport(true)">Zkusit nanečisto</button><button class="btn small" onclick="finImport(false)">Načíst a uložit</button></div>
+      <pre id="fi-im-out" class="note" style="white-space:pre-wrap"></pre></div>
     <div class="section"><h2>Zadat výnos / náklad</h2>
       <div class="row2"><div class="field"><label>Měsíc</label><input id="fi-m" type="month" value="${ym(new Date(new Date().setDate(0)))}"></div><div class="field"><label>Objekt</label><select id="fi-o">${Object.values(OBJECTS).map(o => `<option value="${o.id}">${esc(o.name)}</option>`).join('')}</select></div></div>
       <div class="row2"><div class="field"><label>Středisko</label><select id="fi-s">${Object.entries(STRED).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select></div>
@@ -496,6 +504,16 @@ function financeView() {
       <h2 style="margin-top:20px">Import z účetnictví (CSV)</h2>
       <p class="sub">Sloupce oddělené středníkem: <code>mesic;objekt;stredisko;typ;kategorie;castka;poznamka</code> – např. <code>2026-11;rapotin;restaurace;naklad;Energie;18500;faktura ČEZ</code>. Středisko: ubytovani, restaurace, wellness, akce, spolecne. Typ: vynos / naklad.</p>
       <input type="file" accept=".csv,text/csv" onchange="importFin(this.files[0])"></div>`;
+}
+async function finImport(nanecisto) {
+  if (MODE === 'demo') return toast('V ukázce import neběží.');
+  await run(async () => {
+    const { data } = await SB.auth.getSession();
+    const r = await fetch('/.netlify/functions/portal-finance-import', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + data.session.access_token }, body: JSON.stringify({ mesic: $('fi-im').value, nanecisto }) });
+    const j = await r.json(); if (!r.ok) throw new Error(j.chyba || r.status);
+    $('fi-im-out').textContent = j.vysledek.map(v => `${v.zdroj} ${v.mesic}: ` + (v.zapnuto === false ? 'není nastaveno' : v.chyba ? 'CHYBA ' + v.chyba : v.radky.map(x => `${x.kategorie} ${fmt(x.castka)} (${x.poznamka})`).join('; ') || 'nic')).join('\n');
+    if (!nanecisto) await refresh();
+  });
 }
 async function saveFin() {
   const c = Math.round(+$('fi-c').value); if (!c) return toast('Zadejte částku.');
@@ -585,5 +603,3 @@ function demoRizeni() {
 }
 const _demoModules = demoModules;
 demoModules = function () { _demoModules(); demoRizeni(); };
-
-boot();
