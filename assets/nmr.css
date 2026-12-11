@@ -244,3 +244,10 @@ h2.t em,h1 em{font-style:italic;font-weight:400}
 .karty{display:inline-flex;gap:6px;align-items:center}
 .karty img{width:auto;background:#fff;border-radius:5px;box-sizing:content-box}
 .karty img[src*="visa"]{height:13px;padding:6px 9px}.karty img[src*="mastercard"]{height:19px;padding:3px 9px}
+
+/* karta resortu: celá (i fotky) vede na web resortu, tlačítka zůstávají samostatná */
+.rrow{position:relative}
+.rrow .rlink::after{content:"";position:absolute;inset:0;z-index:1}
+.rrow .ft .btn{position:relative;z-index:2}
+.rrow:hover .rlink{color:var(--gold)}
+.rrow .rlink:focus-visible{outline:0}.rrow .rlink:focus-visible::after{outline:2px solid var(--gold);outline-offset:6px}
