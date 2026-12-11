@@ -143,15 +143,27 @@ const popisDoruceni = o => {
   return d.nazev;
 };
 
+/** Předmět e-mailu pro recepci (Netlify bere pole „subject“): hned je vidět, co udělat. */
+export function predmetRecepci(o, udalost = '') {
+  if (o.stav !== 'zaplaceno') return (o.test ? 'TEST – ' : '') + `Poukaz ${o.obj} – ${udalost || o.stav}`;
+  // každý poukaz: faktura + zápis do systému, kde se uplatní; podle doručení ještě příprava
+  const kam = { wellness: 'do Reservia', restaurace: 'do tabulky', 'wellness-restaurace': 'do Reservia a tabulky' }[o.polozka?.druh] || 'do Previa';
+  const navic = { recepce: ' + PŘIPRAVIT k vyzvednutí', posta: ' + ZABALIT a poslat poštou' }[o.doruceni?.id] || '';
+  return (o.test ? 'TEST – ' : '') + `Poukaz ${(o.kody || []).join(', ')} – faktura, zapsat ${kam}${navic}`;
+}
+
+
 /** Upozornění recepci (Netlify formulář „poukaz“). */
 export async function upozorniRecepci(o, udalost) {
   const k = o.kupujici;
   const fields = {
-    'form-name': 'poukaz', objednavka: o.obj, udalost, stav: o.stav,
+    'form-name': 'poukaz', subject: predmetRecepci(o, udalost), objednavka: o.obj, udalost, stav: o.stav,
     poukaz: `${nazevPoukazu(o.polozka)} × ${o.ks}`, kody: (o.kody || []).join(', '), platnost: datumCz(o.platnost),
     obdarovany: o.obdarovany || '', doruceni: popisDoruceni(o), castka: kc(o.cena),
     kupujici: `${k.jmeno} ${k.prijmeni}`, email: k.email, telefon: k.telefon, poznamka: o.poznamka || '',
     chyby: (o.chyby || []).slice(-3).join(' | '), test: o.test ? 'TESTOVACÍ PLATBA' : '',
+    // odkaz na PDF k vytištění (recepce: vyzvednutí / pošta); tajný token – jen do interního e-mailu
+    pdf: o.stav === 'zaplaceno' ? `${o.web}/.netlify/functions/poukaz?obj=${o.obj}&t=${o.t}&pdf=1` : '',
   };
   try {
     const res = await fetch(webFormularu(o.web) + '/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(fields).toString(), signal: AbortSignal.timeout(5000) });
