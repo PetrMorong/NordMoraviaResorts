@@ -83,7 +83,7 @@ await test('návrat z brány → zaplaceno, 2 kódy, upozornění recepci', asyn
   assert.equal(res.headers.get('Location'), `/cerveny-dvur/poukazy.html?obj=${obj}&t=${t}`);
   const o = await nactiObjednavku(obj);
   assert.equal(o.stav, 'zaplaceno'); assert.equal(o.kody.length, 2);
-  assert.ok(odeslano.some(f => f['form-name'] === 'poukaz' && f.objednavka === obj && f.kody.includes(o.kody[0])));
+  assert.ok(odeslano.some(f => f['form-name'] === 'poukaz' && f.objednavka === obj && f.kody.includes(o.kody[0]) && f.pdf.includes('pdf=1')));
 });
 await test('návrat na doméně resortcervenydvur.cz vede na /poukazy.html (bez složky)', async () => {
   const res = await comgate(new Request(`https://resortcervenydvur.cz/.netlify/functions/poukaz-comgate?obj=${obj}&t=${t}`));

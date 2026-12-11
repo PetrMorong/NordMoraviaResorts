@@ -152,6 +152,8 @@ export async function upozorniRecepci(o, udalost) {
     obdarovany: o.obdarovany || '', doruceni: popisDoruceni(o), castka: kc(o.cena),
     kupujici: `${k.jmeno} ${k.prijmeni}`, email: k.email, telefon: k.telefon, poznamka: o.poznamka || '',
     chyby: (o.chyby || []).slice(-3).join(' | '), test: o.test ? 'TESTOVACÍ PLATBA' : '',
+    // odkaz na PDF k vytištění (recepce: vyzvednutí / pošta); tajný token – jen do interního e-mailu
+    pdf: o.stav === 'zaplaceno' ? `${o.web}/.netlify/functions/poukaz?obj=${o.obj}&t=${o.t}&pdf=1` : '',
   };
   try {
     const res = await fetch(webFormularu(o.web) + '/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(fields).toString(), signal: AbortSignal.timeout(5000) });
