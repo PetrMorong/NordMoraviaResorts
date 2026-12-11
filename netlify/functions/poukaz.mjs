@@ -86,6 +86,8 @@ export default async (req) => {
   } catch (e) {
     if (e instanceof Chyba) return json({ ok: false, chyba: e.message }, 400);
     console.error(e);
-    return json({ ok: false, chyba: 'Objednávku se teď nepodařilo dokončit. Zkuste to prosím znovu, nebo nám zavolejte.' }, 502);
+    // v testovacím režimu brány vrátíme i stručnou příčinu (pro ladění, bez přístupových údajů)
+    const detail = comgateTest() ? String(e.message).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').slice(0, 300) : undefined;
+    return json({ ok: false, chyba: 'Objednávku se teď nepodařilo dokončit. Zkuste to prosím znovu, nebo nám zavolejte.', detail }, 502);
   }
 };
