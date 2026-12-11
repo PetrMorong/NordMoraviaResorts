@@ -277,6 +277,12 @@
   force = true
 
 [[redirects]]
+  from = "https://resortcervenydvur.cz/assets/pravni.js"
+  to = "/assets/pravni.js"
+  status = 200
+  force = true
+
+[[redirects]]
   from = "https://resortcervenydvur.cz/assets/booking/*"
   to = "/assets/booking/:splat"
   status = 200
@@ -335,6 +341,12 @@
 [[redirects]]
   from = "https://vila-republika.cz/assets/datepicker.css"
   to = "/assets/datepicker.css"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "https://vila-republika.cz/assets/pravni.js"
+  to = "/assets/pravni.js"
   status = 200
   force = true
 

@@ -13,9 +13,9 @@ import {fileURLToPath} from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ORIGIN = 'https://nordmoraviaresorts.cz';
 const PAGES = [
-  'index.html', 'o-nas.html', 'investori.html',
-  'cerveny-dvur/index.html', 'cerveny-dvur/restaurace.html', 'cerveny-dvur/wellness.html', 'cerveny-dvur/balicky.html', 'cerveny-dvur/firmy.html', 'cerveny-dvur/akce.html', 'cerveny-dvur/aktuality.html',
-  'vila-republika/index.html', 'vila-republika/wellness.html',
+  'index.html', 'o-nas.html', 'investori.html', 'podminky.html',
+  'cerveny-dvur/index.html', 'cerveny-dvur/restaurace.html', 'cerveny-dvur/wellness.html', 'cerveny-dvur/balicky.html', 'cerveny-dvur/firmy.html', 'cerveny-dvur/akce.html', 'cerveny-dvur/aktuality.html', 'cerveny-dvur/podminky.html',
+  'vila-republika/index.html', 'vila-republika/wellness.html', 'vila-republika/podminky.html',
   'soutok-kouty/index.html',
 ];
 // skripty, které nepřidávají obsah (měření, cookies, lepicí lišta) nebo potřebují externí služby
