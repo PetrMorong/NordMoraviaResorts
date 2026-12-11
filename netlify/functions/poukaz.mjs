@@ -9,7 +9,7 @@
 import { Chyba } from '../lib/resorty.mjs';
 import { nactiObjednavku, ulozObjednavku, noveCislo, token } from '../lib/objednavky.mjs';
 import { comgateZapnuto, comgateDemo, comgateTest, zalozPlatbu, stavPlatby } from '../lib/comgate.mjs';
-import { KATALOG, polozka, doruceni, vyridPoukaz, verejnePoukaz, pdfPoukazu } from '../lib/poukazy.mjs';
+import { KATALOG, polozka, doruceni, vyridPoukaz, verejnePoukaz, pdfPoukazu, balickyPoukazy } from '../lib/poukazy.mjs';
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
 const lze = () => comgateZapnuto() || comgateDemo();
@@ -46,7 +46,7 @@ async function nova(req, d) {
   if (!d.souhlas) throw new Chyba('Je potřeba souhlas s obchodními podmínkami');
   const o = {
     typ: 'poukaz', resort: 'cerveny-dvur', obj: await noveCislo(), t: token(), stav: 'nova', web: new URL(req.url).origin, vytvoreno: new Date().toISOString(),
-    polozka: { id: p.id, nazev: p.nazev, druh: p.druh, druhNazev: p.druhNazev, obsah: p.obsah, cena: p.cena, sablona: p.sablona, strana: p.strana, prepis: p.prepis },
+    polozka: { id: p.id, nazev: p.nazev, druh: p.druh, druhNazev: p.druhNazev, obsah: p.obsah, poznamka: p.poznamka, platnost_max: p.platnost_max, cena: p.cena, sablona: p.sablona, strana: p.strana, prepis: p.prepis },
     ks, doruceni: { id: dor.id, nazev: dor.nazev, cena: dor.cena || 0 }, adresa,
     obdarovany: txt(d.obdarovany, 60), poznamka: txt(d.poznamka, 500), kupujici,
     cena: p.cena * ks + (dor.cena || 0), platby: [], chyby: [], test: comgateTest() || comgateDemo(),
@@ -59,7 +59,7 @@ export default async (req) => {
   try {
     if (req.method === 'GET') {
       const u = new URL(req.url).searchParams;
-      if (!u.get('obj')) return json({ karta: lze(), test: lze() && (comgateTest() || comgateDemo()), platnost_mesicu: KATALOG.platnost_mesicu });
+      if (!u.get('obj')) return json({ karta: lze(), test: lze() && (comgateTest() || comgateDemo()), platnost_mesicu: KATALOG.platnost_mesicu, balicky: balickyPoukazy() });
       const o = await nactiObjednavku(u.get('obj'));
       if (!o || o.typ !== 'poukaz' || o.t !== u.get('t')) return json({ chyba: 'Objednávka nenalezena' }, 404);
       if (o.stav === 'ceka_na_platbu' && o.transId) {

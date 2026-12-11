@@ -8,6 +8,7 @@
 //   POUKAZY_EMAIL_FROM   odesílatel (výchozí „Resort Červený dvůr <poukazy@nordmoraviaresorts.cz>“ – doména musí být ověřená v Resend)
 //   POUKAZY_REPLY_TO     kam jdou odpovědi zákazníků (výchozí info@resortcervenydvur.cz)
 import fs from 'node:fs/promises';
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
@@ -15,16 +16,55 @@ import { PDFDocument, rgb } from 'pdf-lib';
 import fontkit from '@pdf-lib/fontkit';
 import KATALOG from '../../cerveny-dvur/data/poukazy.json' with { type: 'json' };
 import NAST from '../../cerveny-dvur/data/nastaveni.json' with { type: 'json' };
+import BALICKY from '../../cerveny-dvur/data/balicky.json' with { type: 'json' };
 import { ulozObjednavku } from './objednavky.mjs';
 import { emailZapnuto, poslatEmail, esc, datumCz } from './email.mjs';
 
 export { KATALOG };
 export const kc = n => Math.round(n).toLocaleString('cs-CZ').replace(/\s/g, ' ') + ' Kč';
 
-/** Položka katalogu podle id (jen ty s cenou – bez ceny se neprodávají). */
+/** Položka katalogu podle id (jen ty s cenou – bez ceny se neprodávají). Pobytové balíčky mají id „b:<balíček>:<noci>“. */
 export function polozka(id) {
-  for (const d of KATALOG.druhy) for (const p of d.polozky) if (p.id === id && p.cena > 0) return { sablona: d.sablona, strana: d.strana, prepis: !!d.prepis, ...p, druh: d.id, druhNazev: d.kratky || d.nazev };
+  if (String(id).startsWith('b:')) return balickyPoukazy().flatMap(b => b.noci).find(p => p.id === id) || null;
+  for (const d of KATALOG.druhy) if (!d.zdroj) for (const p of d.polozky) if (p.id === id && p.cena > 0) return { sablona: d.sablona, strana: d.strana, prepis: !!d.prepis, ...p, druh: d.id, druhNazev: d.kratky || d.nazev };
   return null;
+}
+
+// ---- Poukazy na pobytové balíčky: cena z Previo (scripts/balicky-ceny.mjs při nasazení → data/balicky-ceny.json) ----
+// Previo dává nejnižší cenu „od“ pro nejkratší délku balíčku (2 osoby). Cena balíčku = noci (ubytování + strava)
+// + pevný příplatek za služby (masáže, wellness…), takže další noc = (cena − příplatek) / min. nocí.
+// Termín si obdarovaný vybere podle volné kapacity; v dražších termínech doplatí rozdíl (stojí na poukazu i v podmínkách).
+const POZNAMKA_BALICEK = 'Termín podle volné kapacity. V dražších termínech (svátky, hlavní sezóna) se doplácí rozdíl.';
+const MAX_NOCI = 5;
+let cenyBalicku;
+function nactiCenyBalicku() {
+  if (cenyBalicku !== undefined) return cenyBalicku;
+  for (const r of ROOTS) { try { return (cenyBalicku = JSON.parse(readFileSync(path.join(r, 'cerveny-dvur/data/balicky-ceny.json'), 'utf8'))); } catch {} }
+  return (cenyBalicku = null);
+}
+export const _nastavCenyBalicku = c => { cenyBalicku = c; }; // pro testy
+const nahoru10 = n => Math.ceil(n / 10) * 10;
+const nociSlovo = n => n === 1 ? 'noc' : n < 5 ? 'noci' : 'nocí';
+
+/** Balíčky, které jde koupit jako poukaz: aktivní, s cenou z Previo a s platností aspoň 60 dní. */
+export function balickyPoukazy(dnes = new Date()) {
+  const C = nactiCenyBalicku()?.ceny || {};
+  const druh = KATALOG.druhy.find(d => d.zdroj === 'balicky');
+  if (!druh) return [];
+  const iso = d => d.toLocaleDateString('sv-SE', { timeZone: 'Europe/Prague' });
+  const za60 = iso(new Date(dnes.getTime() + 60 * 864e5)), max = platnostDo(dnes);
+  return (BALICKY.balicky || []).filter(b => b.aktivni && C[b.id]?.cena > 0 && (!b.platnost_do || String(b.platnost_do).slice(0, 10) >= za60) && !/^\d{4}-\d{2}-\d{2}\//.test(b.termin || ''))
+    .map(b => {
+      const c = C[b.id], min = b.noci_min || c.noci || 2, prip = b.priplatek || 0, zaNoc = Math.max(0, (c.cena - prip) / min);
+      const platnostMax = [max, b.platnost_do ? String(b.platnost_do).slice(0, 10) : max].sort()[0];
+      const noci = [];
+      for (let n = min; n <= Math.min(b.noci_max || min, MAX_NOCI); n++) noci.push({
+        id: `b:${b.id}:${n}`, balicek: b.id, n, nazev: `${n} ${nociSlovo(n)} pro dva`, cena: nahoru10(prip + zaNoc * n),
+        obsah: (b.obsahuje || []).slice(0, 4).join(', '), poznamka: POZNAMKA_BALICEK, platnost_max: platnostMax,
+        sablona: druh.sablona, strana: druh.strana, prepis: true, druh: druh.id, druhNazev: b.nazev,
+      });
+      return { id: b.id, nazev: b.nazev, podnadpis: b.podnadpis || '', foto: b.foto || '', obsahuje: b.obsahuje || [], platnost_max: platnostMax, noci };
+    });
 }
 export const doruceni = id => KATALOG.doruceni.find(d => d.id === id) || null;
 
@@ -82,7 +122,12 @@ export async function pdfPoukazu(o) {
     if (p.prepis) {
       for (const r of ZAKRYT) page.drawRectangle({ ...r, color: POZADI });
       napis(nazevPoukazu(p), { x: 30, y: 205 }, 23, nadpis);
-      zalomit(p.obsah || '', text, 11.5, 500).slice(0, 2).forEach((radek, i) => napis(radek, { x: 30, y: 182 - i * 15 }, 11.5));
+      // u balíčku jen celé položky obsahu, které se vejdou na jeden řádek (pod nimi poznámka o doplatku)
+      const radky = p.poznamka
+        ? [String(p.obsah || '').split(', ').reduce((r, x) => { const z = r ? r + ', ' + x : x; return text.widthOfTextAtSize(z, 11.5) <= 500 ? z : r; }, '')]
+        : zalomit(p.obsah || '', text, 11.5, 500).slice(0, 2);
+      if (p.poznamka) radky.push(...zalomit(p.poznamka, text, 9.5, 500).slice(0, 1));
+      radky.forEach((radek, i) => napis(radek, { x: 30, y: 182 - i * 15 }, i && p.poznamka ? 9.5 : 11.5));
     }
     napis(o.obdarovany, POLE.jmeno, 17, tucne);
     napis(datumCz(o.platnost), POLE.platnost, 14);
@@ -145,7 +190,7 @@ export async function vyridPoukaz(o, status, { test } = {}) {
     o.stav = 'zaplaceno'; o.zaplaceno = new Date().toISOString();
     if (test !== undefined) o.test = test;
     o.kody = Array.from({ length: o.ks }, novyKod);
-    o.platnost = platnostDo();
+    o.platnost = [platnostDo(), o.polozka.platnost_max].filter(Boolean).sort()[0]; // sezónní balíček: nejdéle do konce jeho prodeje
     await ulozObjednavku(o); // nejdřív uložit – druhé souběžné volání už nic nezdvojí
     try {
       const pdf = await pdfPoukazu(o);

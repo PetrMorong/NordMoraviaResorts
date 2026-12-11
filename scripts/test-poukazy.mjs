@@ -19,7 +19,9 @@ globalThis.fetch = async (url, o = {}) => {
 
 const { default: poukaz } = await import('../netlify/functions/poukaz.mjs');
 const { default: comgate } = await import('../netlify/functions/poukaz-comgate.mjs');
-const { polozka, novyKod, platnostDo, vyridPoukaz, pdfPoukazu, KATALOG } = await import('../netlify/lib/poukazy.mjs');
+const { polozka, novyKod, platnostDo, vyridPoukaz, pdfPoukazu, KATALOG, balickyPoukazy, _nastavCenyBalicku } = await import('../netlify/lib/poukazy.mjs');
+// ceny balíčků jako z Previo (build): polopenze 2 noci 4 921 Kč, relax 2 noci 10 042 Kč (příplatek 5 390 Kč)
+_nastavCenyBalicku({ ceny: { polopenze: { cena: 4921, noci: 2 }, 'relax-polopenze': { cena: 10042, noci: 2 } } });
 const { nactiObjednavku } = await import('../netlify/lib/objednavky.mjs');
 
 let ok = 0;
@@ -33,6 +35,22 @@ await test('položka bez ceny se neprodává', () => { assert.equal(polozka('w12
 await test('univerzální varianta dědí šablonu a přepis z druhu', () => { const p = polozka('wr-dva'); assert.equal(p.sablona, 'wellness.pdf'); assert.equal(p.strana, 4); assert.equal(p.prepis, true); });
 await test('kód má tvar CD-XXXX-XXXX bez zaměnitelných znaků', () => { for (let i = 0; i < 200; i++) assert.match(novyKod(), /^CD-[A-HJKMNP-Z2-9]{4}-[A-HJKMNP-Z2-9]{4}$/); });
 await test('platnost je za 12 měsíců', () => assert.equal(platnostDo(new Date('2026-12-11T12:00:00Z')), '2027-12-11'));
+
+console.log('Pobytové balíčky');
+await test('cena podle počtu nocí: příplatek + noci (zaokrouhleno na desítky nahoru)', () => {
+  assert.equal(polozka('b:polopenze:2').cena, 4930);
+  assert.equal(polozka('b:polopenze:3').cena, 7390);                 // 4921 / 2 × 3
+  assert.equal(polozka('b:relax-polopenze:3').cena, 12370);         // 5390 + (10042 − 5390) / 2 × 3
+});
+await test('balíček bez ceny z Previo se nenabízí, mimo rozsah nocí taky ne', () => {
+  assert.equal(polozka('b:zimni:2'), null);
+  assert.equal(polozka('b:polopenze:9'), null);
+  assert.deepEqual(balickyPoukazy().map(b => b.id), ['polopenze', 'relax-polopenze']);
+});
+await test('poukaz na balíček nese poznámku o doplatku a platnost nejdéle do konce balíčku', () => {
+  const p = polozka('b:polopenze:2');
+  assert.match(p.poznamka, /doplácí rozdíl/); assert.ok(p.platnost_max <= platnostDo());
+});
 
 console.log('Objednávka');
 await test('chybějící údaje → chyba pro zákazníka', async () => {
@@ -88,8 +106,8 @@ await test('PDF: titulní strana + strana na každý poukaz', async () => {
   assert.equal(d.getPageCount(), 3);
 });
 await test('všechny prodávané položky jdou vygenerovat do PDF', async () => {
-  for (const dr of KATALOG.druhy) for (const p of dr.polozky.filter(x => x.cena > 0))
-    await pdfPoukazu({ polozka: polozka(p.id), ks: 1, kody: [novyKod()], platnost: platnostDo(), obdarovany: 'Žluťoučký Kůň' });
+  const ids = [...KATALOG.druhy.flatMap(dr => dr.polozky.filter(x => x.cena > 0).map(x => x.id)), ...balickyPoukazy().flatMap(b => b.noci.map(n => n.id))];
+  for (const id of ids) await pdfPoukazu({ polozka: polozka(id), ks: 1, kody: [novyKod()], platnost: platnostDo(), obdarovany: 'Žluťoučký Kůň' });
 });
 
 console.log(process.exitCode ? '\nNěco selhalo.' : `\nVšechno prošlo (${ok}).`);

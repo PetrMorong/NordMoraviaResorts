@@ -19,7 +19,9 @@
   if (q.get('obj') && q.get('t')) return vysledek(q.get('obj'), q.get('t'));
 
   // jen druhy a položky s cenou
-  const druhy = K.druhy.map(d => ({ ...d, polozky: d.polozky.filter(p => p.cena > 0) })).filter(d => d.polozky.length);
+  // pobytové balíčky: položky (balíček × počet nocí) a ceny z Previo přes API
+  const druhy = K.druhy.map(d => ({ ...d, polozky: d.zdroj === 'balicky' ? (info.balicky || []).flatMap(b => b.noci) : d.polozky.filter(p => p.cena > 0) })).filter(d => d.polozky.length);
+  const BAL = info.balicky || [];
   const st = { druh: (druhy.find(d => d.id === q.get('druh')) || druhy.find(d => d.doporuceno) || druhy[0]).id, polozka: null, ks: 1, dor: K.doruceni[0].id };
 
   const druh = () => druhy.find(d => d.id === st.druh);
@@ -36,9 +38,20 @@
           ${(d.obsahuje || []).length ? `<ul class="pz-obs">${d.obsahuje.map(o => `<li>${e(o)}</li>`).join('')}</ul>` : ''}
           ${d.bezne > od ? `<span class="pz-uspora">Ušetříte ${kc(d.bezne - od)} oproti samostatnému nákupu</span>` : ''}</span></button>`;
     }).join('');
-    const ps = druh().polozky;
-    $('pz-volby').hidden = ps.length < 2;
-    $('pz-volby').innerHTML = ps.map(p => `<button type="button" role="radio" aria-checked="${p.id === pol().id}" class="${p.id === pol().id ? 'on' : ''}" data-pol="${e(p.id)}">${e(p.nazev)}<small>${kc(p.cena)}</small></button>`).join('');
+    const ps = druh().polozky, chip = p => `<button type="button" role="radio" aria-checked="${p.id === pol().id}" class="${p.id === pol().id ? 'on' : ''}" data-pol="${e(p.id)}">${e(p.nazev)}<small>${kc(p.cena)}</small></button>`;
+    if (druh().zdroj === 'balicky') {
+      // nejdřív balíček (karta s obsahem), pak počet nocí – cena se přepočítá
+      const b = BAL.find(x => x.id === pol().balicek);
+      $('pz-volby').hidden = false;
+      $('pz-volby').innerHTML = `<p class="pz-volby-t">Vyberte balíček</p><div class="pz-baliky">${BAL.map(x => `<button type="button" role="radio" aria-checked="${x.id === b.id}" class="pz-bal${x.id === b.id ? ' on' : ''}" data-bal="${e(x.id)}">
+          ${x.foto ? `<img src="${CD.img(x.foto, 320, 200)}" alt="" loading="lazy">` : ''}<span><b>${e(x.nazev)}</b><small>${e(x.podnadpis)}</small><em>od ${kc(x.noci[0].cena)}</em></span></button>`).join('')}</div>
+        <ul class="pz-bal-obs">${b.obsahuje.map(o => `<li>${e(o)}</li>`).join('')}</ul>
+        <p class="pz-volby-t">Počet nocí pro dva</p><div class="pz-noci">${b.noci.map(chip).join('')}</div>
+        <p class="pz-bal-pozn">${e(pol().poznamka || '')}${b.platnost_max ? ` Poukaz platí do ${new Date(b.platnost_max + 'T12:00').toLocaleDateString('cs-CZ')}.` : ''}</p>`;
+    } else {
+      $('pz-volby').hidden = ps.length < 2;
+      $('pz-volby').innerHTML = ps.map(chip).join('');
+    }
     $('pz-dor').innerHTML = K.doruceni.map(d => `<label><input type="radio" name="dor" value="${e(d.id)}"${d.id === st.dor ? ' checked' : ''}><span>${e(d.nazev)}</span><em>${d.cena ? '+ ' + kc(d.cena) : 'zdarma'}</em><small>${e(d.popis || '')}</small></label>`).join('');
     $('pz-adresa').hidden = st.dor !== 'posta';
     $('pz-ks').textContent = st.ks;
@@ -47,11 +60,11 @@
   function souhrn() {
     const p = pol(), d = dor(), celkem = p.cena * st.ks + (d.cena || 0);
     $('pz-souhrn').innerHTML = `
-      <div><dt>Poukaz</dt><dd>${e(druh().kratky || druh().nazev)}${p.nazev !== (druh().kratky || druh().nazev) ? " – " + e(p.nazev) : ""}</dd></div>
-      ${p.obsah ? `<div><dt>Obsahuje</dt><dd style="text-align:right">${e(p.obsah)}</dd></div>` : ''}
+      <div><dt>Poukaz</dt><dd>${e(p.druhNazev || druh().kratky || druh().nazev)}${p.nazev !== (p.druhNazev || druh().kratky || druh().nazev) ? " – " + e(p.nazev) : ""}</dd></div>
+      ${p.obsah && !p.balicek ? `<div><dt>Obsahuje</dt><dd style="text-align:right">${e(p.obsah)}</dd></div>` : ''}
       <div><dt>Počet</dt><dd>${st.ks} × ${kc(p.cena)}</dd></div>
       <div><dt>${e(d.nazev)}</dt><dd>${d.cena ? kc(d.cena) : 'zdarma'}</dd></div>
-      <div><dt>Platnost</dt><dd>${K.platnost_mesicu || 12} měsíců</dd></div>
+      <div><dt>Platnost</dt><dd>${p.platnost_max && p.platnost_max < new Date(Date.now() + ((K.platnost_mesicu || 12) * 30.4 - 3) * 864e5).toISOString().slice(0, 10) ? 'do ' + new Date(p.platnost_max + 'T12:00').toLocaleDateString('cs-CZ') : (K.platnost_mesicu || 12) + ' měsíců'}</dd></div>
       <div class="celkem"><dt>Celkem</dt><dd>${kc(celkem)}</dd></div>`;
     $('pz-zaplatit').textContent = info.karta ? `Zaplatit ${kc(celkem)}` : 'Online nákup teď není dostupný';
     $('pz-zaplatit').disabled = !info.karta;
@@ -60,6 +73,7 @@
   // po výběru varianty sjet k dalšímu kroku (volba délky / počtu nocí, jinak formulář)
   const dalsiKrok = () => { const cil = $('pz-volby').hidden ? $('pz-form') : $('pz-volby'); window.scrollTo({ top: cil.getBoundingClientRect().top + scrollY - 110, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
   $('pz-druhy').onclick = ev => { const b = ev.target.closest('[data-druh]'); if (b) { st.druh = b.dataset.druh; st.polozka = null; kresli(); dalsiKrok(); } };
+  $('pz-volby').addEventListener('click', ev => { const b = ev.target.closest('[data-bal]'); if (b) { st.polozka = BAL.find(x => x.id === b.dataset.bal).noci[0].id; kresli(); } });
   $('pz-volby').onclick = ev => { const b = ev.target.closest('[data-pol]'); if (b) { st.polozka = b.dataset.pol; kresli(); window.scrollTo({ top: $('pz-form').getBoundingClientRect().top + scrollY - 110, behavior: 'smooth' }); } };
   document.querySelector('.pz-check input').addEventListener('change', ev => { if (ev.target.checked) { document.querySelector('.pz-check').classList.remove('chyba'); $('pz-chyba').textContent = ''; } });
   $('pz-dor').onchange = ev => { st.dor = ev.target.value; kresli(); };

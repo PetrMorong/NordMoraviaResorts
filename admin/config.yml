@@ -504,6 +504,7 @@ collections:
             hint: "Pořadí = pořadí na webu. Varianta bez ceny se nezobrazí."
             fields:
               - { label: "ID (neměnit)", name: "id", widget: "string" }
+              - { label: "Zdroj položek", name: "zdroj", widget: "hidden", required: false }
               - { label: "Podnadpis (malý nad názvem)", name: "kicker", widget: "string", required: false, hint: "Např. Romantický večer" }
               - { label: "Název na kartě", name: "nazev", widget: "string", hint: "Marketingový název, např. Romantický pobyt s wellness a večeří" }
               - { label: "Krátký název", name: "kratky", widget: "string", required: false, hint: "Na poukaz, do e-mailu a na úvodní stránku" }

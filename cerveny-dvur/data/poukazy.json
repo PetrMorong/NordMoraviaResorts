@@ -86,32 +86,20 @@
     {
       "id": "pobyt",
       "kicker": "Dárek, na který se nezapomíná",
-      "nazev": "Romantický pobyt s wellness a večeří",
-      "kratky": "Romantický pobyt",
-      "popis": "Noc v apartmánu v podhůří Jeseníků, večeře, snídaně a privátní wellness. Všechno v jednom areálu.",
+      "nazev": "Pobytový balíček jako dárek",
+      "kratky": "Pobytový balíček",
+      "popis": "Darujte některý z našich balíčků – noci v apartmánu, jídlo i wellness. Počet nocí vyberete vy, termín si obdarovaný zvolí sám.",
       "foto": "Rapotin/web/apt-pro-dva",
       "obsahuje": [
         "Pro 2 osoby",
-        "Snídaně i večeře",
-        "Wellness 90 min"
+        "2–5 nocí",
+        "Termín si vybere sám"
       ],
       "sablona": "wellness.pdf",
       "strana": 4,
       "prepis": true,
-      "polozky": [
-        {
-          "id": "p1",
-          "nazev": "1 noc pro dva",
-          "obsah": "1 noc v apartmánu pro dva se snídaní, tříchodová večeře a privátní wellness 90 minut",
-          "cena": 5990
-        },
-        {
-          "id": "p2",
-          "nazev": "2 noci pro dva",
-          "obsah": "2 noci v apartmánu pro dva se snídaní, tříchodová večeře a privátní wellness 90 minut",
-          "cena": 8990
-        }
-      ]
+      "polozky": [],
+      "zdroj": "balicky"
     },
     {
       "id": "hodnota",
@@ -181,6 +169,10 @@
     {
       "q": "Jak poukaz uplatnit?",
       "a": "Při rezervaci uveďte číslo poukazu do poznámky, případně ho předložte na recepci. Termín pobytu nebo wellness si obdarovaný vybere sám podle volné kapacity. Poukaz na hodnotu lze čerpat i postupně."
+    },
+    {
+      "q": "Jak je to s cenou pobytového balíčku?",
+      "a": "Cena poukazu odpovídá aktuální ceně balíčku pro dva v běžném termínu. Termín si obdarovaný vybere sám podle volné kapacity. V dražších termínech (svátky, hlavní sezóna) se doplácí rozdíl podle aktuálního ceníku, v levnějších se rozdíl nevrací. Sezónní balíček (např. zimní) jde uplatnit jen v době, kdy se nabízí – datum platnosti je na poukazu."
     },
     {
       "q": "Kdy poukaz dorazí?",
