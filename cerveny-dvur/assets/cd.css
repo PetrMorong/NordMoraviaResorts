@@ -546,4 +546,4 @@ section[data-nmr-vyhody]{padding-bottom:0}
 .pz-foto-home:hover .zadni{transform:rotate(6deg) translate(8px,-6px)}
 .pz-foto-home:hover .predni{transform:rotate(-1deg)}
 @media(max-width:900px){.pz-home .wrap{grid-template-columns:1fr}}
-.pz-volby[hidden]{display:none}
+#pz-nakup [hidden]{display:none!important}
