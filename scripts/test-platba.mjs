@@ -89,7 +89,7 @@ const call = async (fnc, method, q = '', body, ct = 'application/json') => {
   const r = await fnc(new Request(ORIGIN + '/.netlify/functions/x' + q, { method, headers: { 'Content-Type': ct }, body }));
   return { status: r.status, headers: r.headers, json: r.headers.get('content-type')?.includes('json') ? await r.json() : null };
 };
-const plus = d => new Date(Date.now() + d * 864e5).toISOString().slice(0, 10);
+const plus = d => new Date(Date.now() + d * 864e5).toLocaleDateString('sv-SE', { timeZone: 'Europe/Prague' });
 const host = { jmeno: 'Jana', prijmeni: 'Testová', email: 'jana@example.com', telefon: '601 388 985', souhlas: 'on' };
 const obj = (extra = {}) => JSON.stringify({ od: plus(30), do: plus(32), dospeli: 2, deti: 0, typ: 'Apartmán Komfort', sazba: 'snidane', doplnky: ['wellness', 'pes'], cena: 1, zpusob: 'karta', host, ...extra });
 const ok = (name) => console.log('  ✓ ' + name);
