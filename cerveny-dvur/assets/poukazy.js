@@ -57,8 +57,10 @@
     $('pz-zaplatit').disabled = !info.karta;
   }
 
-  $('pz-druhy').onclick = ev => { const b = ev.target.closest('[data-druh]'); if (b) { st.druh = b.dataset.druh; st.polozka = null; kresli(); } };
-  $('pz-volby').onclick = ev => { const b = ev.target.closest('[data-pol]'); if (b) { st.polozka = b.dataset.pol; kresli(); } };
+  // po výběru varianty sjet k dalšímu kroku (volba délky / počtu nocí, jinak formulář)
+  const dalsiKrok = () => { const cil = $('pz-volby').hidden ? $('pz-form') : $('pz-volby'); window.scrollTo({ top: cil.getBoundingClientRect().top + scrollY - 110, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
+  $('pz-druhy').onclick = ev => { const b = ev.target.closest('[data-druh]'); if (b) { st.druh = b.dataset.druh; st.polozka = null; kresli(); dalsiKrok(); } };
+  $('pz-volby').onclick = ev => { const b = ev.target.closest('[data-pol]'); if (b) { st.polozka = b.dataset.pol; kresli(); window.scrollTo({ top: $('pz-form').getBoundingClientRect().top + scrollY - 110, behavior: 'smooth' }); } };
   document.querySelector('.pz-check input').addEventListener('change', ev => { if (ev.target.checked) { document.querySelector('.pz-check').classList.remove('chyba'); $('pz-chyba').textContent = ''; } });
   $('pz-dor').onchange = ev => { st.dor = ev.target.value; kresli(); };
   document.querySelectorAll('[data-ks]').forEach(b => b.onclick = () => { st.ks = Math.max(1, Math.min(10, st.ks + +b.dataset.ks)); kresli(); });
