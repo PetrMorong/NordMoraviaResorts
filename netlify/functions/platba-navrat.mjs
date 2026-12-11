@@ -4,11 +4,13 @@
 import { overOdpoved, stavPlatby } from '../lib/csob.mjs';
 import { nactiObjednavku } from '../lib/objednavky.mjs';
 import { vyrid } from '../lib/vyrizeni.mjs';
-import { resort } from '../lib/resorty.mjs';
+import { resort, naWebu } from '../lib/resorty.mjs';
 
-const zpet = (q = '', o = null) => new Response(null, { status: 303, headers: { Location: resort(o && o.resort).stranka + q, 'Cache-Control': 'no-store' } });
+let adresa = ''; // URL požadavku – na doméně resortu je stránka bez složky
+const zpet = (q = '', o = null) => new Response(null, { status: 303, headers: { Location: naWebu(adresa, resort(o && o.resort).stranka) + q, 'Cache-Control': 'no-store' } });
 
 export default async (req) => {
+  adresa = req.url;
   let p;
   if (req.method === 'POST') p = Object.fromEntries(new URLSearchParams(await req.text()));
   else p = Object.fromEntries(new URL(req.url).searchParams);

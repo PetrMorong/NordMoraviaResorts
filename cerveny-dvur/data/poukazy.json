@@ -1,0 +1,186 @@
+{
+  "nadpis": "Darujte *chvíli klidu*",
+  "perex": "Vyberte hotovou variantu nebo poukaz na hodnotu. Zaplatíte online a elektronický poukaz vám hned přijde e-mailem. Za příplatek ho dárkově zabalíme a pošleme poštou.",
+  "platnost_mesicu": 12,
+  "druhy": [
+    {
+      "id": "restaurace",
+      "kicker": "Pro milovníky dobrého jídla",
+      "nazev": "Večeře pro dva v historickém dvoře",
+      "kratky": "Večeře pro dva",
+      "popis": "Tři chody podle sezóny v restauraci uprostřed starého statku. Stačí si vybrat večer a přijít.",
+      "foto": "images/jidlo-losos.webp",
+      "obsahuje": [
+        "Pro 2 osoby",
+        "Tříchodová večeře",
+        "Termín dle výběru"
+      ],
+      "sablona": "wellness.pdf",
+      "strana": 4,
+      "prepis": true,
+      "polozky": [
+        {
+          "id": "r-vecere2",
+          "nazev": "Večeře pro dva",
+          "obsah": "Tříchodová večeře pro dva v restauraci Červený dvůr",
+          "cena": 1490
+        }
+      ]
+    },
+    {
+      "id": "wellness",
+      "kicker": "Jen vy a nikdo jiný",
+      "nazev": "Privátní wellness bez cizích lidí",
+      "kratky": "Privátní wellness",
+      "popis": "Finská sauna, vířivka a odpočívárna celé jen pro vás. Žádní cizí lidé, žádný spěch.",
+      "foto": "Rapotin/DSC07020_1_xym9hm",
+      "obsahuje": [
+        "90 minut",
+        "Sauna a vířivka",
+        "Ručníky v ceně"
+      ],
+      "sablona": "wellness.pdf",
+      "polozky": [
+        {
+          "id": "w90",
+          "nazev": "90 minut",
+          "obsah": "Privátní wellness 90 minut",
+          "cena": 1990,
+          "strana": 2
+        },
+        {
+          "id": "w120",
+          "nazev": "120 minut",
+          "obsah": "Privátní wellness 120 minut",
+          "cena": null,
+          "strana": 3
+        }
+      ]
+    },
+    {
+      "id": "wellness-restaurace",
+      "kicker": "Romantický večer",
+      "nazev": "Wellness a večeře pro dva",
+      "kratky": "Wellness a večeře pro dva",
+      "popis": "Nejdřív sauna a vířivka jen pro vás dva, potom tříchodová večeře o pár kroků dál.",
+      "foto": "Rapotin/web/sauna",
+      "obsahuje": [
+        "Pro 2 osoby",
+        "Wellness 90 min",
+        "Tříchodová večeře"
+      ],
+      "bezne": 3480,
+      "doporuceno": true,
+      "sablona": "wellness.pdf",
+      "strana": 4,
+      "prepis": true,
+      "polozky": [
+        {
+          "id": "wr-dva",
+          "nazev": "Wellness a večeře pro dva",
+          "obsah": "Privátní wellness 90 minut a tříchodová večeře pro dva",
+          "cena": 3290
+        }
+      ]
+    },
+    {
+      "id": "pobyt",
+      "kicker": "Dárek, na který se nezapomíná",
+      "nazev": "Pobytový balíček jako dárek",
+      "kratky": "Pobytový balíček",
+      "popis": "Darujte některý z našich balíčků – noci v apartmánu, jídlo i wellness. Počet nocí vyberete vy, termín si obdarovaný zvolí sám.",
+      "foto": "Rapotin/web/apt-pro-dva",
+      "obsahuje": [
+        "Pro 2 osoby",
+        "2–5 nocí",
+        "Termín si vybere sám"
+      ],
+      "sablona": "wellness.pdf",
+      "strana": 4,
+      "prepis": true,
+      "polozky": [],
+      "zdroj": "balicky"
+    },
+    {
+      "id": "hodnota",
+      "kicker": "Když si nejste jistí",
+      "nazev": "Poukaz na cokoli u nás",
+      "kratky": "Poukaz na hodnotu",
+      "popis": "Obdarovaný si sám vybere pobyt, wellness, masáž nebo večeři. Čerpat jde i postupně.",
+      "foto": "Rapotin/web/exterier-vecer",
+      "obsahuje": [
+        "Na všechny služby",
+        "Čerpání postupně"
+      ],
+      "sablona": "hodnotove.pdf",
+      "polozky": [
+        {
+          "id": "h1000",
+          "nazev": "1 000 Kč",
+          "cena": 1000,
+          "strana": 2
+        },
+        {
+          "id": "h2000",
+          "nazev": "2 000 Kč",
+          "cena": 2000,
+          "strana": 3
+        },
+        {
+          "id": "h5000",
+          "nazev": "5 000 Kč",
+          "cena": 5000,
+          "strana": 4
+        },
+        {
+          "id": "h10000",
+          "nazev": "10 000 Kč",
+          "cena": 10000,
+          "strana": 5
+        }
+      ]
+    }
+  ],
+  "doruceni": [
+    {
+      "id": "email",
+      "nazev": "E-mailem",
+      "popis": "PDF poukaz k vytištění hned po zaplacení",
+      "cena": 0
+    },
+    {
+      "id": "recepce",
+      "nazev": "Vyzvednutí na recepci",
+      "popis": "Vytištěný poukaz si vyzvednete na recepci, PDF dostanete i e-mailem",
+      "cena": 0
+    },
+    {
+      "id": "posta",
+      "nazev": "Dárkové balení poštou",
+      "popis": "Poukaz dárkově zabalíme a pošleme doporučeně, PDF dostanete i e-mailem",
+      "cena": 150
+    }
+  ],
+  "faq": [
+    {
+      "q": "Jak dlouho poukaz platí?",
+      "a": "12 měsíců od zakoupení. Datum platnosti je uvedené přímo na poukazu."
+    },
+    {
+      "q": "Jak poukaz uplatnit?",
+      "a": "Při rezervaci uveďte číslo poukazu do poznámky, případně ho předložte na recepci. Termín pobytu nebo wellness si obdarovaný vybere sám podle volné kapacity. Poukaz na hodnotu lze čerpat i postupně."
+    },
+    {
+      "q": "Jak je to s cenou pobytového balíčku?",
+      "a": "Cena poukazu odpovídá aktuální ceně balíčku pro dva v běžném termínu. Termín si obdarovaný vybere sám podle volné kapacity. V dražších termínech (svátky, hlavní sezóna) se doplácí rozdíl podle aktuálního ceníku, v levnějších se rozdíl nevrací. Sezónní balíček (např. zimní) jde uplatnit jen v době, kdy se nabízí – datum platnosti je na poukazu."
+    },
+    {
+      "q": "Kdy poukaz dorazí?",
+      "a": "Elektronický poukaz přijde e-mailem hned po zaplacení. Poukaz poštou odesíláme do 2 pracovních dnů, na recepci je připravený následující den."
+    },
+    {
+      "q": "Můžu poukaz vrátit?",
+      "a": "Nevyužitý poukaz můžete do 14 dnů od zakoupení vrátit a peníze vám pošleme zpět. Poukaz nelze směnit za hotovost."
+    }
+  ]
+}

@@ -98,7 +98,6 @@ window.NMRBooking = (() => {
           <p class="bk-test" data-el="paytest" hidden>Testovací režim: platba kartou neprobíhá doopravdy. Použijte kartu <b>4000 0070 0001 0006</b>, libovolnou budoucí platnost a CVC (např. 123).</p>
         </fieldset>
         <label class="bk-check"><input type="checkbox" name="souhlas" required> <span>Souhlasím s <a href="#" data-el="cond">obchodními a storno podmínkami</a> a se zpracováním osobních údajů pro účely rezervace.</span></label>
-        <label class="bk-check"><input type="checkbox" name="newsletter" value="ano"> <span>Chci občas dostat tip na akci nebo nový balíček (max. 1× měsíčně).</span></label>
         <p class="bk-err" data-el="s4err" hidden></p>
         <button class="btn red arrow" type="submit" data-el="s4btn">Odeslat rezervaci</button>
         <p class="bk-note" data-el="s4note"></p>

@@ -62,11 +62,10 @@ Všechny weby sítě (NMR, Červený dvůr, Vila Republika, Soutok Kouty) načí
 - **Jedno měření pro celou síť** – ID Google Tag Manageru a Meta Pixelu se zadává v CMS: *Nord Moravia – úvodní stránka → Texty a kontakt → Měření*. Dokud je prázdné, nic se nenačítá a lišta cookies se nezobrazí.
 - **Souhlas s cookies** – Google Consent Mode v2, výchozí stav „zamítnuto“, Meta Pixel se spustí až po „Přijmout vše“. Odkaz „Nastavení cookies“ je v patičce NMR.
 - **Události v dataLayer** (v GTM z nich udělat konverze GA4 / Google Ads / Meta):
-  `zacatek_rezervace`, `zobrazeni_rezervace`, `hledani_terminu`, `klik_telefon`, `klik_email`, `klik_wellness_rezervace`, `klik_rezervace_stolu`, `klik_menu_restaurace`, `odeslani_formulare` (poptávky, newsletter). Každá nese `resort`.
+  `zacatek_rezervace`, `zobrazeni_rezervace`, `hledani_terminu`, `klik_telefon`, `klik_email`, `klik_wellness_rezervace`, `klik_rezervace_stolu`, `klik_menu_restaurace`, `odeslani_formulare` (poptávky). Každá nese `resort`.
 - **Dokončená rezervace** proběhne uvnitř Previo okna (jiná doména), web ji nevidí. V Previo nastavit měření rezervačního modulu (GA4 / GTM), případně děkovnou stránku – jinak GA uvidí jen začátek rezervace.
 - **Výhody přímé rezervace** (−5 % + sleva na wellness) – texty v CMS *Výhody přímé rezervace*. **Slevu je nutné mít skutečně nastavenou v Previo** (cena pro přímý kanál o 5 % nižší, sleva na wellness v Reservio / na recepci).
 - **Lepicí lišta na mobilu** – nastavuje se atributy `data-nmr-cta*` na `<body>` každé stránky.
-- **Newsletter** – Netlify formulář `newsletter`; kontakty exportovat do e-mailového nástroje (Ecomail / Mailchimp).
 - **Recenze** – CMS *Recenze hostů*, jen skutečné recenze; prázdný seznam = sekce se nezobrazí.
 
 ## Předgenerování obsahu (SEO a AI vyhledávače)
@@ -152,6 +151,17 @@ Privátní wellness koupené v rezervaci pobytu (doplněk) se rezervuje v Reserv
 3. V CMS u doplňku (např. *Privátní wellness 90 min*) vyplnit **Reservio ID služby**. *Privátní wellness 90 min* je napojené na službu „Pro ubytované - Privátní wellness 90 minut“. Bez něj doplněk funguje jako dřív (čas domluví recepce).
 
 **Ověřit s ostrým tokenem:** že Reservio přijme cenu 0 (`cost`), a formát filtru data u `availability/booking-slots`.
+
+## Dárkové poukazy – prodej online přes Comgate (Červený dvůr)
+
+- **Stránka** `cerveny-dvur/poukazy.html` (skript `assets/poukazy.js`): zákazník vybere variantu (Restaurace, Wellness, Wellness + restaurace, Wellness + restaurace + ubytování, Jen hodnota), počet, jméno obdarovaného a doručení (e-mail / vyzvednutí na recepci / dárkové balení poštou), zaplatí přes Comgate.
+- **Pobytové balíčky jako poukaz**: varianta „Pobytový balíček“ (`zdroj: balicky`) nabízí aktivní balíčky z CMS s cenou z Previo (`data/balicky-ceny.json`, generuje build). Obdarovaný vybírá 2–5 nocí; cena = příplatek balíčku + (cena z Previo − příplatek) / min. nocí × noci, zaokrouhleno na desítky nahoru. Termín podle volné kapacity, v dražších termínech doplatek (na poukazu i v podmínkách). Sezónní balíček platí nejdéle do konce nabídky; balíček bez ceny z Previo se nenabízí.
+- **Katalog, ceny, doručení a FAQ** v CMS: *Červený dvůr – resort → Dárkové poukazy* (`cerveny-dvur/data/poukazy.json`). Položka bez ceny se nenabízí. Cenu vždy počítá server z katalogu.
+- **PDF poukaz** se skládá z grafických šablon `cerveny-dvur/poukazy/sablony/*.pdf` (titulní strana + strana s poukazem) a vepíše se do nich jméno, platnost a číslo poukazu (`netlify/lib/poukazy.mjs`). Varianty bez vlastní grafiky (`prepis: true`) používají univerzální stranu 4 z `wellness.pdf` – zakryje se „– Standard (privátní wellness)“ a vepíše se název varianty a co obsahuje.
+- **Po zaplacení**: číslo poukazu `CD-XXXX-XXXX`, platnost 12 měsíců, PDF e-mailem kupujícímu (Resend – `RESEND_API_KEY`, odesílatel `POUKAZY_EMAIL_FROM`, doména musí být v Resend ověřená) a upozornění recepci přes Netlify formulář **poukaz** (příjemce nastavit v Netlify → Forms → Notifications). PDF jde stáhnout i na děkovné stránce.
+- **Evidence**: zatím v úložišti objednávek (Netlify Blobs, `typ: "poukaz"`) + e-mail recepci. Previo ani Reservio neumí poukaz založit přes API – recepce poukaz při uplatnění zaúčtuje ručně. Později se poukazy propíšou do portálu (branch `portal-vybaveni`).
+- **Comgate** (`netlify/lib/comgate.mjs`, REST API v2): `COMGATE_MERCHANT_ID`, `COMGATE_SECRET`, `COMGATE_ENV=test|prod`. V klientském portálu Comgate nastavit *URL pro předání výsledku platby* na `https://nordmoraviaresorts.cz/.netlify/functions/poukaz-comgate` (push – ověří se secret a stav se vždy vyžádá z API). Návratovou URL posíláme u každé platby. Lokálně bez přístupů běží ukázkový režim (platba se jen předstírá).
+- **Testy**: `npm run test:poukazy`.
 
 ## Obchodní a storno podmínky
 

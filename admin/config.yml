@@ -434,6 +434,10 @@ collections:
           - { label: "Doporučená strava (výrazné tlačítko)", name: "doporucena_strava", widget: "select", required: false, default: "snidane", options: [{ label: "Se snídaní", value: "snidane" }, { label: "S polopenzí", value: "polopenze" }, { label: "Bez stravy", value: "bez" }], hint: "Řádek s touto stravou má výrazné tlačítko a štítek Nejoblíbenější." }
           - { label: "Podmínky – krátce (v souhrnu)", name: "podminky", widget: "text" }
           - { label: "Obchodní a storno podmínky", name: "podminky_text", widget: "list", field: { label: "Odstavec", name: "odstavec", widget: "text" } }
+          - { label: "Provozovatel (stránka Obchodní podmínky)", name: "provozovatel", widget: "object", hint: "Údaje podle obchodního rejstříku – vyžaduje je platební brána.", fields: [{ label: "Společnost", name: "firma", widget: "string" }, { label: "Sídlo dle obchodního rejstříku", name: "sidlo", widget: "string" }, { label: "IČO", name: "ico", widget: "string" }, { label: "DIČ", name: "dic", widget: "string", required: false }, { label: "Zápis v rejstříku", name: "rejstrik", widget: "string", required: false }] }
+          - { label: "Reklamace a vrácení peněz", name: "reklamace", widget: "list", required: false, field: { label: "Odstavec", name: "odstavec", widget: "text" } }
+          - { label: "Dodací podmínky", name: "dodaci_podminky", widget: "list", required: false, field: { label: "Odstavec", name: "odstavec", widget: "text" } }
+          - { label: "Platební podmínky", name: "platebni_podminky", widget: "list", required: false, field: { label: "Odstavec", name: "odstavec", widget: "text" } }
           - { label: "Odkaz na plné podmínky", name: "podminky_url", widget: "string", required: false }
           - { label: "Zpracování osobních údajů", name: "ochrana_udaju", widget: "list", required: false, field: { label: "Odstavec", name: "odstavec", widget: "text" } }
 
@@ -486,6 +490,52 @@ collections:
         fields:
           - { label: "Svatby", name: "svatby", widget: "object", fields: [{ label: "Nadpis", name: "nadpis", widget: "string" }, { label: "Text", name: "text", widget: "text" }, { label: "Body", name: "body", widget: "list", field: { label: "Bod", name: "bod", widget: "string" } }, { label: "Fotky (3)", name: "fotky", widget: "list", field: { label: "Fotka", name: "foto", widget: "image" } }] }
           - { label: "Firmy", name: "firmy", widget: "object", fields: [{ label: "Nadpis", name: "nadpis", widget: "string" }, { label: "Text", name: "text", widget: "text" }, { label: "Parametry", name: "parametry", widget: "list", fields: [{ label: "Položka", name: "k", widget: "string" }, { label: "Hodnota", name: "v", widget: "string" }] }, { label: "Fotka", name: "foto", widget: "image" }] }
+      - name: "poukazy"
+        label: "Dárkové poukazy"
+        file: "cerveny-dvur/data/poukazy.json"
+        fields:
+          - { label: "Nadpis", name: "nadpis", widget: "string", hint: "*text* = zvýraznění" }
+          - { label: "Perex", name: "perex", widget: "text" }
+          - { label: "Platnost (měsíců)", name: "platnost_mesicu", widget: "number", value_type: "int", default: 12, min: 1, max: 36 }
+          - label: "Varianty poukazů"
+            name: "druhy"
+            widget: "list"
+            summary: "{{fields.nazev}}"
+            hint: "Pořadí = pořadí na webu. Varianta bez ceny se nezobrazí."
+            fields:
+              - { label: "ID (neměnit)", name: "id", widget: "string" }
+              - { label: "Zdroj položek", name: "zdroj", widget: "hidden", required: false }
+              - { label: "Podnadpis (malý nad názvem)", name: "kicker", widget: "string", required: false, hint: "Např. Romantický večer" }
+              - { label: "Název na kartě", name: "nazev", widget: "string", hint: "Marketingový název, např. Romantický pobyt s wellness a večeří" }
+              - { label: "Krátký název", name: "kratky", widget: "string", required: false, hint: "Na poukaz, do e-mailu a na úvodní stránku" }
+              - { label: "Popis", name: "popis", widget: "text" }
+              - { label: "Fotka", name: "foto", widget: "image", required: false }
+              - { label: "Co obsahuje (štítky)", name: "obsahuje", widget: "list", required: false, field: { label: "Štítek", name: "o", widget: "string" } }
+              - { label: "Cena při samostatném nákupu (Kč)", name: "bezne", widget: "number", value_type: "int", required: false, hint: "Vyplnit jen když je to pravda – zobrazí přeškrtnutou cenu a úsporu" }
+              - { label: "Nejoblíbenější (štítek)", name: "doporuceno", widget: "boolean", required: false, default: false }
+              - { label: "Šablona PDF", name: "sablona", widget: "select", options: ["hodnotove.pdf", "wellness.pdf"], hint: "Soubory v cerveny-dvur/poukazy/sablony/" }
+              - { label: "Strana šablony", name: "strana", widget: "number", value_type: "int", required: false, hint: "U vlastních variant 4 (univerzální strana)" }
+              - { label: "Vepsat název a obsah do poukazu", name: "prepis", widget: "boolean", required: false, default: false, hint: "Zapnout u variant bez vlastní grafiky" }
+              - label: "Položky (ceny)"
+                name: "polozky"
+                widget: "list"
+                summary: "{{fields.nazev}} – {{fields.cena}} Kč"
+                fields:
+                  - { label: "ID (neměnit)", name: "id", widget: "string" }
+                  - { label: "Název", name: "nazev", widget: "string" }
+                  - { label: "Co obsahuje (vytiskne se na poukaz)", name: "obsah", widget: "string", required: false }
+                  - { label: "Cena (Kč)", name: "cena", widget: "number", value_type: "int", required: false, hint: "Prázdné = neprodává se" }
+                  - { label: "Strana šablony", name: "strana", widget: "number", value_type: "int", required: false }
+          - label: "Způsoby doručení"
+            name: "doruceni"
+            widget: "list"
+            summary: "{{fields.nazev}} – {{fields.cena}} Kč"
+            fields:
+              - { label: "ID (neměnit)", name: "id", widget: "string" }
+              - { label: "Název", name: "nazev", widget: "string" }
+              - { label: "Popis", name: "popis", widget: "string" }
+              - { label: "Cena (Kč)", name: "cena", widget: "number", value_type: "int", default: 0 }
+          - { label: "Časté dotazy", name: "faq", widget: "list", summary: "{{fields.q}}", fields: [{ label: "Otázka", name: "q", widget: "string" }, { label: "Odpověď", name: "a", widget: "text" }] }
       - name: "wellness"
         label: "Wellness a masáže"
         file: "cerveny-dvur/data/wellness.json"
@@ -610,6 +660,10 @@ collections:
           - { label: "Doporučená strava (výrazné tlačítko)", name: "doporucena_strava", widget: "select", required: false, default: "snidane", options: [{ label: "Se snídaní", value: "snidane" }, { label: "S polopenzí", value: "polopenze" }, { label: "Bez stravy", value: "bez" }], hint: "Řádek s touto stravou má výrazné tlačítko a štítek Nejoblíbenější." }
           - { label: "Podmínky – krátce (v souhrnu)", name: "podminky", widget: "text" }
           - { label: "Obchodní a storno podmínky", name: "podminky_text", widget: "list", field: { label: "Odstavec", name: "odstavec", widget: "text" } }
+          - { label: "Provozovatel (stránka Obchodní podmínky)", name: "provozovatel", widget: "object", hint: "Údaje podle obchodního rejstříku – vyžaduje je platební brána.", fields: [{ label: "Společnost", name: "firma", widget: "string" }, { label: "Sídlo dle obchodního rejstříku", name: "sidlo", widget: "string" }, { label: "IČO", name: "ico", widget: "string" }, { label: "DIČ", name: "dic", widget: "string", required: false }, { label: "Zápis v rejstříku", name: "rejstrik", widget: "string", required: false }] }
+          - { label: "Reklamace a vrácení peněz", name: "reklamace", widget: "list", required: false, field: { label: "Odstavec", name: "odstavec", widget: "text" } }
+          - { label: "Dodací podmínky", name: "dodaci_podminky", widget: "list", required: false, field: { label: "Odstavec", name: "odstavec", widget: "text" } }
+          - { label: "Platební podmínky", name: "platebni_podminky", widget: "list", required: false, field: { label: "Odstavec", name: "odstavec", widget: "text" } }
           - { label: "Odkaz na plné podmínky", name: "podminky_url", widget: "string", required: false }
           - { label: "Zpracování osobních údajů", name: "ochrana_udaju", widget: "list", required: false, field: { label: "Odstavec", name: "odstavec", widget: "text" }, hint: "Zobrazí se v okně „Zpracování osobních údajů“ (odkaz v patičce). Prázdné = odkaz se nezobrazí." }
       - name: "firmy"

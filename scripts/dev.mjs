@@ -22,6 +22,8 @@ if (fs.existsSync(envFile)) {
 process.chdir(ROOT);
 // bez klíče Reservio ukáže wellness vymyšlené volné časy (nic se nezapisuje) – vypnout: RESERVIO_DEMO=0 v .env
 if (!process.env.RESERVIO_TOKEN && !('RESERVIO_DEMO' in process.env)) process.env.RESERVIO_DEMO = '1';
+// bez přístupů do Comgate se platba za poukaz jen předstírá (hned „zaplaceno“) – vypnout: COMGATE_DEMO=0 v .env
+if (!process.env.COMGATE_SECRET && !('COMGATE_DEMO' in process.env)) process.env.COMGATE_DEMO = '1';
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2', '.ico': 'image/x-icon', '.webmanifest': 'application/manifest+json', '.yml': 'text/yaml' };
 const body = req => new Promise(res => { const c = []; req.on('data', d => c.push(d)); req.on('end', () => res(Buffer.concat(c))); });
@@ -59,5 +61,5 @@ http.createServer(async (req, res) => {
   }
 }).listen(PORT, () => {
   console.log(`Web: http://localhost:${PORT}/cerveny-dvur/rezervace.html`);
-  console.log(`ČSOB: ${process.env.CSOB_MERCHANT_ID ? `${process.env.CSOB_MERCHANT_ID} (${process.env.CSOB_ENV || 'test'})` : 'není nastaveno – doplňte .env (viz .env.example)'} · Previo: ${process.env.PREVIO_LIVE === '1' ? (process.env.PREVIO_JEN_CIST === '1' ? 'živé ceny, rezervace se NEZAPISUJÍ' : 'živě – rezervace se zapisují!') : 'vypnuto (ceník z CMS)'} · Reservio: ${process.env.RESERVIO_TOKEN ? (process.env.RESERVIO_JEN_CIST === '1' ? 'živé časy, rezervace se NEZAPISUJÍ' : 'živě – rezervace se zapisují!') : process.env.RESERVIO_DEMO === '1' ? 'UKÁZKA (vymyšlené časy)' : 'vypnuto'}`);
+  console.log(`ČSOB: ${process.env.CSOB_MERCHANT_ID ? `${process.env.CSOB_MERCHANT_ID} (${process.env.CSOB_ENV || 'test'})` : 'není nastaveno – doplňte .env (viz .env.example)'} · Previo: ${process.env.PREVIO_LIVE === '1' ? (process.env.PREVIO_JEN_CIST === '1' ? 'živé ceny, rezervace se NEZAPISUJÍ' : 'živě – rezervace se zapisují!') : 'vypnuto (ceník z CMS)'} · Comgate: ${process.env.COMGATE_MERCHANT_ID && process.env.COMGATE_SECRET ? `${process.env.COMGATE_MERCHANT_ID} (${process.env.COMGATE_ENV || 'test'})` : process.env.COMGATE_DEMO === '1' ? 'UKÁZKA (platba se jen předstírá)' : 'vypnuto'} · Reservio: ${process.env.RESERVIO_TOKEN ? (process.env.RESERVIO_JEN_CIST === '1' ? 'živé časy, rezervace se NEZAPISUJÍ' : 'živě – rezervace se zapisují!') : process.env.RESERVIO_DEMO === '1' ? 'UKÁZKA (vymyšlené časy)' : 'vypnuto'}`);
 });

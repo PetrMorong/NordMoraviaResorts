@@ -14,6 +14,14 @@ import VR_A from '../../vila-republika/data/apartmany.json' with { type: 'json' 
 
 export class Chyba extends Error {} // chyba pro hosta (zobrazí se na webu)
 
+// Domény resortů ukazují obsah své složky (netlify.toml): na resortcervenydvur.cz je /cerveny-dvur/x.html jen /x.html.
+const DOMENY = { 'resortcervenydvur.cz': 'cerveny-dvur', 'vila-republika.cz': 'vila-republika' };
+const slozkaDomeny = web => { try { return DOMENY[new URL(web).hostname.replace(/^www\./, '')]; } catch { return undefined; } };
+/** Cesta ke stránce resortu tak, jak ji vidí prohlížeč na dané adrese (web = origin nebo URL požadavku). */
+export const naWebu = (web, cesta) => { const s = slozkaDomeny(web); return s && cesta.startsWith(`/${s}/`) ? cesta.slice(s.length + 1) : cesta; };
+/** Kam posílat Netlify formuláře (upozornění recepci): na doméně resortu by je přepsalo pravidlo složky → hlavní doména. */
+export const webFormularu = web => slozkaDomeny(web) ? 'https://nordmoraviaresorts.cz' : web;
+
 const RESORTY = {
   'cerveny-dvur': {
     id: 'cerveny-dvur', nazev: 'Resort Červený dvůr', misto: 'Rapotín u Šumperka', env: '', hotel: '769376',
