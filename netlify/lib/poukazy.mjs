@@ -58,6 +58,9 @@ const zalomit = (t, font, size, max) => String(t).split(/\s+/).reduce((r, w) => 
   return r;
 }, []);
 
+/** Název na poukaz a do e-mailů: „Romantický pobyt – 2 noci pro dva“, bez zdvojení u jediné položky. */
+export const nazevPoukazu = p => p.druhNazev + (p.nazev && p.nazev !== p.druhNazev ? ' – ' + p.nazev : '');
+
 /** PDF se všemi poukazy objednávky: titulní strana + jedna strana na každý poukaz. */
 export async function pdfPoukazu(o) {
   const p = polozka(o.polozka.id) || o.polozka;
@@ -66,21 +69,24 @@ export async function pdfPoukazu(o) {
   doc.registerFontkit(fontkit);
   doc.setTitle(`Dárkový poukaz – Resort Červený dvůr`);
   doc.setAuthor('Resort Červený dvůr');
-  const font = await doc.embedFont(await soubor('cerveny-dvur/assets/fonts/beatrix-antiqua-regular.woff2'), { subset: false });
+  // název varianty v nadpisovém písmu webu (DM Serif Display), vepsané údaje v Poppins jako text webu
+  const nadpis = await doc.embedFont(await soubor('cerveny-dvur/assets/fonts/dm-serif-display-regular.ttf'), { subset: true });
+  const text = await doc.embedFont(await soubor('cerveny-dvur/assets/fonts/poppins-regular.ttf'), { subset: true });
+  const tucne = await doc.embedFont(await soubor('cerveny-dvur/assets/fonts/poppins-medium.ttf'), { subset: true });
   const [titulni] = await doc.copyPages(sablona, [0]);
   doc.addPage(titulni);
   for (const k of o.kody) {
     const [s] = await doc.copyPages(sablona, [p.strana - 1]);
     const page = doc.addPage(s);
-    const napis = (t, { x, y }, size = 17) => t && page.drawText(String(t), { x, y, size, font, color: BARVA });
+    const napis = (t, { x, y }, size = 15, font = text) => t && page.drawText(String(t), { x, y, size, font, color: BARVA });
     if (p.prepis) {
       for (const r of ZAKRYT) page.drawRectangle({ ...r, color: POZADI });
-      napis(p.druhNazev + (p.nazev && p.nazev !== p.druhNazev ? ' – ' + p.nazev : ''), { x: 30, y: 205 }, 22);
-      zalomit(p.obsah || '', font, 12.5, 500).slice(0, 2).forEach((radek, i) => napis(radek, { x: 30, y: 180 - i * 17 }, 12.5));
+      napis(nazevPoukazu(p), { x: 30, y: 205 }, 23, nadpis);
+      zalomit(p.obsah || '', text, 11.5, 500).slice(0, 2).forEach((radek, i) => napis(radek, { x: 30, y: 182 - i * 15 }, 11.5));
     }
-    napis(o.obdarovany, POLE.jmeno, 19);
-    napis(datumCz(o.platnost), POLE.platnost);
-    napis(k, POLE.kod);
+    napis(o.obdarovany, POLE.jmeno, 17, tucne);
+    napis(datumCz(o.platnost), POLE.platnost, 14);
+    napis(k, POLE.kod, 14, tucne);
   }
   return Buffer.from(await doc.save());
 }
@@ -96,7 +102,7 @@ export async function upozorniRecepci(o, udalost) {
   const k = o.kupujici;
   const fields = {
     'form-name': 'poukaz', objednavka: o.obj, udalost, stav: o.stav,
-    poukaz: `${o.polozka.druhNazev}: ${o.polozka.nazev} × ${o.ks}`, kody: (o.kody || []).join(', '), platnost: datumCz(o.platnost),
+    poukaz: `${nazevPoukazu(o.polozka)} × ${o.ks}`, kody: (o.kody || []).join(', '), platnost: datumCz(o.platnost),
     obdarovany: o.obdarovany || '', doruceni: popisDoruceni(o), castka: kc(o.cena),
     kupujici: `${k.jmeno} ${k.prijmeni}`, email: k.email, telefon: k.telefon, poznamka: o.poznamka || '',
     chyby: (o.chyby || []).slice(-3).join(' | '), test: o.test ? 'TESTOVACÍ PLATBA' : '',
@@ -109,13 +115,13 @@ export async function upozorniRecepci(o, udalost) {
 
 async function emailKupujicimu(o, pdf) {
   const k = o.kupujici, d = o.doruceni.id;
-  const dalsi = d === 'posta' ? `<p>Poukaz zabalíme a do 2 pracovních dnů pošleme doporučeně na adresu: ${esc(popisDoruceni(o).split(' – ')[1])}.</p>`
-    : d === 'recepce' ? `<p>Poukaz v dárkovém balení pro vás připravíme na recepci (${esc(NAST.kontakt.adresa)}) od následujícího dne.</p>` : '';
+  const dalsi = d === 'posta' ? `<p>Poukaz dárkově zabalíme a do 2 pracovních dnů pošleme doporučeně na adresu: ${esc(popisDoruceni(o).split(' – ')[1])}.</p>`
+    : d === 'recepce' ? `<p>Vytištěný poukaz pro vás připravíme na recepci (${esc(NAST.kontakt.adresa)}) od následujícího dne.</p>` : '';
   const html = `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.55;color:#231204;max-width:620px">
     <p>Dobrý den, ${esc(k.jmeno)},</p>
     <p>děkujeme za nákup. V příloze posíláme ${o.ks > 1 ? 'dárkové poukazy' : 'dárkový poukaz'} k vytištění.</p>
     <table style="border-collapse:collapse;margin:14px 0">
-      <tr><td style="padding:4px 16px 4px 0;color:#6E6157">Poukaz</td><td><b>${esc(o.polozka.druhNazev)} – ${esc(o.polozka.nazev)}</b>${o.ks > 1 ? ` × ${o.ks}` : ''}</td></tr>
+      <tr><td style="padding:4px 16px 4px 0;color:#6E6157">Poukaz</td><td><b>${esc(nazevPoukazu(o.polozka))}</b>${o.ks > 1 ? ` × ${o.ks}` : ''}</td></tr>
       <tr><td style="padding:4px 16px 4px 0;color:#6E6157">${o.kody.length > 1 ? 'Čísla poukazů' : 'Číslo poukazu'}</td><td><b>${o.kody.map(esc).join('<br>')}</b></td></tr>
       <tr><td style="padding:4px 16px 4px 0;color:#6E6157">Platnost do</td><td>${datumCz(o.platnost)}</td></tr>
       <tr><td style="padding:4px 16px 4px 0;color:#6E6157">Zaplaceno</td><td>${kc(o.cena)}</td></tr>

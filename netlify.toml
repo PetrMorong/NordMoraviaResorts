@@ -6,9 +6,9 @@
 
 # poukazy: šablony PDF a písmo se čtou za běhu funkce
 [functions.poukaz]
-  included_files = ["cerveny-dvur/poukazy/sablony/*.pdf", "cerveny-dvur/assets/fonts/beatrix-antiqua-regular.woff2"]
+  included_files = ["cerveny-dvur/poukazy/sablony/*.pdf", "cerveny-dvur/assets/fonts/*.ttf"]
 [functions.poukaz-comgate]
-  included_files = ["cerveny-dvur/poukazy/sablony/*.pdf", "cerveny-dvur/assets/fonts/beatrix-antiqua-regular.woff2"]
+  included_files = ["cerveny-dvur/poukazy/sablony/*.pdf", "cerveny-dvur/assets/fonts/*.ttf"]
 
 [[headers]]
   for = "/soutok-kouty/data/*"

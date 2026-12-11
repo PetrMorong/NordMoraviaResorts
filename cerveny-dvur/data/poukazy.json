@@ -1,6 +1,6 @@
 {
   "nadpis": "Darujte *chvíli klidu*",
-  "perex": "Vyberte hotovou variantu nebo poukaz na hodnotu. Zaplatíte online a elektronický poukaz vám hned přijde e-mailem. Na přání ho zabalíme a pošleme poštou.",
+  "perex": "Vyberte hotovou variantu nebo poukaz na hodnotu. Zaplatíte online a elektronický poukaz vám hned přijde e-mailem. Za příplatek ho dárkově zabalíme a pošleme poštou.",
   "platnost_mesicu": 12,
   "druhy": [
     {
@@ -163,13 +163,13 @@
     {
       "id": "recepce",
       "nazev": "Vyzvednutí na recepci",
-      "popis": "Připravíme ho v dárkovém balení, PDF dostanete i e-mailem",
+      "popis": "Vytištěný poukaz si vyzvednete na recepci, PDF dostanete i e-mailem",
       "cena": 0
     },
     {
       "id": "posta",
       "nazev": "Dárkové balení poštou",
-      "popis": "Zabalíme a pošleme doporučeně, PDF dostanete i e-mailem",
+      "popis": "Poukaz dárkově zabalíme a pošleme doporučeně, PDF dostanete i e-mailem",
       "cena": 150
     }
   ],

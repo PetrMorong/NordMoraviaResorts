@@ -103,8 +103,8 @@
         box.innerHTML = `<div class="pz-vysledek"><p class="kicker">Zaplaceno</p><h2>Děkujeme, ${e(o.jmeno)}!</h2>
           <p>${o.emailOdeslan ? `Poukaz jsme poslali na <b>${e(o.email)}</b>. Stáhnout si ho můžete i tady.` : 'Poukaz si stáhněte tady. Kopii vám pošleme i e-mailem.'}</p>
           <p class="kody">${o.kody.map(e).join('<br>')}</p>
-          <p>${e(o.druh)} – ${e(o.polozka)}${o.ks > 1 ? ` × ${o.ks}` : ''} · platnost do ${new Date(o.platnost + 'T12:00').toLocaleDateString('cs-CZ')}</p>
-          ${o.doruceni === 'posta' ? '<p>Poukaz zabalíme a do 2 pracovních dnů pošleme poštou.</p>' : o.doruceni === 'recepce' ? '<p>V dárkovém balení ho pro vás připravíme na recepci od zítřka.</p>' : ''}
+          <p>${e(o.druh)}${o.polozka !== o.druh ? ' – ' + e(o.polozka) : ''}${o.ks > 1 ? ` × ${o.ks}` : ''} · platnost do ${new Date(o.platnost + 'T12:00').toLocaleDateString('cs-CZ')}</p>
+          ${o.doruceni === 'posta' ? '<p>Poukaz dárkově zabalíme a do 2 pracovních dnů pošleme poštou.</p>' : o.doruceni === 'recepce' ? '<p>Vytištěný poukaz pro vás připravíme na recepci od zítřka.</p>' : ''}
           <div class="btns"><a class="btn red" href="${pdf}" target="_blank" rel="noopener">Stáhnout poukaz (PDF)</a><a class="btn line" href="poukazy.html">Koupit další poukaz</a></div></div>`;
         if (window.dataLayer && !sessionStorage.getItem('pz-koupeno-' + obj)) { sessionStorage.setItem('pz-koupeno-' + obj, '1'); dataLayer.push({ event: 'purchase', transaction_id: 'P' + obj, value: o.cena, currency: 'CZK' }); }
         return;
