@@ -101,6 +101,13 @@ await test('push bez správného secretu se odmítne', async () => {
   const res = await comgate(new Request('http://test.local/.netlify/functions/poukaz-comgate', { method: 'POST', body: new URLSearchParams({ refId: obj, transId: 'x', secret: 'spatne' }) }));
   assert.equal(res.status, 401);
 });
+await test('společná URL /comgate předá push poukazu (a ten ověří secret)', async () => {
+  const { default: spolecna } = await import('../netlify/functions/comgate.mjs');
+  const res = await spolecna(new Request('http://test.local/.netlify/functions/comgate', { method: 'POST', body: new URLSearchParams({ refId: obj, transId: 'x', secret: 'spatne' }) }));
+  assert.equal(res.status, 401);
+  const nezname = await spolecna(new Request('http://test.local/.netlify/functions/comgate', { method: 'POST', body: new URLSearchParams({ refId: 'neexistuje', secret: 'x' }) }));
+  assert.equal(await nezname.text(), 'code=0&message=OK');
+});
 await test('cizí token stav neprozradí', async () => {
   const res = await poukaz(new Request(`http://test.local/.netlify/functions/poukaz?obj=${obj}&t=spatne`));
   assert.equal(res.status, 404);

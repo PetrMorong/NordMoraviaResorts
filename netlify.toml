@@ -9,6 +9,8 @@
   included_files = ["cerveny-dvur/poukazy/sablony/*.pdf", "cerveny-dvur/assets/fonts/*.ttf", "cerveny-dvur/data/balicky-ceny.json"]
 [functions.poukaz-comgate]
   included_files = ["cerveny-dvur/poukazy/sablony/*.pdf", "cerveny-dvur/assets/fonts/*.ttf", "cerveny-dvur/data/balicky-ceny.json"]
+[functions.comgate]
+  included_files = ["cerveny-dvur/poukazy/sablony/*.pdf", "cerveny-dvur/assets/fonts/*.ttf", "cerveny-dvur/data/balicky-ceny.json"]
 
 [[headers]]
   for = "/soutok-kouty/data/*"
