@@ -59,6 +59,7 @@
 
   $('pz-druhy').onclick = ev => { const b = ev.target.closest('[data-druh]'); if (b) { st.druh = b.dataset.druh; st.polozka = null; kresli(); } };
   $('pz-volby').onclick = ev => { const b = ev.target.closest('[data-pol]'); if (b) { st.polozka = b.dataset.pol; kresli(); } };
+  document.querySelector('.pz-check input').addEventListener('change', ev => { if (ev.target.checked) { document.querySelector('.pz-check').classList.remove('chyba'); $('pz-chyba').textContent = ''; } });
   $('pz-dor').onchange = ev => { st.dor = ev.target.value; kresli(); };
   document.querySelectorAll('[data-ks]').forEach(b => b.onclick = () => { st.ks = Math.max(1, Math.min(10, st.ks + +b.dataset.ks)); kresli(); });
   kresli();
@@ -71,7 +72,7 @@
     const chybi = ['jmeno', 'prijmeni', 'email', 'telefon'].filter(k => !v(k));
     if (chybi.length) { $('pz-chyba').textContent = 'Vyplňte prosím jméno, příjmení, e-mail a telefon.'; ev.target.querySelector(`[name=${chybi[0]}]`).focus(); return; }
     if (st.dor === 'posta' && !(v('a_ulice') && v('a_mesto') && v('a_psc'))) { $('pz-chyba').textContent = 'Vyplňte prosím adresu pro doručení.'; return; }
-    if (!f.get('souhlas')) { $('pz-chyba').textContent = 'Potvrďte prosím souhlas s obchodními podmínkami.'; return; }
+    if (!f.get('souhlas')) { $('pz-chyba').textContent = 'Potvrďte prosím souhlas s obchodními podmínkami.'; const c = document.querySelector('.pz-check'); c.classList.add('chyba'); c.querySelector('input').focus(); return; }
     btn.disabled = true; btn.textContent = 'Přesměrováváme na platbu…';
     try {
       const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({

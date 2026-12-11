@@ -526,6 +526,13 @@ section[data-nmr-vyhody]{padding-bottom:0}
 .pz-souhrn .btn{width:100%;margin-top:16px}
 .pz-souhrn .btn.red{background:var(--paper);color:var(--navy)}.pz-souhrn .btn.red:hover{background:#fff}.pz-souhrn .btn.red:disabled{opacity:.5;cursor:not-allowed}
 .pz-souhrn .pz-check{display:flex;gap:10px;font-size:13px;line-height:1.45;margin-top:14px;opacity:.9}.pz-souhrn .pz-check a{text-decoration:underline}
+.pz-souhrn .pz-check{align-items:flex-start;padding:12px;border:1.5px solid var(--line-d);border-radius:12px;opacity:1;cursor:pointer;transition:border-color .2s,background .2s}
+.pz-souhrn .pz-check input{appearance:none;-webkit-appearance:none;flex:none;width:22px;height:22px;margin:0;border:2px solid var(--beige);border-radius:6px;background:transparent;cursor:pointer;display:grid;place-content:center}
+.pz-souhrn .pz-check input::after{content:"";width:6px;height:11px;border:solid var(--navy);border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px);opacity:0}
+.pz-souhrn .pz-check input:checked{background:var(--beige)}.pz-souhrn .pz-check input:checked::after{opacity:1}
+.pz-souhrn .pz-check input:focus-visible{outline:2px solid var(--beige);outline-offset:2px}
+.pz-souhrn .pz-check.chyba{border-color:#F2A38F;background:rgba(242,163,143,.1)}
+.pz-povinne{font-weight:600;opacity:.7}
 .pz-souhrn .pz-note{font-size:12px;opacity:.65;margin-top:12px}
 .pz-chyba{color:#F3B6A9;font-size:14px;margin-top:10px}
 .pz-vysledek{max-width:680px;background:#fff;border:1px solid var(--line);border-radius:22px;padding:34px;margin:0 auto}
