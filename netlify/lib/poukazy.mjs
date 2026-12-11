@@ -143,11 +143,18 @@ const popisDoruceni = o => {
   return d.nazev;
 };
 
+/** Předmět e-mailu pro recepci (Netlify bere pole „subject“): hned je vidět, co udělat. */
+export function predmetRecepci(o, udalost = '') {
+  const akce = { email: 'e-mailem (nic nedělat)', recepce: 'PŘIPRAVIT k vyzvednutí na recepci', posta: 'PŘIPRAVIT – zabalit a poslat poštou' }[o.doruceni?.id];
+  const co = o.stav === 'zaplaceno' && akce ? `Poukaz ${(o.kody || []).join(', ')} – ${akce}` : `Poukaz ${o.obj} – ${udalost || o.stav}`;
+  return (o.test ? 'TEST – ' : '') + co;
+}
+
 /** Upozornění recepci (Netlify formulář „poukaz“). */
 export async function upozorniRecepci(o, udalost) {
   const k = o.kupujici;
   const fields = {
-    'form-name': 'poukaz', objednavka: o.obj, udalost, stav: o.stav,
+    'form-name': 'poukaz', subject: predmetRecepci(o, udalost), objednavka: o.obj, udalost, stav: o.stav,
     poukaz: `${nazevPoukazu(o.polozka)} × ${o.ks}`, kody: (o.kody || []).join(', '), platnost: datumCz(o.platnost),
     obdarovany: o.obdarovany || '', doruceni: popisDoruceni(o), castka: kc(o.cena),
     kupujici: `${k.jmeno} ${k.prijmeni}`, email: k.email, telefon: k.telefon, poznamka: o.poznamka || '',
