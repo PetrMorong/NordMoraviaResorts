@@ -85,6 +85,13 @@ await test('návrat z brány → zaplaceno, 2 kódy, upozornění recepci', asyn
   assert.equal(o.stav, 'zaplaceno'); assert.equal(o.kody.length, 2);
   assert.ok(odeslano.some(f => f['form-name'] === 'poukaz' && f.objednavka === obj && f.kody.includes(o.kody[0])));
 });
+await test('návrat na doméně resortcervenydvur.cz vede na /poukazy.html (bez složky)', async () => {
+  const res = await comgate(new Request(`https://resortcervenydvur.cz/.netlify/functions/poukaz-comgate?obj=${obj}&t=${t}`));
+  assert.equal(res.headers.get('Location'), `/poukazy.html?obj=${obj}&t=${t}`);
+  const { naWebu, webFormularu } = await import('../netlify/lib/resorty.mjs');
+  assert.equal(naWebu('https://www.vila-republika.cz/', '/vila-republika/rezervace.html'), '/rezervace.html');
+  assert.equal(webFormularu('https://resortcervenydvur.cz'), 'https://nordmoraviaresorts.cz');
+});
 await test('opakovaný výsledek nic nezdvojí (kódy zůstanou)', async () => {
   const o = await nactiObjednavku(obj); const kody = o.kody.join();
   await vyridPoukaz(o, 'PAID');

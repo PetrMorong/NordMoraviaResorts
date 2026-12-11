@@ -17,6 +17,7 @@ import fontkit from '@pdf-lib/fontkit';
 import KATALOG from '../../cerveny-dvur/data/poukazy.json' with { type: 'json' };
 import NAST from '../../cerveny-dvur/data/nastaveni.json' with { type: 'json' };
 import BALICKY from '../../cerveny-dvur/data/balicky.json' with { type: 'json' };
+import { webFormularu } from './resorty.mjs';
 import { ulozObjednavku } from './objednavky.mjs';
 import { emailZapnuto, poslatEmail, esc, datumCz } from './email.mjs';
 
@@ -153,7 +154,7 @@ export async function upozorniRecepci(o, udalost) {
     chyby: (o.chyby || []).slice(-3).join(' | '), test: o.test ? 'TESTOVACÍ PLATBA' : '',
   };
   try {
-    const res = await fetch(o.web + '/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(fields).toString(), signal: AbortSignal.timeout(5000) });
+    const res = await fetch(webFormularu(o.web) + '/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(fields).toString(), signal: AbortSignal.timeout(5000) });
     if (!res.ok) throw new Error('HTTP ' + res.status);
   } catch (e) { console.error('Upozornění recepci (poukaz) se nepovedlo', o.obj, e.message); }
 }

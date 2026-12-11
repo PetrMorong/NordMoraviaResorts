@@ -8,12 +8,15 @@
 import { nactiObjednavku } from '../lib/objednavky.mjs';
 import { overSecret, stavPlatby } from '../lib/comgate.mjs';
 import { vyridPoukaz } from '../lib/poukazy.mjs';
+import { naWebu } from '../lib/resorty.mjs';
 
 const STRANKA = '/cerveny-dvur/poukazy.html';
-const presmeruj = q => new Response(null, { status: 303, headers: { Location: STRANKA + q, 'Cache-Control': 'no-store' } });
+let adresa = ''; // URL požadavku – na resortcervenydvur.cz je stránka /poukazy.html
+const presmeruj = q => new Response(null, { status: 303, headers: { Location: naWebu(adresa, STRANKA) + q, 'Cache-Control': 'no-store' } });
 const ok = () => new Response('code=0&message=OK', { headers: { 'Content-Type': 'application/x-www-form-urlencoded' } });
 
 export default async (req) => {
+  adresa = req.url;
   if (req.method === 'POST') {
     const p = Object.fromEntries(new URLSearchParams(await req.text()));
     if (!overSecret(p.secret)) { console.warn('Comgate push: neplatný secret', p.transId); return new Response('code=1&message=Unauthorized', { status: 401 }); }
