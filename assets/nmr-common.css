@@ -53,3 +53,13 @@
 
 /* mobil: dlouhé e-maily a odkazy nesmí rozšířit stránku */
 a[href^="mailto:"]{overflow-wrap:anywhere}
+
+/* mobilní menu resortů: otevřené má plnou hlavičku (neprosvítá fotka) a na konci přepnutí na další resorty */
+.hdr:has(#nav.open),.hdr.menu-open{background:var(--navy,var(--ink))}
+.nav-net{display:none}
+.hdr #nav.open,.hdr.menu-open #nav{gap:0;max-height:calc(100vh - 78px);max-height:calc(100dvh - 78px);overflow-y:auto}
+.hdr #nav.open .nav-net,.hdr.menu-open #nav .nav-net{display:block;padding-top:18px}
+.nav-net p{margin:0 0 4px;font-size:13px;font-weight:600;opacity:.65}
+.hdr #nav .nav-net a{display:flex;gap:12px;align-items:center;padding:11px 0;white-space:normal}
+.nav-net i{flex:none;width:12px;height:12px;border-radius:50%;box-shadow:0 0 0 1px rgba(255,255,255,.35)}
+.nav-net small{display:block;font-size:12.5px;font-weight:500;opacity:.7}

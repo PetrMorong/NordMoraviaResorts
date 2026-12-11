@@ -45,7 +45,7 @@
       const ext = r.web.startsWith('http');
       return `<article class="rrow rv" id="${r.id}">
         <div class="pics"><i class="accent" style="background:${r.barva}"></i><img class="a" src="${r.foto}" alt="${esc(r.nazev)}" loading="lazy"${r.foto_pozice ? ` style="object-position:${esc(r.foto_pozice)}"` : ''}><img class="b" src="${r.foto2}" alt="" loading="lazy"></div>
-        <div class="rtext"><p class="meta"><i style="background:${r.barva}"></i>${esc(r.typ)} · ${esc(r.misto)}</p><h3>${esc(r.nazev)}</h3><p>${esc(r.popis)}</p>
+        <div class="rtext"><p class="meta"><i style="background:${r.barva}"></i>${esc(r.typ)} · ${esc(r.misto)}</p><h3><a class="rlink" href="${r.web}"${ext ? ' target="_blank" rel="noopener"' : ''}>${esc(r.nazev)}</a></h3><p>${esc(r.popis)}</p>
           <div class="tags">${r.stitky.map(s => `<span>${esc(s)}</span>`).join('')}</div>
           <div class="ft"><span class="price">${esc(r.cena_od)}</span><a class="btn gold" href="${r.rezervace}">${r.stav === 'pripravujeme' ? 'Nezávazná poptávka' : 'Rezervovat napřímo'} →</a><a class="btn line" href="${r.web}"${ext ? ' target="_blank" rel="noopener"' : ''}>${r.stav === 'pripravujeme' ? 'Prohlédnout hotel' : 'Web resortu'}</a></div></div>
       </article>`;

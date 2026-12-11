@@ -7,7 +7,9 @@
   if (!root) return;
   const resort = root.dataset.resort;
   const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
-  const get = n => fetch(`/${resort}/data/${n}.json`, {cache: 'no-cache'}).then(r => r.json());
+  // cesta k datům relativně ke stránce: na resortcervenydvur.cz složka /cerveny-dvur/ v adrese není; rozcestník má data-zdroj="cerveny-dvur/data/"
+  const zdroj = root.dataset.zdroj || 'data/';
+  const get = n => fetch(`${zdroj}${n}.json`, {cache: 'no-cache'}).then(r => { if (!r.ok) throw new Error(`${n}: ${r.status}`); return r.json(); });
   const [R, N] = await Promise.all([get('rezervace'), get('nastaveni')]);
   const F = await fetch(`/.netlify/functions/podminky?resort=${resort}`).then(r => r.ok ? r.json() : null).catch(() => null);
   const K = N.kontakt, P = R.provozovatel || {};
@@ -17,8 +19,7 @@
     : p(R.podminky_text || [R.podminky]);
 
   root.innerHTML = `
-    <p class="kicker">Právní informace</p>
-    <h1>Obchodní podmínky a ochrana osobních údajů</h1>
+    ${root.dataset.nadpis === 'ne' ? '' : '<p class="kicker">Právní informace</p><h1>Obchodní podmínky a ochrana osobních údajů</h1>'}
     <nav class="legal-toc" aria-label="Obsah">
       <a href="#provozovatel">Provozovatel</a><a href="#obchodni-podminky">Obchodní a storno podmínky</a><a href="#reklamace">Reklamace</a><a href="#platby">Dodací a platební podmínky</a><a href="#osobni-udaje">Ochrana osobních údajů</a>
     </nav>
