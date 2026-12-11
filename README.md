@@ -153,6 +153,16 @@ Privátní wellness koupené v rezervaci pobytu (doplněk) se rezervuje v Reserv
 
 **Ověřit s ostrým tokenem:** že Reservio přijme cenu 0 (`cost`), a formát filtru data u `availability/booking-slots`.
 
+## Dárkové poukazy – prodej online přes Comgate (Červený dvůr)
+
+- **Stránka** `cerveny-dvur/poukazy.html` (skript `assets/poukazy.js`): zákazník vybere variantu (Restaurace, Wellness, Wellness + restaurace, Wellness + restaurace + ubytování, Jen hodnota), počet, jméno obdarovaného a doručení (e-mail / vyzvednutí na recepci / dárkové balení poštou), zaplatí přes Comgate.
+- **Katalog, ceny, doručení a FAQ** v CMS: *Červený dvůr – resort → Dárkové poukazy* (`cerveny-dvur/data/poukazy.json`). Položka bez ceny se nenabízí. Cenu vždy počítá server z katalogu.
+- **PDF poukaz** se skládá z grafických šablon `cerveny-dvur/poukazy/sablony/*.pdf` (titulní strana + strana s poukazem) a vepíše se do nich jméno, platnost a číslo poukazu (`netlify/lib/poukazy.mjs`). Varianty bez vlastní grafiky (`prepis: true`) používají univerzální stranu 4 z `wellness.pdf` – zakryje se „– Standard (privátní wellness)“ a vepíše se název varianty a co obsahuje.
+- **Po zaplacení**: číslo poukazu `CD-XXXX-XXXX`, platnost 12 měsíců, PDF e-mailem kupujícímu (Resend – `RESEND_API_KEY`, odesílatel `POUKAZY_EMAIL_FROM`, doména musí být v Resend ověřená) a upozornění recepci přes Netlify formulář **poukaz** (příjemce nastavit v Netlify → Forms → Notifications). PDF jde stáhnout i na děkovné stránce.
+- **Evidence**: zatím v úložišti objednávek (Netlify Blobs, `typ: "poukaz"`) + e-mail recepci. Previo ani Reservio neumí poukaz založit přes API – recepce poukaz při uplatnění zaúčtuje ručně. Později se poukazy propíšou do portálu (branch `portal-vybaveni`).
+- **Comgate** (`netlify/lib/comgate.mjs`, REST API v2): `COMGATE_MERCHANT_ID`, `COMGATE_SECRET`, `COMGATE_ENV=test|prod`. V klientském portálu Comgate nastavit *URL pro předání výsledku platby* na `https://nordmoraviaresorts.cz/.netlify/functions/poukaz-comgate` (push – ověří se secret a stav se vždy vyžádá z API). Návratovou URL posíláme u každé platby. Lokálně bez přístupů běží ukázkový režim (platba se jen předstírá).
+- **Testy**: `npm run test:poukazy`.
+
 ## Obchodní a storno podmínky
 
 V patičce všech stránek Červeného dvora je odkaz **Obchodní a storno podmínky**. Otevře se z něj okno, stejně jako odkaz u souhlasu v rezervaci.

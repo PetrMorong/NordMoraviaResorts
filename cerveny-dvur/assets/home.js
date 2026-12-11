@@ -1,6 +1,11 @@
 (async () => {
   const {esc, em, img} = CD;
   const [N, A, R, K] = await CD.load('nastaveni', 'apartmany', 'restaurace', 'akce');
+  // dárkové poukazy – texty a varianty z CMS (data/poukazy.json)
+  CD.load('poukazy').then(P => {
+    $('pzh-title').innerHTML = CD.esc(P.nadpis).replace(/\*(.+?)\*/g, '<em>$1</em>');
+    $('pzh-druhy').innerHTML = P.druhy.filter(d => d.polozky.some(p => p.cena > 0)).map(d => `<li><a href="poukazy.html?druh=${CD.esc(d.id)}">${CD.esc(d.kratky || d.nazev)}</a></li>`).join('');
+  }).catch(() => {});
   const $ = id => document.getElementById(id);
 
   if (N.pruh && N.pruh.text) $('strip').innerHTML = `<a href="${esc(N.pruh.odkaz)}">${esc(N.pruh.text)} →</a>`;

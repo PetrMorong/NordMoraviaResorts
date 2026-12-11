@@ -4,6 +4,12 @@
   command = "node scripts/reservio.mjs && node scripts/balicky-ceny.mjs && node scripts/prerender.mjs && node scripts/domeny.mjs"
   functions = "netlify/functions"
 
+# poukazy: šablony PDF a písmo se čtou za běhu funkce
+[functions.poukaz]
+  included_files = ["cerveny-dvur/poukazy/sablony/*.pdf", "cerveny-dvur/assets/fonts/beatrix-antiqua-regular.woff2"]
+[functions.poukaz-comgate]
+  included_files = ["cerveny-dvur/poukazy/sablony/*.pdf", "cerveny-dvur/assets/fonts/beatrix-antiqua-regular.woff2"]
+
 [[headers]]
   for = "/soutok-kouty/data/*"
   [headers.values]
@@ -58,7 +64,7 @@
 
 [[redirects]]
   from = "https://resortcervenydvur.cz/cs/darkove-poukazy/*"
-  to = "https://resortcervenydvur.cz/restaurace.html"
+  to = "https://resortcervenydvur.cz/poukazy.html"
   status = 301
   force = true
 
