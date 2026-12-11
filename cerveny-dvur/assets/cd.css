@@ -524,6 +524,7 @@ section[data-nmr-vyhody]{padding-bottom:0}
 .pz-souhrn dl div{display:flex;justify-content:space-between;gap:12px}.pz-souhrn dt{opacity:.7}
 .pz-souhrn .celkem{border-top:1px solid var(--line-d);padding-top:14px;font-size:18px;font-weight:700}
 .pz-souhrn .btn{width:100%;margin-top:16px}
+.pz-souhrn .btn.red{background:var(--paper);color:var(--navy)}.pz-souhrn .btn.red:hover{background:#fff}.pz-souhrn .btn.red:disabled{opacity:.5;cursor:not-allowed}
 .pz-souhrn .pz-check{display:flex;gap:10px;font-size:13px;line-height:1.45;margin-top:14px;opacity:.9}.pz-souhrn .pz-check a{text-decoration:underline}
 .pz-souhrn .pz-note{font-size:12px;opacity:.65;margin-top:12px}
 .pz-chyba{color:#F3B6A9;font-size:14px;margin-top:10px}
