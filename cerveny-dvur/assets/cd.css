@@ -569,3 +569,10 @@ section[data-nmr-vyhody]{padding-bottom:0}
 .pz-bal-obs li{font-size:13px;border:1px solid var(--line);border-radius:999px;padding:4px 11px;background:#fff}.pz-bal-obs li::before{content:"✓ ";color:var(--red);font-weight:700}
 .pz-noci{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 .pz-bal-pozn{font-size:13px;color:var(--muted);margin:0}
+
+/* loga karet (Visa, Mastercard) – u platby a v patičce */
+.karty{display:inline-flex;gap:6px;align-items:center;vertical-align:middle}
+.karty img,.ftr .karty img{height:auto;width:auto;background:#fff;border-radius:5px;box-sizing:content-box}
+.karty img[src*="visa"]{height:13px;padding:6px 9px}.karty img[src*="mastercard"]{height:19px;padding:3px 9px}
+.ftr-karty{flex-basis:100%;justify-content:flex-end}
+.pz-platba{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
