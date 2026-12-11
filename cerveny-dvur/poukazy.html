@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<script>if(/\/cerveny-dvur$/.test(location.pathname))location.replace(location.pathname+"/"+location.search+location.hash)</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dárkové poukazy – Resort Červený dvůr Rapotín</title>
+<meta name="description" content="Dárkový poukaz do Resortu Červený dvůr: restaurace, privátní wellness, pobyt nebo poukaz na hodnotu. Zaplatíte online, poukaz přijde e-mailem, za příplatek v dárkovém balení poštou.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preconnect" href="https://res.cloudinary.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/cd.css">
+
+<link rel="canonical" href="https://nordmoraviaresorts.cz/cerveny-dvur/poukazy.html">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#231204">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="cs_CZ">
+<meta property="og:site_name" content="Resort Červený dvůr">
+<meta property="og:url" content="https://nordmoraviaresorts.cz/cerveny-dvur/poukazy.html">
+<meta property="og:title" content="Dárkové poukazy – Resort Červený dvůr">
+<meta property="og:description" content="Restaurace, wellness, pobyt nebo hodnota. Online, e-mailem i v dárkovém balení.">
+<meta property="og:image" content="https://nordmoraviaresorts.cz/cerveny-dvur/images/og-cd.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Resort Červený dvůr">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json" id="seo-ld">
+[
+ {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+   {"@type": "ListItem", "position": 1, "name": "Nord Moravia Resorts", "item": "https://nordmoraviaresorts.cz/"},
+   {"@type": "ListItem", "position": 2, "name": "Resort Červený dvůr", "item": "https://nordmoraviaresorts.cz/cerveny-dvur/"},
+   {"@type": "ListItem", "position": 3, "name": "Dárkové poukazy", "item": "https://nordmoraviaresorts.cz/cerveny-dvur/poukazy.html"}
+  ]
+ }
+]
+</script>
+</head>
+<body data-nmr-resort="cerveny-dvur">
+<header class="hdr always" id="hdr">
+  <div class="wrap">
+    <a class="logo" href="index.html" aria-label="Resort Červený dvůr – úvod"><img src="images/logo-light.svg" alt="Červený dvůr" width="151" height="44"></a>
+    <nav id="nav"><a href="index.html#apartmany">Ubytování</a><a href="balicky.html">Balíčky</a><a href="restaurace.html">Restaurace</a><a href="wellness.html">Wellness</a><a href="akce.html">Svatby a akce</a><a href="index.html#galerie">Galerie</a><a href="aktuality.html">Aktuality</a></nav>
+    <div class="tools">
+      <details class="net">
+        <summary aria-label="Další resorty Nord Moravia">Resorty ▾</summary>
+        <div class="menu">
+          <a href="index.html"><i style="background:#5B2E1C"></i><span>Resort Červený dvůr<small>Rapotín · jste tady</small></span></a>
+          <a href="../vila-republika/"><i style="background:#BF5756"></i><span>Vila Republika<small>Velké Losiny</small></span></a>
+          <a href="../soutok-kouty/"><i style="background:#141117"></i><span>Wellness Hotel Soutok Kouty<small>Kouty nad Desnou · od 2028</small></span></a>
+          <a class="all" href="/">Celá síť Nord Moravia Resorts →</a>
+        </div>
+      </details>
+      <a class="btn red" href="rezervace.html">Rezervovat</a>
+      <button class="burger" id="burger" aria-label="Menu" aria-expanded="false">≡</button>
+    </div>
+  </div>
+</header>
+<main>
+  <section class="pz-hero">
+    <div class="wrap">
+      <p class="kicker">Dárkové poukazy</p>
+      <h1 id="pz-nadpis">Darujte <em>chvíli klidu</em></h1>
+      <p class="lead" id="pz-perex">Vyberte hotovou variantu nebo poukaz na hodnotu. Zaplatíte online a elektronický poukaz vám hned přijde e-mailem.</p>
+    </div>
+  </section>
+  <section class="pz" id="pz-app">
+    <div class="wrap">
+      <div id="pz-test" class="pz-test" hidden>Testovací režim platební brány – platba se skutečně nestrhne.</div>
+      <div id="pz-vysledek" hidden></div>
+      <div id="pz-nakup">
+        <h2 class="pz-krok"><b>Krok 1</b>Co chcete darovat?</h2>
+        <div class="pz-druhy" id="pz-druhy" role="radiogroup" aria-label="Druh poukazu"></div>
+        <div class="pz-volby" id="pz-volby" role="radiogroup" aria-label="Varianta poukazu"></div>
+        <form class="pz-form" id="pz-form" novalidate>
+          <div>
+            <h2 class="pz-krok"><b>Krok 2</b>Pro koho a kolik</h2>
+            <div class="pz-pole">
+              <label>Jméno obdarovaného (vytiskneme na poukaz)<input name="obdarovany" maxlength="60" placeholder="např. Jana Nováková"></label>
+              <label>Počet poukazů<span class="pz-ks"><button type="button" data-ks="-1" aria-label="Méně">−</button><output id="pz-ks">1</output><button type="button" data-ks="1" aria-label="Více">+</button></span></label>
+            </div>
+            <h2 class="pz-krok"><b>Krok 3</b>Jak poukaz předat</h2>
+            <div class="pz-dor" id="pz-dor"></div>
+            <div class="pz-pole" id="pz-adresa" hidden>
+              <label class="cela">Komu poslat (jméno na obálku)<input name="a_jmeno" autocomplete="name"></label>
+              <label class="cela">Ulice a číslo<input name="a_ulice" autocomplete="street-address"></label>
+              <label>Město<input name="a_mesto" autocomplete="address-level2"></label>
+              <label>PSČ<input name="a_psc" autocomplete="postal-code" inputmode="numeric"></label>
+            </div>
+            <h2 class="pz-krok"><b>Krok 4</b>Vaše údaje</h2>
+            <div class="pz-pole">
+              <label>Jméno<input name="jmeno" autocomplete="given-name" required></label>
+              <label>Příjmení<input name="prijmeni" autocomplete="family-name" required></label>
+              <label>E-mail (sem pošleme poukaz)<input name="email" type="email" autocomplete="email" required></label>
+              <label>Telefon<input name="telefon" type="tel" autocomplete="tel" required></label>
+              <label class="cela">Poznámka (nepovinné)<textarea name="poznamka" rows="2" maxlength="500"></textarea></label>
+            </div>
+          </div>
+          <aside class="pz-souhrn" aria-live="polite">
+            <h3>Souhrn</h3>
+            <dl id="pz-souhrn"></dl>
+            <label class="pz-check"><input type="checkbox" name="souhlas" required> <span>Souhlasím s <a href="podminky.html" target="_blank">obchodními podmínkami</a> a se zpracováním <a href="podminky.html#osobni-udaje" target="_blank">osobních údajů</a>. <b class="pz-povinne">(povinné)</b></span></label>
+            <button class="btn red" type="submit" id="pz-zaplatit">Zaplatit</button>
+            <p class="pz-chyba" id="pz-chyba" role="alert"></p>
+            <p class="pz-note pz-platba"><span class="karty"><img src="assets/platby/visa.svg" alt="Visa" width="40" height="14"><img src="assets/platby/mastercard.svg" alt="Mastercard" width="28" height="20"></span>Platíte online přes zabezpečenou platební bránu Comgate.</p>
+          </aside>
+        </form>
+      </div>
+    </div>
+  </section>
+  <section class="pz-faq-wrap">
+    <div class="wrap pz-faq">
+      <h2 class="title">Časté <em>dotazy</em></h2>
+      <div id="pz-faq"></div>
+    </div>
+  </section>
+  <!-- Netlify formulář pro upozornění recepci (musí být ve statickém HTML) -->
+  <form name="poukaz" data-netlify="true" hidden><input name="subject"><input name="objednavka"><input name="udalost"><input name="stav"><input name="poukaz"><input name="kody"><input name="platnost"><input name="obdarovany"><input name="doruceni"><input name="castka"><input name="kupujici"><input name="email"><input name="telefon"><input name="poznamka"><input name="chyby"><input name="test"><input name="pdf"></form>
+</main>
+<section class="cta" id="kontakt">
+  <div class="wrap two">
+    <div class="rv">
+      <p class="kicker light">Kontakt</p>
+      <h2 class="title">Těšíme se <em>na vás</em></h2>
+      <p class="lead light">Recepce vyřizuje ubytování, wellness i restauraci.</p>
+      <div class="btns"><a class="btn red arrow" href="rezervace.html">Rezervovat pobyt</a><a class="btn light" id="k-tel">Zavolat</a></div>
+    </div>
+    <dl class="contact rv" id="contact"></dl>
+  </div>
+</section>
+<footer class="ftr">
+  <div class="wrap">
+    <img src="images/logo-light.svg" alt="Červený dvůr" width="123" height="36">
+    <p>Resort Červený dvůr · součást <a href="/">Nord Moravia Resorts</a></p>
+    <nav><a href="index.html#historie">Historie</a><a href="balicky.html">Balíčky</a><a href="firmy.html">Pro firmy</a><a href="aktuality.html">Aktuality</a><a href="#kontakt">Kontakt</a><a id="ftr-fb" target="_blank" rel="noopener">Facebook</a><a id="ftr-ig" target="_blank" rel="noopener">Instagram</a><a href="poukazy.html">Dárkové poukazy</a><a href="podminky.html" data-podminky>Obchodní podmínky</a><a href="podminky.html#platby" data-podminky>Platby a dodání</a><a href="podminky.html#osobni-udaje" data-podminky>Osobní údaje</a><a href="/admin/">Správa obsahu</a></nav>
+  </div>
+</footer>
+<script src="assets/cd.js"></script>
+<script src="assets/poukazy.js"></script>
+<script src="../assets/nmr-common.js" defer></script>
+</body>
+</html>

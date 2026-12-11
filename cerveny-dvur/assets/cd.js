@@ -68,8 +68,11 @@ const CD = {
       <footer><button type="button" class="btn red" data-close>Zavřít</button></footer></div>`;
     d.showModal();
   },
+  /** loga přijímaných karet (platební brány to vyžadují u platby a v patičce) */
+  karty: (cls = '') => `<span class="karty ${cls}" role="img" aria-label="Přijímáme karty Visa a Mastercard"><img src="assets/platby/visa.svg" alt="" width="40" height="14"><img src="assets/platby/mastercard.svg" alt="" width="28" height="20"></span>`,
   async legalLinks() {
     const nav = document.querySelector('.ftr nav');
+    if (nav && !document.querySelector('.ftr .karty')) nav.insertAdjacentHTML('afterend', CD.karty('ftr-karty'));
     if (!nav || nav.querySelector('[data-podminky]')) return;
     const P = await CD.podminkyData().catch(() => null);
     const a = (co, t) => { const x = document.createElement('a'); x.href = '#'; x.dataset.podminky = co; x.textContent = t; x.onclick = e => { e.preventDefault(); CD.podminky(co); }; nav.append(x); };
@@ -79,9 +82,11 @@ const CD = {
   // kontakt v patičce (společný pro všechny stránky)
   footer(N) {
     const K = N.kontakt, e = CD.esc, $ = id => document.getElementById(id);
+    // dlouhý e-mail se láme před zavináčem, ne uprostřed domény
+    const m = s => e(s).replace('@', '<wbr>@');
     if ($('contact')) $('contact').innerHTML = `
       <div><dt>Recepce</dt><dd><a href="tel:${e(K.telefon.replace(/\s/g, ''))}">${e(K.telefon)}</a><br><a href="mailto:${e(K.email)}">${e(K.email)}</a></dd></div>
-      ${(K.lide || []).map(l => `<div><dt>${e(l.role)}</dt><dd>${e(l.jmeno)}${l.telefon ? `<br><a href="tel:${e(l.telefon.replace(/\s/g, ''))}">${e(l.telefon)}</a>` : ''}${l.email ? `<br><a href="mailto:${e(l.email)}">${e(l.email)}</a>` : ''}</dd></div>`).join('')}
+      ${(K.lide || []).map(l => `<div><dt>${e(l.role)}</dt><dd>${e(l.jmeno)}${l.telefon ? `<br><a href="tel:${e(l.telefon.replace(/\s/g, ''))}">${e(l.telefon)}</a>` : ''}${l.email ? `<br><a href="mailto:${e(l.email)}">${m(l.email)}</a>` : ''}</dd></div>`).join('')}
       <div><dt>Svatby a akce</dt><dd><a href="mailto:${e(K.email_akce)}">${e(K.email_akce)}</a></dd></div>
       <div><dt>Adresa</dt><dd>${e(K.adresa)}<br><a href="${e(K.mapa)}" target="_blank" rel="noopener">Zobrazit na mapě →</a></dd></div>
       <div><dt>Parkování</dt><dd>Zdarma přímo v areálu</dd></div>

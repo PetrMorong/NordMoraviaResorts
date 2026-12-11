@@ -66,7 +66,7 @@
 
   $('pk-title').innerHTML = em(R.poukazy.nadpis);
   $('pk-text').textContent = R.poukazy.text;
-  $('pk-cta').href = `mailto:${N.kontakt.email}?subject=${encodeURIComponent('Objednávka dárkového poukazu')}&body=${encodeURIComponent('Dobrý den,\n\nmám zájem o dárkový poukaz.\n\nNa co (restaurace / wellness / pobyt):\nHodnota:\nJméno a telefon:\nVyzvednutí na baru, nebo poslat poštou:\n')}`;
+  $('pk-cta').href = 'poukazy.html?druh=restaurace';
   $('f-title').innerHTML = em(R.firmy.nadpis);
   $('f-text').textContent = R.firmy.text;
   $('f-foto').innerHTML = `<img src="${img(R.firmy.foto, 1000, 1000)}" alt="Raut na firemní akci" loading="lazy" style="object-position:50% 60%">`;

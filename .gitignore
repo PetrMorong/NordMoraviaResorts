@@ -3,3 +3,6 @@ node_modules/
 .data/
 *.key
 previo-balicky.xml
+
+# ceny balíčků z Previo – generuje build (scripts/balicky-ceny.mjs)
+*/data/balicky-ceny.json

@@ -164,7 +164,7 @@ section{padding:clamp(72px,10vw,130px) 0}
 .contact{display:grid;gap:0;border-top:1px solid var(--line-d)}
 .contact div{display:grid;grid-template-columns:150px 1fr;gap:12px;padding:16px 0;border-bottom:1px solid var(--line-d)}
 .contact dt{font-size:13px;opacity:.65;padding-top:2px}
-.contact dd a{border-bottom:1px solid rgba(246,239,230,.4)}
+.contact dd a{border-bottom:1px solid rgba(246,239,230,.4);overflow-wrap:normal;word-break:normal}
 @media(max-width:520px){.contact div{grid-template-columns:1fr;gap:2px}}
 
 .ftr{background:#1A0D03;color:rgba(246,239,230,.7);padding:34px 0;font-size:14px}
@@ -460,3 +460,119 @@ section[data-nmr-vyhody]{padding-bottom:0}
 /* balíčky přes původní widget Previo (dokud není vlastní formulář s platbou) */
 .pk-previo{background:#fff;border:1px solid var(--line);padding:clamp(8px,1.5vw,16px)}
 .pk-previo iframe{display:block;width:100%;border:0}
+
+/* právní informace (podminky.html, assets/pravni.js) */
+.legal{max-width:820px;padding-top:130px;padding-bottom:90px}
+.legal h1{font-size:clamp(30px,4vw,48px);line-height:1.1;margin-bottom:26px}
+.legal h2{font-family:var(--disp);font-weight:500;font-size:clamp(23px,2.4vw,30px);line-height:1.2;margin:56px 0 16px}
+.legal h3{font-size:18px;margin:26px 0 8px}
+.legal p,.legal li{color:var(--ink);margin-bottom:12px;max-width:70ch}
+.legal ul{padding-left:20px;margin-bottom:12px}
+.legal section{scroll-margin-top:96px;padding:0}
+.legal a{border-bottom:1px solid currentColor}
+.legal-toc{display:flex;flex-wrap:wrap;gap:8px 22px;padding:16px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-weight:600;font-size:15px}
+.legal-toc a{border:0;color:var(--red)}
+.legal-id{display:grid;border-top:1px solid var(--line)}
+.legal-id div{display:grid;grid-template-columns:150px 1fr;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.legal-id dt{color:var(--muted);font-size:14px;padding-top:2px}
+@media(max-width:520px){.legal-id div{grid-template-columns:1fr;gap:0}}
+
+/* dárkové poukazy (poukazy.html, assets/poukazy.js) */
+.pz-hero{padding:150px 0 40px}
+.pz-hero h1{font-size:clamp(34px,5vw,64px);line-height:1.06;margin-bottom:18px}
+.pz{padding-top:20px}
+.pz h2.pz-krok{font-family:var(--disp);font-weight:500;font-size:clamp(22px,2.4vw,28px);margin:0 0 18px}
+.pz h2.pz-krok b{font-family:var(--body);font-size:13px;font-weight:700;color:var(--red);letter-spacing:.12em;text-transform:uppercase;display:block;margin-bottom:4px}
+.pz-druhy{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px;margin-bottom:46px}
+.pz-druh{position:relative;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:0;cursor:pointer;font:inherit;color:inherit;display:flex;flex-direction:column;overflow:hidden;transition:border-color .2s,box-shadow .2s,transform .2s}
+.pz-druh:hover{border-color:var(--navy);transform:translateY(-2px)}
+.pz-druh.on{border-color:var(--red);box-shadow:0 0 0 2px var(--red)}
+.pz-foto{position:relative;display:block;aspect-ratio:16/10;background:var(--line)}
+.pz-foto img{width:100%;height:100%;object-fit:cover;display:block}
+.pz-druh .stitek{position:absolute;top:12px;left:12px;background:var(--red);color:#fff;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:5px 10px;border-radius:999px}
+.pz-cena{position:absolute;left:12px;bottom:12px;background:#fff;color:var(--ink);font-weight:700;font-size:17px;padding:6px 12px;border-radius:10px;box-shadow:0 4px 14px rgba(35,18,4,.18)}
+.pz-cena small{font-weight:500;font-size:13px}
+.pz-cena s{font-weight:400;font-size:13px;color:var(--muted);margin-left:8px}
+.pz-telo{display:flex;flex-direction:column;gap:8px;padding:18px 20px 20px;flex:1}
+.pz-kicker{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--red)}
+.pz-druh h3{font-size:22px;line-height:1.15}
+.pz-druh p{font-size:14px;color:var(--muted)}
+.pz-obs{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.pz-obs li{font-size:12.5px;background:var(--cream,#FFF6F2);border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+.pz-obs li::before{content:"✓ ";color:var(--red);font-weight:700}
+.pz-uspora{font-size:13px;font-weight:600;color:#2E7D4F;margin-top:auto;padding-top:6px}
+.pz-volby{display:flex;flex-wrap:wrap;gap:10px;margin:-26px 0 46px}
+.pz-volby button{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:12px 20px;font:inherit;font-weight:600;cursor:pointer}
+.pz-volby button small{font-weight:500;color:var(--muted);margin-left:6px}
+.pz-volby button.on{background:var(--navy);border-color:var(--navy);color:var(--beige)}.pz-volby button.on small{color:inherit;opacity:.75}
+.pz-form{display:grid;grid-template-columns:1fr 340px;gap:48px;align-items:start}
+.pz-pole{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:34px}
+.pz-pole label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--muted)}
+.pz-pole label.cela{grid-column:1/-1}
+.pz-pole input,.pz-pole textarea{font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px}
+.pz-pole input:focus,.pz-pole textarea:focus{outline:none;border-color:var(--navy)}
+.pz-dor{display:grid;gap:10px;margin-bottom:34px}
+.pz-dor label{display:grid;grid-template-columns:auto 1fr auto;gap:4px 12px;align-items:center;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:16px 18px;cursor:pointer}
+.pz-dor label:has(input:checked){border-color:var(--navy)}
+.pz-dor input{accent-color:var(--red);width:18px;height:18px}
+.pz-dor span{font-weight:600}.pz-dor small{grid-column:2;color:var(--muted);font-size:13px}.pz-dor em{font-style:normal;font-weight:700;grid-row:1}
+.pz-ks{display:inline-flex;align-items:center;border:1.5px solid var(--line);border-radius:999px;background:#fff}
+.pz-ks button{width:44px;height:44px;border:0;background:none;font-size:20px;cursor:pointer}.pz-ks output{min-width:28px;text-align:center;font-weight:700}
+.pz-souhrn{position:sticky;top:100px;background:var(--navy);color:var(--beige);border-radius:20px;padding:26px}
+.pz-souhrn h3{font-size:22px;margin-bottom:14px}
+.pz-souhrn dl{display:grid;gap:8px;font-size:14px;margin-bottom:18px}
+.pz-souhrn dl div{display:flex;justify-content:space-between;gap:12px}.pz-souhrn dt{opacity:.7;flex:none}.pz-souhrn dd{text-align:right}
+.pz-souhrn .celkem{border-top:1px solid var(--line-d);padding-top:14px;font-size:18px;font-weight:700}
+.pz-souhrn .btn{width:100%;margin-top:16px}
+.pz-souhrn .btn.red{background:var(--paper);color:var(--navy)}.pz-souhrn .btn.red:hover{background:#fff}.pz-souhrn .btn.red:disabled{opacity:.5;cursor:not-allowed}
+.pz-souhrn .pz-check{display:flex;gap:10px;font-size:13px;line-height:1.45;margin-top:14px;opacity:.9}.pz-souhrn .pz-check a{text-decoration:underline}
+.pz-souhrn .pz-check{align-items:flex-start;padding:12px;border:1.5px solid var(--line-d);border-radius:12px;opacity:1;cursor:pointer;transition:border-color .2s,background .2s}
+.pz-souhrn .pz-check input{appearance:none;-webkit-appearance:none;flex:none;width:22px;height:22px;margin:0;border:2px solid var(--beige);border-radius:6px;background:transparent;cursor:pointer;display:grid;place-content:center}
+.pz-souhrn .pz-check input::after{content:"";width:6px;height:11px;border:solid var(--navy);border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px);opacity:0}
+.pz-souhrn .pz-check input:checked{background:var(--beige)}.pz-souhrn .pz-check input:checked::after{opacity:1}
+.pz-souhrn .pz-check input:focus-visible{outline:2px solid var(--beige);outline-offset:2px}
+.pz-souhrn .pz-check.chyba{border-color:#F2A38F;background:rgba(242,163,143,.1)}
+.pz-povinne{font-weight:600;opacity:.7}
+.pz-souhrn .pz-note{font-size:12px;opacity:.65;margin-top:12px}
+.pz-chyba{color:#F3B6A9;font-size:14px;margin-top:10px}
+.pz-vysledek{max-width:680px;background:#fff;border:1px solid var(--line);border-radius:22px;padding:34px;margin:0 auto}
+.pz-vysledek h2{font-family:var(--disp);font-weight:500;font-size:32px;margin-bottom:12px}
+.pz-vysledek .kody{font-family:var(--disp);font-size:24px;margin:16px 0}
+.pz-vysledek .btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.pz-faq{max-width:820px}.pz-faq details{border-bottom:1px solid var(--line);padding:16px 0}.pz-faq summary{font-weight:600;cursor:pointer}.pz-faq p{color:var(--muted);margin-top:8px}
+.pz-test{background:#FFF1C9;color:#5A4500;border-radius:12px;padding:10px 14px;font-size:14px;margin-bottom:22px}
+@media(max-width:900px){.pz-form{grid-template-columns:1fr}.pz-souhrn{position:static}}
+@media(max-width:560px){.pz-pole{grid-template-columns:1fr}}
+/* poukazy na úvodní stránce a u restaurace */
+.pz-home .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center}
+.pz-home ul{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 26px}
+.pz-home li{border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:14px;background:#fff}
+.pz-foto-home{position:relative;display:block;aspect-ratio:1600/1000}
+.pz-foto-home img{position:absolute;width:86%;height:auto;border-radius:6px;box-shadow:0 24px 60px rgba(35,18,4,.22);transition:transform .5s var(--ease)}
+.pz-foto-home .zadni{top:0;right:0;transform:rotate(4deg)}
+.pz-foto-home .predni{bottom:0;left:0;transform:rotate(-3deg)}
+.pz-foto-home:hover .zadni{transform:rotate(6deg) translate(8px,-6px)}
+.pz-foto-home:hover .predni{transform:rotate(-1deg)}
+@media(max-width:900px){.pz-home .wrap{grid-template-columns:1fr}}
+#pz-nakup [hidden]{display:none!important}
+
+/* poukazy – výběr pobytového balíčku a počtu nocí */
+.pz-volby:has(.pz-baliky){display:block}
+.pz-volby-t{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+.pz-baliky{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-bottom:14px}
+.pz-volby .pz-bal{display:flex;gap:12px;align-items:center;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:10px;cursor:pointer;font:inherit;color:inherit}
+.pz-volby .pz-bal:hover{border-color:var(--navy)}.pz-volby .pz-bal.on{background:#fff;color:var(--ink);border-color:var(--red);box-shadow:0 0 0 2px var(--red)}
+.pz-bal img{width:72px;height:72px;object-fit:cover;border-radius:10px;flex:none}
+.pz-bal span{display:flex;flex-direction:column;gap:2px}.pz-bal b{font-family:var(--disp);font-weight:500;font-size:18px;line-height:1.15}
+.pz-volby .pz-bal small{font-size:12.5px;font-weight:400;color:var(--muted);line-height:1.35;margin:0;opacity:1}.pz-bal em{font-style:normal;font-weight:700;font-size:14px;margin-top:2px}
+.pz-bal-obs{list-style:none;padding:0;margin:0 0 22px;display:flex;flex-wrap:wrap;gap:6px}
+.pz-bal-obs li{font-size:13px;border:1px solid var(--line);border-radius:999px;padding:4px 11px;background:#fff}.pz-bal-obs li::before{content:"✓ ";color:var(--red);font-weight:700}
+.pz-noci{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.pz-bal-pozn{font-size:13px;color:var(--muted);margin:0}
+
+/* loga karet (Visa, Mastercard) – u platby a v patičce */
+.karty{display:inline-flex;gap:6px;align-items:center;vertical-align:middle}
+.karty img,.ftr .karty img{height:auto;width:auto;background:#fff;border-radius:5px;box-sizing:content-box}
+.karty img[src*="visa"]{height:13px;padding:6px 9px}.karty img[src*="mastercard"]{height:19px;padding:3px 9px}
+.ftr-karty{flex-basis:100%;justify-content:flex-end}
+.pz-platba{display:flex;gap:10px;align-items:center;flex-wrap:wrap}

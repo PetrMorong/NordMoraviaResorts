@@ -4,6 +4,14 @@
   command = "node scripts/reservio.mjs && node scripts/balicky-ceny.mjs && node scripts/prerender.mjs && node scripts/domeny.mjs"
   functions = "netlify/functions"
 
+# poukazy: šablony PDF a písmo se čtou za běhu funkce
+[functions.poukaz]
+  included_files = ["cerveny-dvur/poukazy/sablony/*.pdf", "cerveny-dvur/assets/fonts/*.ttf", "cerveny-dvur/data/balicky-ceny.json"]
+[functions.poukaz-comgate]
+  included_files = ["cerveny-dvur/poukazy/sablony/*.pdf", "cerveny-dvur/assets/fonts/*.ttf", "cerveny-dvur/data/balicky-ceny.json"]
+[functions.comgate]
+  included_files = ["cerveny-dvur/poukazy/sablony/*.pdf", "cerveny-dvur/assets/fonts/*.ttf", "cerveny-dvur/data/balicky-ceny.json"]
+
 [[headers]]
   for = "/soutok-kouty/data/*"
   [headers.values]
@@ -58,7 +66,7 @@
 
 [[redirects]]
   from = "https://resortcervenydvur.cz/cs/darkove-poukazy/*"
-  to = "https://resortcervenydvur.cz/restaurace.html"
+  to = "https://resortcervenydvur.cz/poukazy.html"
   status = 301
   force = true
 
@@ -269,6 +277,12 @@
   force = true
 
 [[redirects]]
+  from = "https://resortcervenydvur.cz/assets/pravni.js"
+  to = "/assets/pravni.js"
+  status = 200
+  force = true
+
+[[redirects]]
   from = "https://resortcervenydvur.cz/assets/booking/*"
   to = "/assets/booking/:splat"
   status = 200
@@ -327,6 +341,12 @@
 [[redirects]]
   from = "https://vila-republika.cz/assets/datepicker.css"
   to = "/assets/datepicker.css"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "https://vila-republika.cz/assets/pravni.js"
+  to = "/assets/pravni.js"
   status = 200
   force = true
 

@@ -2,7 +2,7 @@
 import { ZAPLACENO, NEZDARENO, VRACENO, NAZEV_BRANY } from './csob.mjs';
 import { previoLive, zmenStav, zapisPlatbu, POTVRZENO } from './previo.mjs';
 import { ulozObjednavku } from './objednavky.mjs';
-import { resort } from './resorty.mjs';
+import { resort, webFormularu } from './resorty.mjs';
 
 import { reservioZapnuto, jeVolno, rezervuj } from './reservio.mjs';
 import { casyPobytu, den, cas } from './wellness.mjs';
@@ -69,7 +69,7 @@ export async function upozorni(o, udalost) {
     chyby: (o.chyby || []).slice(-3).join(' | '), test: o.test ? 'TESTOVACÍ PLATBA' : '',
   };
   try {
-    const res = await fetch(o.web + '/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(fields).toString(), signal: AbortSignal.timeout(5000) });
+    const res = await fetch(webFormularu(o.web) + '/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(fields).toString(), signal: AbortSignal.timeout(5000) });
     if (!res.ok) throw new Error('HTTP ' + res.status);
   } catch (e) { console.error('Upozornění recepci se nepovedlo', o.obj, e.message); }
 }

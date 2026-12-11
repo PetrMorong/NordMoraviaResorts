@@ -25,7 +25,6 @@
     if (pre) $('#kde').value = pre;
     const hv = N.cisla.find(c => /★/.test(c.cislo));
     $('#trust').innerHTML = [hv ? `<b>${esc(hv.cislo)}</b> ${esc(hv.popis)}` : '', '<b>levněji</b> napřímo než na portálech', '<b>sleva</b> na privátní wellness'].filter(Boolean).join('<i>·</i>');
-    if (/odebirate=1/.test(location.search)) { const ok = $('#nl-ok'); if (ok) ok.hidden = false; }
     const iso = d => d.toISOString().slice(0, 10), t = new Date(); const fri = new Date(t); fri.setDate(t.getDate() + ((5 - t.getDay() + 7) % 7 || 7));
     const sun = new Date(fri); sun.setDate(fri.getDate() + 2);
     Object.assign($('#od'), {value: iso(fri), min: iso(t)}); Object.assign($('#do'), {value: iso(sun), min: iso(t)});
@@ -46,7 +45,7 @@
       const ext = r.web.startsWith('http');
       return `<article class="rrow rv" id="${r.id}">
         <div class="pics"><i class="accent" style="background:${r.barva}"></i><img class="a" src="${r.foto}" alt="${esc(r.nazev)}" loading="lazy"${r.foto_pozice ? ` style="object-position:${esc(r.foto_pozice)}"` : ''}><img class="b" src="${r.foto2}" alt="" loading="lazy"></div>
-        <div class="rtext"><p class="meta"><i style="background:${r.barva}"></i>${esc(r.typ)} · ${esc(r.misto)}</p><h3>${esc(r.nazev)}</h3><p>${esc(r.popis)}</p>
+        <div class="rtext"><p class="meta"><i style="background:${r.barva}"></i>${esc(r.typ)} · ${esc(r.misto)}</p><h3><a class="rlink" href="${r.web}"${ext ? ' target="_blank" rel="noopener"' : ''}>${esc(r.nazev)}</a></h3><p>${esc(r.popis)}</p>
           <div class="tags">${r.stitky.map(s => `<span>${esc(s)}</span>`).join('')}</div>
           <div class="ft"><span class="price">${esc(r.cena_od)}</span><a class="btn gold" href="${r.rezervace}">${r.stav === 'pripravujeme' ? 'Nezávazná poptávka' : 'Rezervovat napřímo'} →</a><a class="btn line" href="${r.web}"${ext ? ' target="_blank" rel="noopener"' : ''}>${r.stav === 'pripravujeme' ? 'Prohlédnout hotel' : 'Web resortu'}</a></div></div>
       </article>`;
