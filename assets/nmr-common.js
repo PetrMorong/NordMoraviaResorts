@@ -175,6 +175,19 @@
     }
   });
 
+  // ---------- 6) mobilní menu resortu: přepnutí na další resorty ----------
+  // Rozbalovátko „Resorty ▾“ se na mobilu nevejde, jeho odkazy proto přidáme na konec mobilního menu (styl v nmr-common.css).
+  {
+    const nav = document.querySelector('.hdr #nav'), odkazy = [...document.querySelectorAll('.hdr .net .menu a')].filter(x => !/jste tady/.test(x.textContent));
+    if (nav && odkazy.length && !nav.querySelector('.nav-net')) {
+      const blok = document.createElement('div');
+      blok.className = 'nav-net';
+      blok.innerHTML = '<p>Další resorty</p>';
+      odkazy.forEach(x => blok.append(x.cloneNode(true)));
+      nav.append(blok);
+    }
+  }
+
   const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = ROOT + 'assets/nmr-common.css';
   document.head.appendChild(css);
 })();
