@@ -435,9 +435,9 @@ function renderOwner() {
     const charged = evs.filter(e => ownerPays(e) > 0), tot = charged.reduce((s, e) => s + ownerPays(e), 0);
     h += vyuctovaniVlastnik(u) + `<div class="section"><h2>Vyúčtování vybavení</h2>
       <p class="sub">Částky se strhnou z nejbližší ${esc(o.payoutLabel)}, za pořizovací cenu bez přirážky (čl. 7 odst. 4 smlouvy).</p>
-      ${charged.length ? `<div class="tscroll"><table class="t"><thead><tr><th>Datum</th><th>Položka</th><th>Doklad</th><th>Započteno</th><th class="num">Částka</th></tr></thead><tbody>
+      ${charged.length ? `<div class="tscroll"><table class="t vy-vybaveni"><thead><tr><th>Datum</th><th>Položka</th><th>Doklad</th><th>Započteno</th><th class="num">Částka</th></tr></thead><tbody>
       ${charged.map(e => `<tr><td>${d(e.date)}</td><td>${esc(e.item)}<div class="sm">${TYP[e.typ]}</div></td><td>${esc(e.doklad || '–')}</td><td>${e.stav === 'zapocteno' ? esc(e.mesic) : 'příští výplata'}</td><td class="num tabular">${fmt(ownerPays(e))}</td></tr>`).join('')}
-      </tbody><tfoot><tr><td colspan="4">Celkem</td><td class="num tabular">${fmt(tot)}</td></tr></tfoot></table></div>` : '<div class="empty">Zatím nic.</div>'}</div>`;
+      </tbody><tfoot><tr><td colspan="2">Celkem</td><td></td><td></td><td class="num tabular">${fmt(tot)}</td></tr></tfoot></table></div>` : '<div class="empty">Zatím nic.</div>'}</div>`;
   }
   $('view-owner').innerHTML = h; bezOpakovani($('view-owner')); kresliNavigaci();
   if (OWNER_TAB === 'pobyty') updatePobytPreview();

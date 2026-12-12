@@ -10,10 +10,12 @@
 .sm-form{margin-top:12px;padding-top:14px;border-top:1px solid var(--border)}
 .t tr.klik{cursor:pointer}
 .t tr.klik td .link-btn{font-size:inherit;font-weight:600;color:inherit}
-.sm-radky{min-width:0;margin:0}
+table.t.sm-radky{min-width:0;margin:0}
 .sm-mesic{border-top:1px solid var(--border)}
 .sm-mesic summary{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 0;cursor:pointer}
 .sm-mesic summary b{min-width:72px}
 .sm-mesic summary .pill{margin-left:auto}
 .sm-kv{display:none;margin-top:6px}
 @media(max-width:600px){.sm-kv{display:block}}
+/* vlastník na mobilu: datum, položka a částka bez posouvání */
+@media(max-width:600px){table.t.vy-vybaveni{min-width:0}.vy-vybaveni :is(th,td):nth-last-child(2),.vy-vybaveni :is(th,td):nth-last-child(3){display:none}}
