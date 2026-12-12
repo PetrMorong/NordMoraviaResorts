@@ -386,3 +386,15 @@
   to = "/vila-republika/:splat"
   status = 200
   force = true
+
+# Portál: dvě adresy, jedna aplikace (jen nordmoraviaresorts.cz – pravidla domén resortů jsou výš a mají přednost)
+#   /portal-vlastnika = vlastníci apartmánů, /backoffice = tým resortů (backoffice), /admin = CMS webu
+[[redirects]]
+  from = "/portal-vlastnika"
+  to = "/portal-vlastniku/vybaveni/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/backoffice"
+  to = "/portal-vlastniku/vybaveni/index.html"
+  status = 200

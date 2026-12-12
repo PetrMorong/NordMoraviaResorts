@@ -2,5 +2,7 @@ User-agent: *
 Allow: /
 Disallow: /admin/
 Disallow: /portal-vlastniku/
+Disallow: /portal-vlastnika
+Disallow: /backoffice
 
 Sitemap: https://nordmoraviaresorts.cz/sitemap.xml

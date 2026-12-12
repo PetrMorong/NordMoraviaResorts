@@ -68,6 +68,24 @@ async function vse(r, path, opts) {
   return out;
 }
 
+/** Má resort vlastní token i ID podniku? (bez ukázkového režimu) */
+export const reservioKlic = klic;
+
+/** Platné rezervace se začátkem v období (od včetně, do kromě). Jen služba a cena, bez údajů o hostovi. → [{ zacatek, cena }] */
+export async function rezervaceObdobi(r, od, doKrome) {
+  const q = new URLSearchParams({ 'page[limit]': '100', 'filter[from]': prahaISO(od), 'filter[to]': prahaISO(doKrome), include: 'bookings' });
+  const stav = {}, udalosti = [];
+  let j = await api(r, `/events?${q}`);
+  for (let i = 0; i < 50; i++) {
+    udalosti.push(...(j.data || []));
+    for (const x of j.included || []) if (x.type === 'booking') stav[x.id] = x.attributes;
+    if (!j.links || !j.links.next) break;
+    j = await api(r, j.links.next.replace(/\+/g, '%2B'));
+  }
+  return udalosti.filter(e => e.attributes.state !== 'canceled').flatMap(e => ((e.relationships.bookings || {}).data || []).map(b => stav[b.id]).filter(b => b && ['confirmed', 'accepted'].includes(b.state))
+    .map(b => ({ zacatek: e.attributes.start, cena: Number(b.cost) || 0 })));
+}
+
 /** Služby (výchozí: jen viditelné na rezervační stránce; vsechny = i skryté). → [{ id, nazev, popis, delka (min), cena }] */
 export async function sluzby(r, vsechny = false, timeout) {
   return (await vse(r, '/services?page[limit]=100', timeout ? { timeout } : undefined)).filter(s => vsechny || s.attributes.isVisible !== false).sort((a, b) => (a.attributes.position || 0) - (b.attributes.position || 0))

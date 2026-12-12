@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<base href="/portal-vlastniku/vybaveni/">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vybavení apartmánů · Portál vlastníků · Nord Moravia Resorts</title>
+<meta name="description" content="Portál vlastníků Nord Moravia Resorts – soupis vybavení apartmánů, změny a výměny.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,500;1,500&family=Inter:wght@400;500;600;700&family=DM+Serif+Display:ital@0;1&family=Poppins:wght@400;500;600;700&family=Unbounded:wght@400;500;600&family=Manrope:wght@400;500;600;700&family=Cormorant+Garamond:wght@500&family=DM+Sans:wght@400;500;600;700&family=Cinzel:wght@600&family=Raleway:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    color-scheme: dark;
+    --page:#14100d; --surface:#1e1814; --surface-2:#251e19; --surface-3:#2d251f;
+    --border:rgba(255,255,255,0.09); --border-strong:rgba(255,255,255,0.16);
+    --text-primary:#f3ede4; --text-secondary:#b8ada0; --muted:#a0958a;
+    --accent:#c9a15a; --accent-soft:rgba(201,161,90,0.14);
+    --good:#2fbf4a; --good-bg:rgba(47,191,74,0.12);
+    --warn:#e0a63a; --warn-bg:rgba(224,166,58,0.14);
+    --critical:#f0807a; --critical-bg:rgba(226,85,79,0.14);
+    --info:#4f9bd6; --info-bg:rgba(79,155,214,0.14);
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--page);color:var(--text-primary);font-family:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh;font-size:14px}
+  .display{font-family:"Fraunces",Georgia,serif;font-style:italic;font-weight:500}
+  .wrap{max-width:1120px;margin:0 auto;padding:24px 20px 80px}
+  .tabular{font-variant-numeric:tabular-nums}
+  a{color:var(--accent)}
+  .topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px}
+  .brand{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .brand .mark{font-size:20px}
+  .badge{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#0f0d0b;background:var(--accent);padding:3px 9px;border-radius:20px;font-weight:600}
+  .badge.outline{background:transparent;color:var(--muted);border:1px solid var(--border)}
+  .link-btn{color:var(--text-secondary);font-size:13px;background:none;border:none;cursor:pointer;text-decoration:underline;text-underline-offset:3px;padding:0;font-family:inherit}
+  .link-btn:hover{color:var(--text-primary)}
+
+  /* login */
+  .login-shell{min-height:74vh;display:flex;align-items:center;justify-content:center}
+  .login-card{width:100%;max-width:460px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:32px 28px}
+  .login-card h1{font-size:30px;margin:4px 0 8px;line-height:1.15}
+  .lede{color:var(--text-secondary);font-size:14px;line-height:1.5;margin:0 0 22px}
+  .seg{display:grid;grid-template-columns:1fr 1fr;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:4px;margin-bottom:18px}
+  .seg button{background:none;border:none;color:var(--text-secondary);padding:9px;border-radius:7px;font-family:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
+  .seg button.on{background:var(--accent);color:#171310}
+  .field{margin-bottom:14px}
+  .field label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
+  .field select,.field input,.field textarea{width:100%;background:var(--surface-2);border:1px solid var(--border);color:var(--text-primary);border-radius:9px;padding:11px 12px;font-size:14px;font-family:inherit}
+  .field textarea{min-height:70px;resize:vertical}
+  .field select:focus,.field input:focus,.field textarea:focus{outline:1px solid var(--accent)}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:600px){.row2{grid-template-columns:1fr}}
+  .btn{background:var(--accent);color:#171310;border:none;border-radius:9px;padding:11px 16px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit}
+  .btn:hover{filter:brightness(1.06)}
+  .btn.full{width:100%}
+  .btn.ghost{background:transparent;color:var(--text-primary);border:1px solid var(--border-strong)}
+  .btn.small{padding:7px 11px;font-size:12.5px}
+  .btn.danger{background:var(--critical-bg);color:var(--critical);border:1px solid rgba(226,85,79,.35)}
+  .btn.ok{background:var(--good-bg);color:var(--good);border:1px solid rgba(47,191,74,.35)}
+  .note{font-size:12px;color:var(--muted);line-height:1.5}
+
+  /* header + tiles */
+  .unit-header{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:16px;margin-bottom:20px;padding-bottom:18px;border-bottom:1px solid var(--border)}
+  .unit-header h1{font-size:28px;margin:0 0 6px}
+  .meta{color:var(--text-secondary);font-size:13.5px;line-height:1.6}
+  .meta b{color:var(--text-primary);font-weight:600}
+  .hero{height:150px;border-radius:var(--radius);background:var(--surface-2) center/cover no-repeat;margin-bottom:20px;position:relative;overflow:hidden}
+  .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(20,16,13,.85),rgba(20,16,13,.1))}
+  .hero .cap{position:absolute;left:20px;bottom:16px;z-index:1;font-size:13px;color:var(--text-secondary)}
+  .hero .cap b{display:block;color:var(--text-primary);font-size:18px;margin-bottom:2px}
+  .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:22px}
+  @media(max-width:820px){.tiles{grid-template-columns:repeat(2,1fr)}}
+  .tile{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px}
+  .tile .k{font-size:11px;color:var(--muted);letter-spacing:.03em;text-transform:uppercase;margin-bottom:8px}
+  .tile .v{font-size:22px;font-weight:600}
+  .tile .v small{font-size:12.5px;color:var(--text-secondary);font-weight:500}
+  .meter{height:6px;background:var(--surface-3);border-radius:4px;margin-top:10px;overflow:hidden}
+  .meter i{display:block;height:100%;background:var(--accent);border-radius:4px}
+
+  .section{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:22px 22px;margin-bottom:18px}
+  .section h2{font-size:16px;margin:0 0 4px}
+  .section .sub{color:var(--text-secondary);font-size:13px;margin:0 0 16px;line-height:1.5}
+  .section.highlight{border-color:rgba(224,166,58,.45)}
+
+  .pill{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:20px;white-space:nowrap}
+  .pill .dot{width:6px;height:6px;border-radius:50%;background:currentColor}
+  .pill.ok{background:var(--good-bg);color:var(--good)}
+  .pill.warn{background:var(--warn-bg);color:var(--warn)}
+  .pill.bad{background:var(--critical-bg);color:var(--critical)}
+  .pill.info{background:var(--info-bg);color:var(--info)}
+  .pill.mut{background:var(--surface-3);color:var(--text-secondary)}
+
+  /* protocol banner */
+  .banner{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:14px 16px;border-radius:11px;margin-bottom:16px;font-size:13.5px;line-height:1.5}
+  .banner.ok{background:var(--good-bg);color:#bfe8c6}
+  .banner.warn{background:var(--warn-bg);color:#f1d9a8}
+
+  /* inventory */
+  .filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+  .chip{background:var(--surface-2);border:1px solid var(--border);color:var(--text-secondary);border-radius:20px;padding:6px 12px;font-size:12.5px;cursor:pointer;font-family:inherit}
+  .chip.on{background:var(--accent-soft);border-color:rgba(201,161,90,.5);color:var(--accent)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+  .item{background:var(--surface-2);border:1px solid var(--border);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+  .item .ph{aspect-ratio:4/3;background:var(--surface-3);display:flex;align-items:center;justify-content:center;color:var(--muted);position:relative}
+  .item .ph img{width:100%;height:100%;object-fit:cover}
+  .item .ph svg{width:44px;height:44px;opacity:.55}
+  .item .ph .nophoto{position:absolute;bottom:6px;right:8px;font-size:10.5px;color:var(--muted)}
+  .item .body{padding:10px 12px 12px;display:flex;flex-direction:column;gap:6px;flex:1}
+  .item .name{font-weight:600;font-size:13.5px;line-height:1.3}
+  .item .sm{font-size:12px;color:var(--muted)}
+  .item .tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:auto}
+  .item.new{border-color:rgba(201,161,90,.55)}
+
+  /* tables */
+  .tscroll{overflow-x:auto;margin:0 -4px}
+  table.t{width:100%;border-collapse:collapse;font-size:13px;min-width:640px}
+  table.t th{text-align:left;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;font-weight:600;padding:8px 6px;border-bottom:1px solid var(--border-strong)}
+  table.t td{padding:10px 6px;border-bottom:1px solid var(--border);vertical-align:top}
+  table.t td.num,table.t th.num{text-align:right;white-space:nowrap}
+  table.t td .sm{font-size:12px;color:var(--muted);margin-top:3px}
+  table.t tfoot td{font-weight:600;border-bottom:none}
+  .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+
+  /* proposals */
+  .proposal{background:var(--surface-2);border:1px solid rgba(224,166,58,.35);border-radius:12px;padding:16px;margin-bottom:10px}
+  .proposal h3{margin:0 0 6px;font-size:15px}
+  .proposal .p{color:var(--text-secondary);font-size:13px;line-height:1.5;margin:0 0 10px}
+  .proposal .foot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+
+  /* rule preview */
+  .outcome{border-radius:11px;padding:13px 15px;font-size:13px;line-height:1.55;margin:4px 0 14px;border:1px solid var(--border);background:var(--surface-2)}
+  .outcome b{color:var(--text-primary)}
+  .outcome.ok{border-color:rgba(47,191,74,.4)}
+  .outcome.warn{border-color:rgba(224,166,58,.45)}
+  .outcome.info{border-color:rgba(79,155,214,.45)}
+  .photo-prev{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .photo-prev img{width:64px;height:64px;object-fit:cover;border-radius:8px;border:1px solid var(--border)}
+  .thumb{width:42px;height:42px;object-fit:cover;border-radius:6px;border:1px solid var(--border);vertical-align:middle;margin-right:6px}
+
+
+  .rules{font-size:12.5px;color:var(--text-secondary);line-height:1.6}
+  .rules li{margin-bottom:4px}
+  .disclaimer{font-size:12px;color:var(--muted);text-align:center;margin-top:26px;line-height:1.5}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--surface-3);border:1px solid var(--border-strong);padding:11px 16px;border-radius:10px;font-size:13.5px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9;max-width:90vw}
+  .toast.on{opacity:1}
+  .checks{display:flex;gap:14px;flex-wrap:wrap;font-size:13.5px}
+  .checks label{display:flex;gap:6px;align-items:center;cursor:pointer;color:var(--text-primary);font-size:13.5px;margin:0}
+  .field .checks input{width:auto;padding:0;margin:0;accent-color:var(--accent)}
+  .empty{color:var(--muted);font-size:13px;padding:8px 0}
+
+  /* ===== Brand Resort Červený dvůr (Rapotín) – podle cerveny-dvur/assets/cd.css ===== */
+  @font-face{font-family:"Beatrix Antiqua";src:url("../../cerveny-dvur/assets/fonts/beatrix-antiqua-regular.woff2") format("woff2");font-weight:400;font-display:swap}
+  body.theme-cd{
+    color-scheme:light;
+    --page:#FBF7F2; --surface:#FFFFFF; --surface-2:#F6EFE6; --surface-3:#EDE3D6;
+    --border:#E3D7C9; --border-strong:#D3C3B0;
+    --text-primary:#231204; --text-secondary:#6E6157; --muted:#75685D;
+    --accent:#8E2429; --accent-soft:rgba(142,36,41,.08);
+    --good:#256B29; --good-bg:rgba(46,125,50,.10);
+    --warn:#8A5004; --warn-bg:rgba(201,140,30,.14);
+    --critical:#8E2429; --critical-bg:rgba(142,36,41,.10);
+    --info:#2F6390; --info-bg:rgba(47,99,144,.10);
+    font-family:"Poppins",system-ui,sans-serif;
+  }
+  body.theme-cd .display{font-family:"DM Serif Display","Beatrix Antiqua",Georgia,serif;font-style:normal;font-weight:400;letter-spacing:-.01em}
+  body.theme-cd .section h2,body.theme-cd .proposal h3{font-family:"DM Serif Display","Beatrix Antiqua",Georgia,serif;font-weight:400;font-size:20px}
+  body.theme-cd .btn{background:#8E2429;color:#fff;border-radius:999px}
+  body.theme-cd .btn:hover{background:#741C20;filter:none}
+  body.theme-cd .btn.ghost{background:transparent;color:#231204;border:1.5px solid #231204}
+  body.theme-cd .btn.ok{background:var(--good-bg);color:var(--good);border-color:rgba(46,125,50,.35)}
+  body.theme-cd .btn.danger{background:var(--critical-bg);color:var(--critical);border-color:rgba(142,36,41,.35)}
+  body:is(.theme-cd,.theme-vr) .seg button.on{color:#fff}
+  body.theme-cd .tile .k,body.theme-cd table.t th{color:#8E2429;font-weight:700;letter-spacing:.12em}
+  body.theme-cd .tile .v{font-family:"DM Serif Display","Beatrix Antiqua",Georgia,serif;font-weight:400;font-size:26px}
+  body.theme-cd .item,body.theme-cd .section,body.theme-cd .tile{border-radius:4px}
+  body.theme-cd .item{background:#fff}
+  body.theme-cd .item .ph{background:#F6EFE6;color:#B08A73;border-bottom:1px solid var(--border)}
+  body.theme-cd .hero{border-radius:4px;outline:1px solid var(--border);outline-offset:6px}
+  body.theme-cd .hero::after{background:linear-gradient(90deg,rgba(35,18,4,.82),rgba(35,18,4,.05))}
+  body.theme-cd .hero .cap{color:rgba(246,239,230,.8)}
+  body.theme-cd .hero .cap b{color:#F6EFE6;font-family:"DM Serif Display",Georgia,serif;font-weight:400;font-size:22px}
+  body.theme-cd .banner.ok{color:#1F5A23}
+  body.theme-cd .banner.warn{color:#6E4204}
+  body.theme-cd .chip.on{border-color:#8E2429;color:#8E2429}
+  body.theme-cd .toast{background:#231204;color:#F6EFE6;border-color:#231204}
+  body.theme-cd .field select,body.theme-cd .field input,body.theme-cd .field textarea{background:#fff}
+  body.theme-cd .meter i{background:#8E2429}
+
+  /* ===== Nord Moravia Resorts (všechny objekty, přihlášení) – podle assets/nmr.css ===== */
+  .nmr-logo{display:inline-flex;align-items:center;gap:12px}
+  .nmr-logo svg{width:24px;height:28px;flex:none}
+  .nmr-logo b{display:block;font-family:"Cinzel",Georgia,serif;font-weight:600;font-size:17px;letter-spacing:.18em;line-height:1;white-space:nowrap}
+  .nmr-logo small{display:block;font-family:"Raleway",system-ui,sans-serif;font-size:9px;font-weight:500;letter-spacing:.32em;text-transform:uppercase;opacity:.75;margin-top:5px;white-space:nowrap}
+  body.theme-nmr{
+    color-scheme:light; --radius:2px;
+    --page:#F8F4EE; --surface:#FFFFFF; --surface-2:#F8F4EE; --surface-3:#EFE8DC;
+    --border:#DDD4C5; --border-strong:#C6BAA6;
+    --text-primary:#111111; --text-secondary:#57524B; --muted:#6A645C;
+    --accent:#7A5C12; --accent-soft:rgba(184,146,46,.14);
+    --good:#2F6B3A; --good-bg:rgba(47,107,58,.11);
+    --warn:#7F4E08; --warn-bg:rgba(184,146,46,.17);
+    --critical:#9C2B27; --critical-bg:rgba(156,43,39,.10);
+    --info:#2A2826; --info-bg:#EFE8DC;
+    font-family:"Raleway",system-ui,sans-serif;font-variant-numeric:lining-nums;font-weight:500;
+  }
+  body.theme-nmr :is(button,input,select,textarea){font-variant-numeric:lining-nums}
+  body.theme-nmr :is(.tabular,.num){font-variant-numeric:lining-nums tabular-nums}
+  body.theme-nmr .display{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;font-style:normal;letter-spacing:-.01em}
+  body.theme-nmr .section h2,body.theme-nmr .proposal h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;font-size:25px;line-height:1.15}
+  body.theme-nmr :is(.btn,.section,.tile,.item,.card,.banner,.hero,.chip,.bytcard,.dlazdice,.nv,.nv-btn,.nv-n,.stitek,.nv-stitek,.pop,.pop button,.field input,.field select,.field textarea,.nv-resort select,.nv-hledat input,.seg,.seg button,.kcol,.ukcard,.unitbtn,.bytfotky img,.pill,.toast,.login-card){border-radius:2px}
+  body.theme-nmr .btn{background:#111;color:#F8F4EE}
+  body.theme-nmr .btn:hover{background:#2A2826;filter:none}
+  body.theme-nmr .btn.ghost{background:transparent;color:#111;border:1px solid #111}
+  body.theme-nmr .btn.ok{background:var(--good-bg);color:var(--good);border:1px solid rgba(47,107,58,.4)}
+  body.theme-nmr .btn.danger{background:var(--critical-bg);color:var(--critical);border:1px solid rgba(156,43,39,.35)}
+  body.theme-nmr .seg button.on{background:#111;color:#F8F4EE}
+  body.theme-nmr .chip.on{background:#111;border-color:#111;color:#F8F4EE}
+  body.theme-nmr .tile .v{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;font-size:30px;line-height:1.1}
+  body.theme-nmr .tile .v small{font-family:"Raleway",system-ui,sans-serif}
+  body.theme-nmr .banner.ok{color:#23512C}
+  body.theme-nmr .banner.warn{color:#5E3A06}
+  body.theme-nmr .toast{background:#111;color:#F8F4EE;border-color:#111}
+  body.theme-nmr :is(.item,.field input,.field select,.field textarea){background:#fff}
+
+  /* ===== Brand Soutok Kouty – podle logomanuálu a soutok-kouty/assets/style.css ===== */
+  body.theme-sk{
+    color-scheme:light; --radius:0px;
+    --page:#F7F3EC; --surface:#FFFFFF; --surface-2:#F7F3EC; --surface-3:#EDE7DA;
+    --border:#D9CFBC; --border-strong:#C4B89F;
+    --text-primary:#141117; --text-secondary:#5F594F; --muted:#6E675C;
+    --accent:#141117; --accent-soft:rgba(20,17,23,.07);
+    --good:#3F5C3A; --good-bg:rgba(79,107,74,.13);
+    --warn:#8A4B1E; --warn-bg:rgba(138,75,30,.12);
+    --critical:#9B2C1F; --critical-bg:rgba(155,44,31,.10);
+    --info:#2B272D; --info-bg:#EDE7DA;
+    font-family:"DM Sans",system-ui,sans-serif;
+  }
+  body.theme-sk .display{font-family:"Cormorant Garamond","Argesta Text",Georgia,serif;font-weight:500;font-style:normal;letter-spacing:-.01em}
+  body.theme-sk .section h2,body.theme-sk .proposal h3{font-family:"Cormorant Garamond","Argesta Text",Georgia,serif;font-weight:500;font-size:25px;line-height:1.15}
+  body.theme-sk :is(.btn,.section,.tile,.item,.card,.banner,.hero,.chip,.bytcard,.dlazdice,.nv,.nv-btn,.nv-n,.stitek,.nv-stitek,.pop,.pop button,.field input,.field select,.field textarea,.nv-resort select,.nv-hledat input,.seg,.seg button,.kcol,.ukcard,.unitbtn,.bytfotky img,.pill,.toast){border-radius:0}
+  body.theme-sk .btn{background:#141117;color:#EDE7DA;font-weight:500}
+  body.theme-sk .btn:hover{background:#2B272D;filter:none}
+  body.theme-sk .btn.ghost{background:transparent;color:#141117;border:1px solid #141117}
+  body.theme-sk .btn.ok{background:var(--good-bg);color:var(--good);border:1px solid rgba(79,107,74,.4)}
+  body.theme-sk .btn.danger{background:var(--critical-bg);color:var(--critical);border:1px solid rgba(155,44,31,.35)}
+  body.theme-sk .seg button.on{color:#EDE7DA}
+  body.theme-sk .tile .v{font-family:"Cormorant Garamond","Argesta Text",Georgia,serif;font-weight:500;font-size:30px;line-height:1.1}
+  body.theme-sk .tile .v small{font-family:"DM Sans",system-ui,sans-serif}
+  body.theme-sk .hero::after{background:linear-gradient(90deg,rgba(20,17,23,.86),rgba(20,17,23,.08))}
+  body.theme-sk .hero .cap{color:rgba(237,231,218,.85)}
+  body.theme-sk .hero .cap b{color:#EDE7DA;font-family:"Cormorant Garamond","Argesta Text",Georgia,serif;font-weight:500;font-size:25px}
+  body.theme-sk .banner.ok{color:#2F472B}
+  body.theme-sk .banner.warn{color:#6B3813}
+  body.theme-sk .chip.on{background:#141117;border-color:#141117;color:#EDE7DA}
+  body.theme-sk .toast{background:#141117;color:#EDE7DA;border-color:#141117}
+  body.theme-sk :is(.item,.field input,.field select,.field textarea){background:#fff}
+
+  /* ===== Brand Vila Republika (Velké Losiny) – podle vila-republika/assets/vr.css ===== */
+  body.theme-vr{
+    color-scheme:light;
+    --page:#F8F4EC; --surface:#FFFFFF; --surface-2:#F8F4EC; --surface-3:#F0E8D9;
+    --border:#DDD3C1; --border-strong:#C9BCA5;
+    --text-primary:#1C2030; --text-secondary:#555B69; --muted:#646A78;
+    --accent:#A8484A; --accent-soft:rgba(191,87,86,.10);
+    --good:#2B6E3F; --good-bg:rgba(43,110,63,.10);
+    --warn:#85500A; --warn-bg:rgba(201,140,30,.15);
+    --critical:#A32B2E; --critical-bg:rgba(191,87,86,.14);
+    --info:#252B3B; --info-bg:rgba(37,43,59,.09);
+    font-family:"Manrope",system-ui,sans-serif;
+  }
+  body.theme-vr .display{font-family:"Unbounded",system-ui,sans-serif;font-style:normal;font-weight:500;letter-spacing:-.02em}
+  body.theme-vr .unit-header h1{font-size:clamp(20px,2.6vw,25px);line-height:1.25}
+  body.theme-vr .section h2,body.theme-vr .proposal h3{font-family:"Unbounded",system-ui,sans-serif;font-weight:500;font-size:16px;letter-spacing:-.02em;margin-bottom:8px}
+  body.theme-vr .btn{background:#252B3B;color:#F0E8D9;border-radius:999px;font-weight:700}
+  body.theme-vr .btn:hover{background:#2F3649;filter:none}
+  body.theme-vr .btn.ghost{background:transparent;color:#252B3B;border:1.5px solid #252B3B}
+  body.theme-vr .btn.ok{background:var(--good-bg);color:var(--good);border:1px solid rgba(43,110,63,.35)}
+  body.theme-vr .btn.danger{background:var(--critical-bg);color:var(--critical);border:1px solid rgba(163,43,46,.35)}
+  body.theme-vr .tile .k,body.theme-vr table.t th{color:#A8484A;font-weight:700}
+  body.theme-vr .tile .v{font-family:"Unbounded",system-ui,sans-serif;font-weight:500;font-size:20px;letter-spacing:-.02em}
+  body.theme-vr .tile .v small{font-family:"Manrope",system-ui,sans-serif;letter-spacing:0}
+  body.theme-vr .item{background:#fff}
+  body.theme-vr .item .ph{background:#F0E8D9;color:#8D8069}
+  body.theme-vr .bytfoto{color:#646A78}
+  body.theme-vr .hero::after{background:linear-gradient(90deg,rgba(37,43,59,.9),rgba(37,43,59,.1))}
+  body.theme-vr .hero .cap{color:rgba(240,232,217,.85)}
+  body.theme-vr .hero .cap b{color:#F0E8D9;font-family:"Unbounded",system-ui,sans-serif;font-weight:500}
+  body.theme-vr .banner.ok{color:#1F5230}
+  body.theme-vr .banner.warn{color:#63400A}
+  body.theme-vr .chip.on{border-color:#252B3B;background:#252B3B;color:#F0E8D9}
+  body.theme-vr .toast{background:#252B3B;color:#F0E8D9;border-color:#252B3B}
+  body.theme-vr .field select,body.theme-vr .field input,body.theme-vr .field textarea{background:#fff}
+  body.theme-vr .meter i{background:#BF5756}
+
+
+
+  /* editor soupisu */
+  table.ed{width:100%;border-collapse:collapse;font-size:13px;min-width:720px}
+  table.ed th{text-align:left;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;font-weight:600;padding:8px 6px;border-bottom:1px solid var(--border-strong)}
+  table.ed td{padding:6px;border-bottom:1px solid var(--border);vertical-align:middle}
+  table.ed input,table.ed select{width:100%;background:var(--surface-2);border:1px solid var(--border);color:var(--text-primary);border-radius:7px;padding:7px 8px;font-size:13px;font-family:inherit}
+  table.ed input[type=number]{width:80px}
+  table.ed tr.room td{background:var(--surface-2);font-weight:600;font-size:12px;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.05em}
+  .phbtn{width:54px;height:54px;border-radius:8px;border:1px dashed var(--border-strong);background:var(--surface-2) center/cover no-repeat;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--muted);font-size:20px;position:relative;overflow:hidden}
+  .phbtn input{position:absolute;inset:0;opacity:0;cursor:pointer}
+  .phbtn.has{border-style:solid}
+  .phbtn .std{position:absolute;left:0;right:0;bottom:0;font-size:9px;background:rgba(0,0,0,.55);color:#fff;text-align:center;padding:1px 0}
+  .bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+  .bar .field{margin:0;min-width:220px}
+  .busy{opacity:.55;pointer-events:none}
+  .unitlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+  .unitbtn{text-align:left;background:var(--surface-2);border:1px solid var(--border);border-radius:11px;padding:12px 14px;color:var(--text-primary);font-family:inherit;cursor:pointer}
+  .unitbtn:hover{border-color:var(--accent)}
+  .unitbtn .pill{white-space:normal;line-height:1.35}
+  .unitbtn b{display:block;font-size:14px;margin-bottom:3px}
+  .unitbtn span{font-size:12px;color:var(--muted)}
+  /* seznam apartmánů a detail bytu */
+  .bytgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+  .bytcard{display:flex;flex-direction:column;padding:0;text-align:left;background:var(--surface-2);border:1px solid var(--border);border-radius:12px;overflow:hidden;color:var(--text-primary);font-family:inherit;cursor:pointer}
+  .bytcard:hover,.bytcard:focus-visible{border-color:var(--accent)}
+  .bytfoto{display:flex;flex-direction:column;gap:6px;align-items:center;justify-content:center;aspect-ratio:3/2;width:100%;background:var(--surface-3);color:var(--muted)}
+  .bytfoto img{width:100%;height:100%;object-fit:cover}
+  .bytfoto svg{width:34px;height:34px}
+  .byttxt{display:flex;flex-direction:column;gap:3px;padding:11px 13px 13px;font-size:12.5px;color:var(--text-secondary)}
+  .byttxt b{font-size:16px;color:var(--text-primary)}
+  .byttxt .tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
+  .byttxt .pill,.item-tags .pill{white-space:normal;line-height:1.35}
+  .item-tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+  .bytudaje{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:12px;margin:0 0 16px}
+  .bytudaje dt{font-size:12px;color:var(--muted);margin-bottom:2px}
+  .bytudaje dd{margin:0;font-weight:600}
+  .bytfotky{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+  .bytfotky figure{margin:0}
+  .bytfotky img{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:10px;cursor:zoom-in;display:block;background:var(--surface-3)}
+  .bytfotky figcaption{display:flex;justify-content:space-between;gap:8px;margin-top:6px;font-size:13px;color:var(--text-secondary)}
+  .item .ph img.std{opacity:.9}
+  .item .ph .stdtag{position:absolute;top:6px;left:6px;font-size:10px;background:rgba(0,0,0,.55);color:#fff;padding:2px 6px;border-radius:10px}
+  .lightbox{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;z-index:20;padding:20px}
+  .lightbox.on{display:flex}
+  .lightbox img{max-width:100%;max-height:100%;border-radius:8px}
+  .live-only{display:none}
+  body.live .live-only{display:revert}
+  body.live .demo-only{display:none!important}
+
+
+  /* moduly */
+  .seg.seg4{grid-template-columns:repeat(4,1fr)}
+  .seg.seg4 button{padding:9px 4px;font-size:12.5px}
+  .card{background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:10px}
+  .card-h{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:4px}
+  .card .sm{font-size:12.5px;color:var(--text-secondary);margin-top:3px}
+  .zcard{padding:0;overflow:hidden}
+  .zcard.urg{border-left:4px solid var(--critical)}
+  .zrow{display:flex;gap:12px;padding:12px 14px;cursor:pointer;align-items:flex-start}
+  .zthumb{width:58px;height:58px;border-radius:9px;object-fit:cover;flex:none;background:var(--surface-3);display:flex;align-items:center;justify-content:center;color:var(--muted)}
+  .zthumb svg{width:26px;height:26px;opacity:.6}
+  .ztitle{font-weight:600;font-size:14px;line-height:1.35}
+  .ztags{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
+  .zdetail{padding:0 14px 14px;border-top:1px solid var(--border);padding-top:12px}
+  .zlog{font-size:12.5px;line-height:1.7;margin-top:10px;color:var(--text-secondary)}
+  details.quick>summary{cursor:pointer;list-style:none}
+  details.quick>summary::-webkit-details-marker{display:none}
+  .invroom{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:16px 0 6px}
+  .invrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border)}
+  .invname{font-size:14px;flex:1;min-width:150px}
+  .invbtns{display:flex;border:1px solid var(--border-strong);border-radius:9px;overflow:hidden}
+  .invbtns button{background:none;border:0;color:var(--text-secondary);padding:9px 12px;font-family:inherit;font-size:13px;cursor:pointer;min-width:58px}
+  .invbtns button+button{border-left:1px solid var(--border-strong)}
+  .invrow.ok .invbtns button.on{background:var(--good-bg);color:var(--good);font-weight:600}
+  .invrow.chybi .invbtns button.on,.invrow.poskozeno .invbtns button.on{background:var(--critical-bg);color:var(--critical);font-weight:600}
+  .invmore{width:100%;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .invmore input{background:var(--surface-2);border:1px solid var(--border);color:var(--text-primary);border-radius:7px;padding:7px 8px;font-family:inherit;font-size:13px}
+  .invmore input[type=number]{width:60px}
+  .phbtn.small{width:38px;height:38px;font-size:16px}
+
+  @media print{
+    :root{color-scheme:light}
+    body{background:#fff;color:#000}
+    .topbar,.no-print,.tabs,.filters,.acts,.btn,.link-btn{display:none!important}
+    .section,.tile,.item{background:#fff;border-color:#ccc;color:#000}
+    .item .ph{display:none}
+    .meta b,.tile .v{color:#000}
+  }
+
+
+
+  /* ---- doklady ---- */
+  .dkt td{vertical-align:top}
+  .dkt tr.upoz td{background:var(--warn-bg)}
+  .dkt td.bad{color:var(--critical);font-weight:700}
+  .dkt input[type=checkbox]{width:18px;height:18px}
+  .stbar{display:grid;grid-template-columns:minmax(120px,220px) 1fr auto;gap:10px;align-items:center;font-size:13.5px;padding:4px 0;cursor:pointer}
+  .stbar div{background:var(--surface-3);border-radius:4px;height:10px;overflow:hidden}
+  .stbar i{display:block;height:100%;background:var(--accent)}
+  select:disabled,input:disabled{opacity:.75}
+  /* ---- úkoly ---- */
+  .kanban{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(200px,1fr);gap:10px;overflow-x:auto;padding-bottom:8px;margin:10px 0}
+  .kcol{background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:8px;min-height:120px}
+  .kcol.over{border-color:var(--accent)}
+  .kcol-h{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-secondary);padding:4px 4px 8px}
+  .kempty{color:var(--muted);font-size:12px;padding:6px}
+  .ukcard{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:9px 10px;margin-bottom:7px;cursor:pointer;font-size:14px}
+  .ukcard:hover{border-color:var(--accent)}
+  .ukcard.prio{border-left:3px solid var(--warn)}
+  .ukcard.late{border-left:3px solid var(--critical)}
+  .ukname{font-weight:600;line-height:1.35}
+  .ukmeta{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:11.5px;color:var(--muted);margin-top:5px;align-items:center}
+  .ukmeta .bad,.ukinfo .bad{color:var(--critical);font-weight:700}
+  .ukmeta .warn{color:var(--warn);font-weight:700}
+  .tag{background:var(--accent-soft);color:var(--accent);border-radius:5px;padding:1px 6px;font-size:11px}
+  .ukinfo{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13.5px;align-items:center}
+  .ukquick input{width:100%;background:var(--surface-2);border:1px dashed var(--border-strong);color:var(--text-primary);border-radius:9px;padding:10px 12px;font:inherit}
+  .ukpril{display:flex;flex-direction:column;gap:4px;font-size:14px}
+  .ukkom{display:flex;flex-direction:column;gap:8px;max-width:760px}
+  .ukk{background:var(--surface-2);border-radius:9px;padding:8px 11px;font-size:14px}
+  .ukk.me{background:var(--accent-soft)}
+  .ukk.sys{background:none;padding:0 4px;font-size:12px;color:var(--muted)}
+  .ukdnes .ukcard{max-width:640px}
+  @media(max-width:700px){.kanban{grid-auto-columns:82%}}
+  /* ---- řízení provozu ---- */
+  input[type=checkbox],input[type=radio]{accent-color:var(--accent)}
+  .alerts{display:flex;flex-wrap:wrap;gap:8px}
+  .alert{border:1px solid var(--border);background:var(--surface-2);color:var(--text-primary);border-radius:10px;padding:10px 14px;font:inherit;font-size:14px;cursor:pointer;text-align:left}
+  .alert.bad{border-color:rgba(226,85,79,.45);background:var(--critical-bg)}
+  .alert.warn{border-color:rgba(224,166,58,.45);background:var(--warn-bg)}
+  .alert.info{border-color:var(--accent-soft)}
+  .card.urgc{border-color:rgba(226,85,79,.45)}
+  .clrow{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);font-size:14px;cursor:pointer}
+  .clrow input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--accent)}
+  .clrow span{flex:1}
+  .clval{width:110px;background:var(--surface-3);border:1px solid var(--border);color:var(--text-primary);border-radius:7px;padding:6px 8px;font:inherit}
+  .prcard{cursor:pointer}
+  .prcard:hover{border-color:var(--accent)}
+  .mdbody{font-size:15px;line-height:1.65;margin:16px 0;max-width:760px}
+  .mdbody h2,.mdbody h3,.mdbody h4{margin:20px 0 8px}
+  .mdbody ul,.mdbody ol{margin:6px 0 10px 22px}
+  .mdbody li{margin:3px 0}
+  .mdbody p{margin:6px 0}
+  .mdbody ul.mdcheck{list-style:none;margin-left:4px}
+  .mdnote{border-left:3px solid var(--warn);background:var(--warn-bg);padding:8px 12px;border-radius:6px;margin:8px 0;font-size:14px}
+  .mdt td{vertical-align:top}
+  .zcrow{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);font-size:14px}
+  .zcrow.done span:not(.pill){color:var(--muted)}
+  .stars{display:flex;gap:14px;font-size:15px}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:10px 0}
+  .kpis div{background:var(--surface-3);border-radius:8px;padding:8px 10px}
+  .kpis span{display:block;font-size:11px;color:var(--muted)}
+  .kpis b{font-size:16px}
+  .bars{display:flex;align-items:flex-end;gap:6px;height:150px;padding-top:10px}
+  .barcol{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:4px}
+  .barcol i{display:block;width:100%;max-width:42px;background:var(--accent);border-radius:4px 4px 0 0;min-height:2px}
+  .barcol span{font-size:10px;color:var(--muted);white-space:nowrap}
+  .pl{display:flex;gap:6px;height:180px;margin:14px 0 6px}
+  .plcol{flex:1;display:flex;flex-direction:column;align-items:center;cursor:pointer;border-radius:6px}
+  .plcol.on{background:var(--surface-3)}
+  .plcol .pos,.plcol .neg{flex:1;width:100%;display:flex;justify-content:center}
+  .plcol .pos{align-items:flex-end;border-bottom:1px solid var(--border)}
+  .plcol .neg{align-items:flex-start}
+  .plcol .pos i{width:70%;max-width:36px;background:var(--good);border-radius:4px 4px 0 0;display:block}
+  .plcol .neg i{width:70%;max-width:36px;background:var(--critical);border-radius:0 0 4px 4px;display:block}
+  .plcol span{font-size:10px;color:var(--muted);padding:3px 0}
+  .linkgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px;margin-bottom:8px}
+  .linkitem{background:var(--surface-2);border:1px solid var(--border);border-radius:9px;padding:10px 12px;display:flex;justify-content:space-between;gap:8px;font-size:14px}
+  details.card summary{cursor:pointer}
+  @media print{.topbar,.tabs,.bar,.btn,.unit-header,.tiles{display:none!important}.section{border:none}.mdbody{color:#000}}
+</style>
+<link rel="stylesheet" href="navigace.css?v=23">
+<link rel="stylesheet" href="uklid.css?v=23">
+<link rel="stylesheet" href="sprava.css?v=23">
+<link rel="stylesheet" href="smlouvy.css?v=23">
+</head>
+<body class="theme-nmr">
+<nav class="levemenu" id="nav" aria-label="Hlavní menu"></nav>
+<header class="lista" id="lista"></header>
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand">
+      <span class="nmr-logo" role="img" aria-label="Nord Moravia Resorts &amp; Wellness"><svg viewBox="0 0 90 104" fill="none" aria-hidden="true"><path d="M14,90 L14,14 L76,90 L76,14" stroke="#B8922E" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg><span aria-hidden="true"><b>NORD MORAVIA</b><small>Resorts &amp; Wellness</small></span></span>
+    </div>
+    <span style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+      <span class="badge outline demo-only">Ukázka · fiktivní data</span>
+    </span>
+  </div>
+  <div id="view-login" class="login-shell"><div class="login-card" id="login-card"><p class="lede">Načítám…</p></div></div>
+  <div id="view-owner" style="display:none"></div>
+  <div id="view-admin" style="display:none"></div>
+  <div class="disclaimer demo-only">Ukázka: jména, ceny a události jsou vymyšlené.</div>
+  <div class="disclaimer live-only">Nord Moravia Resorts · dotazy k vybavení a vyúčtování: <a href="mailto:finance@nordmoraviaresorts.cz">finance@nordmoraviaresorts.cz</a></div>
+</div>
+<nav class="spodni" id="spodni" aria-label="Rychlé menu"></nav>
+<div class="lightbox" id="lightbox" onclick="this.classList.remove('on')"><img id="lb-img" alt=""></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="app.js?v=23"></script>
+<script src="moduly.js?v=23"></script>
+<script src="vzory.js?v=23"></script>
+<script src="provoz.js?v=23"></script>
+<script src="ukoly.js?v=23"></script>
+<script src="doklady.js?v=23"></script>
+<script src="byty.js?v=23"></script>
+<script src="uklid.js?v=23"></script>
+<script src="sprava.js?v=23"></script>
+<script src="navigace.js?v=23"></script>
+<script type="module" src="smlouvy.js?v=23"></script>
+
+</body>
+</html>

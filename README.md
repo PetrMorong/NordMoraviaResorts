@@ -8,6 +8,9 @@ Statický web (HTML/CSS/JS) + Decap CMS + Netlify. Obsah je v JSON souborech a u
 /cerveny-dvur/           web Resortu Červený dvůr (cerveny-dvur/data/*.json) + restaurace.html, akce.html; rezervace = Previo (hotId 769376)
 /vila-republika/         web Vily Republika (vila-republika/data/*.json), rezervace = Previo (hotId 758539), wellness = Reservio
 /portal-vlastniku/       ukázka portálu vlastníků (prototyp, fiktivní data)
+/portal-vlastnika        portál vlastníka (Supabase; bez nastavení běží jako ukázka)
+/backoffice                     backoffice pro tým resortů – stejná aplikace, soubory v portal-vlastniku/vybaveni/
+/supabase/               schéma databáze portálu (migrations/) a výchozí data (seed.sql)
 /admin/                  Decap CMS pro celý web
 /netlify/functions/      dostupnost pro rezervace (místo pro napojení na Previo)
 /images/                 fotky úvodu; /images/uploads = nahrávání z CMS
@@ -246,3 +249,133 @@ Sdílená komponenta `assets/aktuality/aktuality.js` + `aktuality.css`. Běží 
 5. Stránku přidat do `PAGES` v `scripts/prerender.mjs` a do `sitemap.xml`, odkaz do patičky.
 
 Vzhled bere z proměnných webu (`--navy --paper --red --ink --muted --line --disp --body`, Kouty `--ink --stone --sand`) a tříd `.wrap .kicker h2.title .btn`. Volitelné atributy: `data-limit`, `data-kicker`, `data-nadpis` (`*slovo*` = zvýraznění), `data-perex`, `data-src`, `data-stranka`.
+
+
+## Portál vlastníka (`/portal-vlastnika`) a backoffice týmu (`/backoffice`)
+
+Soupis vybavení každého apartmánu (s fotkami), doplňování a výměny podle čl. 7 Smlouvy o zajištění využití,
+odsouhlasení vlastníkem, podklad pro započtení proti úplatě. Data jsou v **Supabase** (Postgres + přihlášení + fotky).
+Dokud Supabase není nastavené, stránka běží jako **ukázka s fiktivními daty** (vynutit lze i adresou `?demo=1` – na předvádění týmu).
+
+**Role** (oprávnění hlídá databáze – RLS a práva na sloupce, ne stránka):
+
+| Role | Vidí |
+|---|---|
+| vlastník | své jednotky: soupis, pobyty, hlášení závad, dokumenty, souhlasy |
+| recepce | Dnes, pobyty vlastníků (potvrzení), závady, příručka pro recepci, zácvik, systémy, ke kterým má přístup. **Nevidí** úplaty, budoucí vlastníky, vyúčtování, výplaty, dokumenty, finance, reporty ani postupy jen pro provozní |
+| úklid | Dnes, úklid a inventura, závady, příručka, zácvik |
+| údržba | Dnes, závady a úkoly, sklad, příručka, zácvik |
+| vedoucí restaurace | Dnes, report restaurace, závady, sklad, příručka, zácvik |
+| provozní | vše v přiřazených objektech vč. vyúčtování, checklistů, reportů a zácviku |
+| správce | vše + finance (zisk/ztráta), jednotky, pozvánky, objekty |
+
+**Moduly:**
+- *Pobyty vlastníků* – čerpání vlastních nocí (Rapotín 5 v hlavní sezóně + 5 mimo, čl. 5 odst. 2; Vila/Kouty 14 ročně – nastavitelné u objektu i jednotky),
+  jiný / větší pokoj nebo jiný objekt za příplatek (rozdíl referenčních cen kategorií v tabulce `kategorie`), úklid po pobytu, snížení úplaty za noci nad limit.
+  Výpočet dělá databáze (`spocitat_pobyt`), recepce potvrzuje po kontrole v Previo.
+- *Závady a údržba* – náhrada WhatsApp skupiny: fotka → přiřazení → termín → hotovo s fotkou po opravě; komentáře a historie; vlastník hlásí ze svého apartmánu.
+- *Úklid a inventura* – uklízečka na mobilu označí jen to, co chybí / je poškozené; vznikne závada, případně výdej ze skladu.
+- *Sklad* – prádlo, náhradní vybavení, spotřební a údržbový materiál, minima, pohyby (kdo, kam).
+- *Objednávky* – návrh vzniká z „Doplnit do všech“ a z docházejících zásob; po doručení se faktura rozpočítá na apartmány (cena vlastníkovi se nikdy nezvýší nad oznámenou) a naskladní.
+- *Výplaty* – podklad pro účetní: úplata − vybavení − pobyty − snížení ± opravy = k výplatě, export CSV, uzavření měsíce, označení vyplacených.
+- *Budoucí vlastníci* – kupující se SoSBK, termín předání, kuchyň v ceně a klimatizace u jednotky (Apartmány → Upravit, Soupisy).
+- *Dokumenty* – smlouvy, protokoly, pojistky (vlastník nahrává sám), revize; hlídání konce platnosti.
+
+**Řízení provozu** (`provoz.js`, migrace `005_rizeni.sql`, `006_role_zacvik.sql`):
+- *Dnes* – první obrazovka každé role: checklisty na dnešek, upozornění (urgentní a přiřazené závady, příjezdy vlastníků, docházející sklad, nepřečtené postupy, zácvik). Vedení vidí plnění checklistů týmu za 7 dní.
+- *Příručka* – postupy, procesy a manuály na jednom místě, zápis jako jednoduchý text (nadpisy, odrážky, kroky). Každý postup má roli, verzi a termín revize; zaměstnanec potvrdí „Přečetl/a jsem“, po změně textu znovu. „Návrh“ vidí jen vedení. Kategorie *Role a kompetence* = co kdo dělá a co smí rozhodnout sám (recepce: kompenzace do 10 % / 1 000 Kč, pozdní odjezd do 12:00, …).
+- *Checklisty* – opakované úkoly (denně / týdně / měsíčně…) pro jednotlivé role, s body vyžadujícími hodnotu (teplota, chlor). Nesplněné vidí provozní.
+- *Zácvik* – plán prvního týdne pro každou roli (přečíst postupy, přístupy, stínování, samostatná směna). Postupy se odškrtnou samy, dokončení potvrzuje provozní/mentor (nováček sám ne).
+- *Reporty* – týdenní report restaurace (vedoucí restaurace) a ubytování / wellness / akcí (provozní): čísla bez DPH → food cost %, mzdy %, průměrná útrata, obsazenost, ADR, RevPAR; co se povedlo, nepovedlo, co potřebují od vedení.
+- *Finance* (jen správce) – zisk/ztráta po měsících, objektech a střediscích. Zdroj: ruční zadání nebo CSV z účetnictví; dokud nejsou, odhad z reportů a úplat vlastníkům. Měsíce bez tržeb se do výsledku nepočítají.
+- *Zisk a ztráta* (Finance, `sprava.js`, migrace `013`) – výsledovka měsíce bez DPH: tržby, náklady z dokladů po střediscích, pravidelné platby, úplaty vlastníkům. Co v měsíci chybí, vypíše nad tabulkou a výsledek označí za předběžný. Náklad patří do měsíce podle plnění (u dokladu pole *Náklad patří do měsíce*).
+- *Pravidelné platby* – nájem a jiné stálé náklady se zadají jednou a počítají každý měsíc; když přijde doklad od stejného dodavatele, použije se doklad. U splátek jde do nákladů jen úrok, jistina je pod výsledkem.
+- *Energie a voda* – odběrná místa (číslo měřidla, EAN, záloha) spravuje správce, odečty zapisuje i provozní.
+- *Lidé a přístupy* – správce přidá uživatele, změní roli a resorty nebo přístup odebere. Vlastní účet si odebrat nemůže.
+- *Systémy* – katalog systémů (Previo, Reservio, Dotykačka, Digitoo, Smartkey, …) a kdo má jaký přístup. **Bez hesel** – hesla patří do správce hesel (Bitwarden / 1Password Teams); při odchodu kolegy podle tabulky změnit hesla sdílených účtů.
+- *Odkazy* – rozcestník tabulek a složek na Google Disku, dokud se nepřesunou do portálu.
+- *Nový objekt (Kouty)* – Lidé a přístupy → Objekty → zkopírovat checklisty z Rapotína (`kopirovat_sablony`). Postupy bez objektu platí všude.
+
+### Zprovoznění (jednorázově, ~20 min)
+1. **Supabase** – https://supabase.com → New project, region **Frankfurt (eu-central-1)** (odkaz „Need a specific region?“), silné heslo k DB si uložit. Data access: „Enable Data API“ zapnout, „Grant API access to new tables automatically“ nechat vypnuté (práva dávají migrace), „Enable RLS on new tables automatically“ zapnout.
+2. **SQL Editor** → postupně vložit a spustit: `supabase/migrations/001_vybaveni.sql`, `002_storage.sql`, `003_provoz.sql`, `004_budouci_vlastnici.sql`,
+   `005_rizeni.sql`, `006_role_zacvik.sql`, `007_ukoly.sql`, `008_finance_import.sql`, `009_doklady.sql`, `010_prava_server.sql`, `011_fotky_jednotek.sql`, `012_uklidy.sql`, `013_uzivatele_vysledovka.sql`, `014_provozovatele.sql`, `015_smlouvy_vyuctovani.sql`, pak `supabase/seed.sql` (objekty + standardy), `supabase/seed_rapotin_jednotky.sql` (39 jednotek Rapotína dle prohlášení vlastníka, bez jmen), `supabase/seed_rapotin_fotky.sql` (fotky bytů 1, 3, 4, 19, 20)
+   a `supabase/seed_vzory.sql` (obecné vzorové postupy, checklisty a plány zácviku – označené „vzor“, upravit na míru).
+   Jména vlastníků a úplaty (`vlastnici_rapotin_SOUKROME.sql`) a firemní postupy, odkazy na Disk a katalog systémů (`prirucka_a_odkazy_SOUKROME.sql`)
+   se nahrávají mimo git – repozitář je veřejný.
+   ⚠️ `006` odebírá zaměstnancům čtení citlivých sloupců `jednotky` (úplata, budoucí vlastník). Pokud by pozdější migrace dělala `grant … on all tables`, musí blok práv na sloupce z `006` zopakovat.
+3. **Authentication → URL Configuration:** Site URL `https://nordmoraviaresorts.cz`, Redirect URLs přidat
+   `https://nordmoraviaresorts.cz/portal-vlastnika` a `https://nordmoraviaresorts.cz/backoffice` (a případně `https://*--nordmoraviaresorts.netlify.app/**` pro náhledy).
+4. **Authentication → Sign In / Providers → Email:** vypnout „Allow new users to sign up“ (účty vznikají jen pozvánkou).
+5. **E-maily:** výchozí odesílání Supabase má nízký hodinový limit – pro ostrý provoz v *Authentication → Emails → SMTP Settings*
+   zadat SMTP (např. Resend: host `smtp.resend.com`, port 465, uživatel `resend`, heslo = Resend API klíč, odesílatel
+   `finance@nordmoraviaresorts.cz`; doménu je potřeba v Resend ověřit přes DNS). Šablony „Magic Link“ a „Invite user“ přeložit do češtiny, např.:
+   *Předmět:* `Přihlášení do portálu vlastníků` · *Text:* `Dobrý den, pro přihlášení do portálu vlastníků Nord Moravia Resorts klikněte: <a href="{{ .ConfirmationURL }}">Přihlásit se</a>`
+6. **Netlify → Environment variables:** `SUPABASE_URL`, `SUPABASE_ANON_KEY` (Project Settings → API Keys: anon / publishable),
+   `SUPABASE_SERVICE_ROLE_KEY` (service_role / secret – jen sem!), `RESEND_API_KEY`. Pak redeploy.
+7. **První správce:** v Supabase *Authentication → Users → Invite user* (svůj e-mail), pak v SQL Editoru:
+   `insert into public.clenstvi (tenant_id, uzivatel_id, role) select 'nmr', id, 'spravce' from public.uzivatele where email = '<váš e-mail>';`
+8. Přihlásit se na `/backoffice` → **Apartmány**: přidat apartmány (dostanou soupis dle standardu) a v detailu bytu pozvat vlastníka;
+   v **Lidé a přístupy** pozvat tým (recepce, úklid, údržba, restaurace, provozní). Novému člověku pak v záložce **Zácvik** zahájit zácvik. V **Standard vybavení** nahrát fotky – ukážou se jako ilustrační ve všech apartmánech objektu.
+9. (Doporučeno) automatické lhůty – *Database → Extensions → pg_cron* zapnout a spustit:
+   `select cron.schedule('vybaveni-lhuty', '15 6 * * *', $$select public.zpracovat_lhuty()$$);`
+
+### Provozovatelé (více klientů v jedné databázi)
+- Každá tabulka má `tenant_id`, doplňuje ho databáze sama. Restriktivní pravidlo `izolace_tenanta` pustí jen data provozovatele, ve kterém člověk právě pracuje; odkaz na cizí záznam zastaví složené cizí klíče.
+- `clenstvi` = kdo, u koho a v jaké roli. Kdo patří k více provozovatelům, přepíná v menu u svého jména.
+- Nový klient: `insert into tenanti (id, nazev)`, resorty v `objekty` s jeho `tenant_id`, správce přes `pripravene_role` nebo `clenstvi`.
+- **Nová tabulka** musí mít `tenant_id`, trigger `a_tenant`, pravidlo `izolace_tenanta` a složené klíče. Po každé migraci spustit `supabase/testy/izolace_tenantu.sql` (skončí hláškou TEST OK a vše vrátí zpět).
+- Netlify funkce se service klíčem pravidla obcházejí: filtrovat podle `kdo.tenant_id` a `kdo.objekty` z `volajici()`. Přístupy v proměnných prostředí patří provozovateli `PORTAL_TENANT` (výchozí `nmr`).
+
+### Smlouvy a vyúčtování vlastníkům
+- Model, úplata i počet nocí patří ke smlouvě bytu (`smlouvy`, platnost od–do, bez překryvů), ne k resortu. Dočasné výjimky jsou v `smlouvy_akce`. Bez vlastních nocí platí nastavení resortu.
+- Částky počítá databáze (`vyuctovani_radky`), portál je zobrazuje. Začátek, konec nebo změna smlouvy uprostřed měsíce se počítá poměrně po dnech.
+- `uzavrit_mesic` uloží pevný otisk do `vyuctovani`. Ten už nejde změnit ani smazat; chyba se napraví zápisem do `vyuctovani_opravy` v dalším měsíci. Záporný výsledek se převádí dál.
+- Podíl z tržeb a pool jdou zatím jen zapsat, výplata se u nich nepočítá.
+- Po změně výpočtu spustit `supabase/testy/vyuctovani.sql`.
+- V portálu to obsluhuje `smlouvy.js` (ES modul).
+
+### Pravidla a lhůty
+- Limity jsou u každého objektu v tabulce `objekty` (`rocni_limit`, `limit_polozka`, `lhuta_namitka`, `lhuta_vyzva`, `drobne_opravy`) – po podpisu finální smlouvy je stačí přepsat.
+- Návrh nad limit a výzva k výměně odcházejí vlastníkovi e-mailem (`/.netlify/functions/portal-upozorneni`). **Lhůta pro tichý souhlas začíná běžet až odesláním e-mailu**; bez něj se nic samo neschválí.
+- Každá změna stavu se zapisuje do `udalosti_historie` (kdo, kdy) – pro případné spory.
+- Fotky jsou v soukromém úložišti `vybaveni`, zobrazují se přes dočasné podepsané odkazy.
+
+### Úkoly (náhrada Trella) a úkoly z e-mailů
+- Záložka **Úkoly**: nástěnka podle stavu (Nové → Řeší se → Čeká se → Ke kontrole → Hotovo) nebo podle plánu (Dnes / Tento týden / Tento měsíc / Později).
+  Pohledy Moje, Zadal(a) jsem, Ke kontrole, Vše (vedení), Soukromé (vidí jen autor). Když úkol dokončí někdo jiný než zadavatel, jde zadavateli ke kontrole – hlídá to databáze.
+- **E-maily → úkoly**: `integrace/gmail-ukoly.gs` (Google Apps Script v Gmailu správce, návod v hlavičce souboru) + funkce `portal-ukoly`.
+  První e-mail lidem z týmu (v poli Komu) = úkol, odpovědi ve vlákně = komentáře, odpověď „Hotovo“ od řešitele = ke kontrole. `[info]` nebo FYI v předmětu = bez úkolu.
+  Netlify: `UKOLY_EMAIL_SECRET` (dlouhý náhodný řetězec, stejný jako ve skriptu).
+- Ranní souhrn úkolů e-mailem (po–so 7:00, `portal-ukoly-souhrn`, vypnout `UKOLY_SOUHRN=0`), e-mail řešiteli o novém úkolu z portálu.
+- Převod z Trella: soukromý `trello_import_SOUKROME.sql` (otevřené karty, hotové ne). Migrace `007_ukoly.sql`.
+
+### Finance – tržby automaticky
+Tržby wellness se berou z **Reservio** (`RESERVIO_TOKEN`, `RESERVIO_BUSINESS_ID`, Vila s příponou `_VR`; DPH `WELLNESS_DPH`, výchozí 21).
+`portal-finance-sync` každou noc načte tržby za aktuální a minulý měsíc: **Previo** (ubytování podle nocí v měsíci, bez DPH – `PREVIO_DPH`, výchozí 12)
+
+**Úklidy a Previo** (`netlify/lib/uklid-previo.mjs`, testy `npm run test:uklid`)
+
+`portal-uklid-sync` každých 15 minut přes den načte z Previa pokoje a rezervace na 14 dní dopředu a z odjezdů založí úklidy (u delších pobytů i průběžné). Přidá i potvrzené pobyty vlastníků. Změněný odjezd úklid posune, zrušená rezervace zruší jen úklid, který ještě nezačal. Z rezervace se ukládá jen pokoj, časy a počet hostů, žádná jména.
+
+Zapnutí:
+1. `PREVIO_API_KEY` (Vila `PREVIO_API_KEY_VR`, jinak společný) s právem na `rooms` a `Hotel.searchReservations`.
+2. V portálu Úklid → Nastavení → Pokoje v Previo: načíst pokoje, zkontrolovat návrh a uložit párování. Sám se spáruje jen pokoj s přesně stejným názvem.
+3. Až plán sedí, `PREVIO_UKLID_ZAPIS=1` (Vila `PREVIO_UKLID_ZAPIS_VR=1`): „Uklizeno“ se propíše do Previa jako uklizeno, se zapnutou kontrolou vedoucí jako inspekce, vrácený úklid jako neuklizeno. Co se nepovede, zkusí další synchronizace. `PREVIO_JEN_CIST=1` zápis vypíná.
+
+**Ověřit při prvním spuštění:** zápis stavu pokoje na jednom volném pokoji (proti ostrému Previu zatím nezkoušeno).
+a **Dotykačka** (proměnné níže). Ve Financích je log a tlačítko „Zkusit nanečisto“ – při prvním spuštění zkontrolovat čísla proti Previu a Dotykačce.
+Dotykačka: `DOTYKACKA_REFRESH_TOKEN` + `DOTYKACKA_CLOUD_ID` (Dotykačka → Doplňky → API, nebo podle https://docs.api.dotypos.com/authorization), volitelně `DOTYKACKA_OBJEKT`, `DOTYKACKA_STREDISKA`.
+Migrace `008_finance_import.sql`. Náklady jdou do Financí z Dokladů.
+
+### Doklady a náklady (náhrada Platební tabulky) – fáze 1
+- Migrace `009_doklady.sql`: číselník firem, **pevný číselník středisek** (s aliasy pro import a vazbou na středisko ve Financích), tabulka `doklady`,
+  přílohy (fotky účtenek v úložišti `d/<doklad>/…`), historie. Nové role **asistentka** (kontroluje, zapisuje platby) a **ucetni** (jen čte).
+- Stav: ke kontrole → zkontrolováno (asistentka) → schváleno (správce) → zaplaceno → odesláno do Flexi. Kdo smí co, hlídá databáze.
+  Středisko „Mzdy a odměny“ je důvěrné – provozní ho nevidí. Duplicita (stejný VS + částka + dodavatel) se při vložení označí upozorněním.
+- Import historie: `python3 scripts/doklady_import.py tabulka.xlsx --objekt rapotin --firma mori-reality --duverne "jména" > doklady_SOUKROME.sql`
+  (xlsx = Soubor → Stáhnout → Microsoft Excel). Normalizuje střediska, doplní chybějící data, vynechá součty a příjmy, vypíše duplicity. Výstup NEDÁVAT DO GITU.
+- Další fáze: QR platby a hromadný příkaz (pole pro QR už jsou), odeslání do ABRA Flexi, Digitoo, náklady poolu Kouty a vybavení na apartmán, archiv PDF na Google Disk.
+
+### Funkce
+`portal-config` (veřejné URL + anon klíč), `portal-pozvat` (pozvánky, jen správce), `portal-upozorneni` (e-maily vlastníkům, provozní/správce).

@@ -48,7 +48,9 @@ http.createServer(async (req, res) => {
       console.log(`\n[formulář ${f['form-name']}]`, f);
       return res.writeHead(200).end('ok');
     }
-    let p = path.join(ROOT, decodeURIComponent(u.pathname));
+    // portál: dvě adresy, jedna aplikace (na webu to dělá netlify.toml)
+    const cesta = /^\/(portal-vlastnika|backoffice)\/?$/.test(u.pathname) ? "/portal-vlastniku/vybaveni/" : u.pathname;
+    let p = path.join(ROOT, decodeURIComponent(cesta));
     if (!p.startsWith(ROOT)) return res.writeHead(403).end();
     if (fs.existsSync(p) && fs.statSync(p).isDirectory()) p = path.join(p, 'index.html');
     if (!fs.existsSync(p) && fs.existsSync(p + '.html')) p += '.html';

@@ -1,4 +1,4 @@
-// Odesílání e-mailů přes Resend (resend.com) – stejný modul jako v portálu (branch portal-vybaveni).
+// Odesílání e-mailů přes Resend (resend.com) – společné pro portál vlastníků i dárkové poukazy.
 //   RESEND_API_KEY, PORTAL_EMAIL_FROM (výchozí „Nord Moravia Resorts <portal@nordmoraviaresorts.cz>“), PORTAL_EMAIL_REPLY_TO
 // Poukazy navíc posílají vlastní from a přílohy (PDF).
 export const emailZapnuto = () => !!process.env.RESEND_API_KEY;
