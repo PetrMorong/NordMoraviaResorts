@@ -192,7 +192,7 @@ function ukDetail(u) {
   if (u.stav === 'kontrola' && (mojeZadani || ME.role === 'spravce')) akce.push(`<button class="btn ok small" onclick="ukUlozit('${q(u.id)}',{stav:'hotovo'},'Potvrzeno.')">Potvrdit hotovo</button>`, `<button class="btn ghost small" onclick="ukVratit('${q(u.id)}')">Vrátit k řešení</button>`);
   if (!ukOtevreny(u) && spr) akce.push(`<button class="btn ghost small" onclick="ukUlozit('${q(u.id)}',{stav:'resi_se'})">Znovu otevřít</button>`);
   return `<div class="section"><div class="bar"><button class="btn ghost small" onclick="UK_OPEN=null;renderAdmin()">← Úkoly</button>
-      ${spr ? `<button class="btn ghost small" onclick="UK_EDIT=true;renderAdmin()">Upravit</button>` : ''}${u.emailOdkaz && mojeZadani ? `<a class="btn ghost small" href="${esc(u.emailOdkaz)}" target="_blank" rel="noopener">Otevřít e-mail</a>` : ''}</div>
+      ${spr ? `<button class="btn ghost small" onclick="UK_EDIT=true;renderAdmin()">Upravit</button>` : ''}${u.emailOdkaz && mojeZadani ? `<a class="btn ghost small" href="${odkazUrl(u.emailOdkaz)}" target="_blank" rel="noopener">Otevřít e-mail</a>` : ''}</div>
     <h1 class="display" style="font-size:24px;margin:4px 0 8px">${u.soukromy ? '🔒 ' : ''}${esc(u.nazev)}</h1>
     <div class="ukinfo">${pill(UK_STAV_PILL[u.stav], UK_STAV[u.stav])}
       <span><b>Řeší:</b> ${esc(u.prirazeno ? ukJmeno(u.prirazeno) : '–')}</span><span><b>Zadal(a):</b> ${esc(ukJmeno(u.zadal))}</span>

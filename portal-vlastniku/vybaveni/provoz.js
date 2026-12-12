@@ -233,7 +233,7 @@ function postupDetail(p) {
   return `<div class="section"><div class="bar"><button class="btn ghost small" onclick="PR_OPEN=null;renderAdmin()">← Příručka</button>
       ${VEDENI() ? `<button class="btn ghost small" onclick="PR_EDIT=true;renderAdmin()">Upravit</button>` : ''}<button class="btn ghost small" onclick="window.print()">Tisk</button></div>
     <h1 class="display" style="font-size:26px;margin:4px 0 6px">${esc(p.nazev)}</h1>
-    <div class="note">${esc(PKAT[p.kat] || p.kat)} · pro: ${p.role.length ? p.role.map(r => ROLE_LABEL[r] || r).join(', ') : 'všechny'} · verze ${p.verze} · aktualizováno ${d(String(p.akt || '').slice(0, 10))}${p.odpovida ? ' · odpovídá ' + esc(p.odpovida) : ''}${p.revize ? ' · revize do ' + d(p.revize) : ''}${p.zdroj ? ' · zdroj: ' + (/^https?:/.test(p.zdroj) ? `<a href="${esc(p.zdroj)}" target="_blank" rel="noopener">odkaz</a>` : esc(p.zdroj)) : ''}</div>
+    <div class="note">${esc(PKAT[p.kat] || p.kat)} · pro: ${p.role.length ? p.role.map(r => ROLE_LABEL[r] || r).join(', ') : 'všechny'} · verze ${p.verze} · aktualizováno ${d(String(p.akt || '').slice(0, 10))}${p.odpovida ? ' · odpovídá ' + esc(p.odpovida) : ''}${p.revize ? ' · revize do ' + d(p.revize) : ''}${p.zdroj ? ' · zdroj: ' + (/^https?:/.test(p.zdroj) ? `<a href="${odkazUrl(p.zdroj)}" target="_blank" rel="noopener">odkaz</a>` : esc(p.zdroj)) : ''}</div>
     <div class="mdbody">${md(p.obsah)}</div>
     ${forMe(p) ? (isRead(p) ? `<div class="banner ok"><span>Přečteno (verze ${p.verze}).</span></div>` : `<button class="btn" onclick="markRead('${q(p.id)}')">Přečetl/a jsem a rozumím</button>`) : ''}
     ${VEDENI() ? `<div class="note" style="margin-top:14px"><b>Přečetli (verze ${p.verze}):</b> ${readers.length ? readers.map(x => esc(userName(x.user))).join(', ') : 'zatím nikdo'}${team.length ? ` · <b>chybí:</b> ${team.filter(t => !readers.some(r => r.user === t.id)).map(t => esc(t.jmeno)).join(', ') || '–'}` : ''}</div>` : ''}</div>`;
@@ -382,7 +382,7 @@ function systemyView() {
     ${kats.map(k => `<div class="invroom">${esc(k)}</div><div class="tscroll"><table class="t"><thead><tr><th>Systém</th>${VEDENI() ? STAFF_ROLES.map(r => `<th>${ROLE_LABEL[r]}</th>`).join('') : '<th>Tvůj přístup</th>'}<th></th></tr></thead><tbody>
       ${list.filter(s => s.kat === k).map(s => `<tr><td><b>${esc(s.nazev)}</b><div class="sm">${esc(s.ucel)}${s.objekty.length ? ' · ' + s.objekty.map(o => esc(OBJECTS[o]?.name || o)).join(', ') : ''}</div>${s.navod ? `<div class="sm">${esc(s.navod)}</div>` : ''}</td>
         ${VEDENI() ? STAFF_ROLES.map(r => `<td>${s.pristupy[r] ? pill(...PRISTUP[s.pristupy[r]]) : '<span class="note">–</span>'}</td>`).join('') : `<td>${pill(...(PRISTUP[s.pristupy[ME.role]] || ['mut', '–']))}</td>`}
-        <td>${s.url ? `<a class="btn ghost small" href="${esc(s.url)}" target="_blank" rel="noopener">Otevřít</a>` : ''}</td></tr>`).join('')}</tbody></table></div>`).join('') || '<div class="empty">Zatím nic.</div>'}</div>`;
+        <td>${s.url ? `<a class="btn ghost small" href="${odkazUrl(s.url)}" target="_blank" rel="noopener">Otevřít</a>` : ''}</td></tr>`).join('')}</tbody></table></div>`).join('') || '<div class="empty">Zatím nic.</div>'}</div>`;
 }
 
 /* =====================================================================
@@ -546,7 +546,7 @@ async function importFin(file) {
 function odkazyView() {
   const list = ODKAZY.filter(o => !o.obj || myObjs().includes(o.obj)), kats = [...new Set(list.map(o => o.kat))];
   return `<div class="section"><h2>Odkazy – rozcestník Disku</h2><p class="sub">Tabulky a složky, které ještě žijí na Google Disku. Postupně je přesouváme do portálu (závady, sklad, pojistky, finance).</p>
-    ${kats.map(k => `<div class="invroom">${esc(k)}</div><div class="linkgrid">${list.filter(o => o.kat === k).map(o => `<div class="linkitem"><a href="${esc(o.url)}" target="_blank" rel="noopener">${esc(o.nazev)}</a>${ME.role === 'spravce' ? `<button class="link-btn" onclick="delOdkaz('${q(o.id)}')">odebrat</button>` : ''}</div>`).join('')}</div>`).join('') || '<div class="empty">Zatím žádné odkazy.</div>'}
+    ${kats.map(k => `<div class="invroom">${esc(k)}</div><div class="linkgrid">${list.filter(o => o.kat === k).map(o => `<div class="linkitem"><a href="${odkazUrl(o.url)}" target="_blank" rel="noopener">${esc(o.nazev)}</a>${ME.role === 'spravce' ? `<button class="link-btn" onclick="delOdkaz('${q(o.id)}')">odebrat</button>` : ''}</div>`).join('')}</div>`).join('') || '<div class="empty">Zatím žádné odkazy.</div>'}
     ${ME.role === 'spravce' ? `<h2 style="margin-top:18px">Přidat odkaz</h2><div class="row2"><div class="field"><label>Název</label><input id="od-n"></div><div class="field"><label>Kategorie</label><input id="od-k" value="Provoz"></div></div>
       <div class="field"><label>URL</label><input id="od-u" placeholder="https://…"></div><button class="btn" onclick="addOdkaz()">Přidat</button>` : ''}</div>`;
 }

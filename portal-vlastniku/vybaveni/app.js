@@ -29,7 +29,12 @@ const iso = (d = new Date()) => new Date(d.getTime() - d.getTimezoneOffset() * 6
 const today = () => iso();
 const d = s => { if (!s) return '–'; const x = new Date(String(s).slice(0,10) + 'T12:00'); return x.getDate() + '. ' + (x.getMonth() + 1) + '. ' + x.getFullYear(); };
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
-const q = s => esc(String(s)).replace(/\\/g, '\\\\');
+// text do řetězce uvnitř onclick="f('…')": samotné esc() nestačí, prohlížeč &#39; převede zpět na apostrof dřív, než kód spustí
+const q = s => String(s == null ? '' : s).replace(/[^\w .:\/-]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'));
+// odkaz zadaný člověkem: jen http(s), jinak by šlo podstrčit javascript:
+const odkazUrl = u => /^https?:\/\//i.test(String(u || '').trim()) ? esc(String(u).trim()) : '#';
+// adresa do style="background-image:url('…')"
+const cssUrl = u => esc(String(u || '').replace(/['"()\\\s]/g, c => '%' + c.charCodeAt(0).toString(16).padStart(2, '0')));
 const unitById = id => UNITS.find(u => u.id === id);
 const objOf = unitId => OBJECTS[unitById(unitId)?.obj] || {};
 const R = objId => (OBJECTS[objId] && OBJECTS[objId].rules) || DEFAULT_RULES;
@@ -394,7 +399,7 @@ function renderOwner() {
 
   let h = nadpisVlastnik(u, o);
   if (OWNER_TAB === 'prehled') h += `
-  ${(u.fotky || []).length || o.img ? `<div class="hero no-print" style="background-image:url('${esc(((u.fotky || [])[0] && fotoVel(u.fotky[0], 1600, 500)) || o.img)}')"><div class="cap"><b>${esc(o.name)}</b>Soupis vybavení vedeme tady v portálu, ne v papírové smlouvě (čl. 7 smlouvy).</div></div>` : ''}
+  ${(u.fotky || []).length || o.img ? `<div class="hero no-print" style="background-image:url('${cssUrl(((u.fotky || [])[0] && fotoVel(u.fotky[0], 1600, 500)) || o.img)}')"><div class="cap"><b>${esc(o.name)}</b>Soupis vybavení vedeme tady v portálu, ne v papírové smlouvě (čl. 7 smlouvy).</div></div>` : ''}
   <div class="tiles">
     <div class="tile"><div class="k">Položek ve vybavení</div><div class="v tabular">${own.length}<small> · ${own.reduce((s, i) => s + i.ks, 0)} ks</small></div></div>
     <div class="tile"><div class="k">Roční limit doplnění ${year}</div><div class="v tabular">${fmt(used)}<small> z ${fmt(r.rocniLimit)}</small></div><div class="meter"><i style="width:${Math.min(100, used / r.rocniLimit * 100)}%"></i></div></div>
@@ -724,7 +729,7 @@ function soupisEditor(u) {
     <p class="sub">${locked ? `Protokol potvrzen ${d(u.protocol)} – měnit jde fotky a orientační ceny. Přidání nebo výměnu řešte přes „Nahlásit“ / „Doplnit do všech“, aby to vlastník viděl s důvodem.` : 'Před potvrzením protokolu můžete soupis volně upravovat: přidávat, mazat, měnit počty a nahrávat fotky. Fotka ze standardu se zobrazí jako ilustrační, dokud nenahrajete vlastní.'}</p>
     <div class="tscroll"><table class="ed"><thead><tr><th>Foto</th><th>Položka</th><th>Ks</th><th>Cena/ks</th><th>Patří</th><th></th></tr></thead><tbody>
     ${rooms.map(r => `<tr class="room"><td colspan="6">${esc(r)}</td></tr>` + inv.filter(i => i.room === r).map(i => { const ph = itemPhoto(i);
-      return `<tr><td><label class="phbtn ${ph && ph.url ? 'has' : ''}" style="${ph && ph.url ? `background-image:url('${esc(ph.url)}')` : ''}" title="Nahrát fotku">${ph && ph.url ? (ph.std ? '<span class="std">standard</span>' : '') : '+'}<input type="file" accept="image/*" onchange="itemPhotoUp('${q(i.key)}',this)"></label></td>
+      return `<tr><td><label class="phbtn ${ph && ph.url ? 'has' : ''}" style="${ph && ph.url ? `background-image:url('${cssUrl(ph.url)}')` : ''}" title="Nahrát fotku">${ph && ph.url ? (ph.std ? '<span class="std">standard</span>' : '') : '+'}<input type="file" accept="image/*" onchange="itemPhotoUp('${q(i.key)}',this)"></label></td>
         <td><input value="${esc(i.name)}" ${locked ? 'disabled' : ''} onchange="itemEdit('${q(i.key)}','name',this.value)">${i.state !== 'ok' ? `<div class="sm" style="margin-top:4px">${{ vymeneno: 'vyměněno', poskozeno: 'poškozeno', chybi: 'chybí', nove: 'nově doplněno' }[i.state]}</div>` : ''}</td>
         <td><input type="number" min="1" value="${i.ks}" ${locked ? 'disabled' : ''} onchange="itemEdit('${q(i.key)}','ks',Math.max(1,+this.value||1))"></td>
         <td><input type="number" min="0" value="${i.price}" onchange="itemEdit('${q(i.key)}','price',Math.max(0,+this.value||0))"></td>
@@ -756,7 +761,7 @@ function stdEditor() {
     <span class="note">${list.length} položek · ${list.filter(s => s.photo).length} s fotkou</span></div>
   <div class="tscroll"><table class="ed"><thead><tr><th>Foto</th><th>Položka</th><th>Ks</th><th>Cena/ks</th><th>Patří</th><th></th></tr></thead><tbody>
   ${rooms.map(r => `<tr class="room"><td colspan="6">${esc(r)}</td></tr>` + list.filter(s => s.room === r).map(s => { const url = photoUrl(s.photo);
-    return `<tr><td><label class="phbtn ${url ? 'has' : ''}" style="${url ? `background-image:url('${esc(url)}')` : ''}">${url ? '' : '+'}<input type="file" accept="image/*" onchange="stdPhotoUp('${q(s.id)}',this)"></label></td>
+    return `<tr><td><label class="phbtn ${url ? 'has' : ''}" style="${url ? `background-image:url('${cssUrl(url)}')` : ''}">${url ? '' : '+'}<input type="file" accept="image/*" onchange="stdPhotoUp('${q(s.id)}',this)"></label></td>
       <td><input value="${esc(s.name)}" onchange="stdEdit('${q(s.id)}','name',this.value)"></td>
       <td><input type="number" min="1" value="${s.ks}" onchange="stdEdit('${q(s.id)}','ks',Math.max(1,+this.value||1))"></td>
       <td><input type="number" min="0" value="${s.price}" onchange="stdEdit('${q(s.id)}','price',Math.max(0,+this.value||0))"></td>
