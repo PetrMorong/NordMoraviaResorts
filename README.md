@@ -288,6 +288,10 @@ Dokud Supabase není nastavené, stránka běží jako **ukázka s fiktivními d
 - *Zácvik* – plán prvního týdne pro každou roli (přečíst postupy, přístupy, stínování, samostatná směna). Postupy se odškrtnou samy, dokončení potvrzuje provozní/mentor (nováček sám ne).
 - *Reporty* – týdenní report restaurace (vedoucí restaurace) a ubytování / wellness / akcí (provozní): čísla bez DPH → food cost %, mzdy %, průměrná útrata, obsazenost, ADR, RevPAR; co se povedlo, nepovedlo, co potřebují od vedení.
 - *Finance* (jen správce) – zisk/ztráta po měsících, objektech a střediscích. Zdroj: ruční zadání nebo CSV z účetnictví; dokud nejsou, odhad z reportů a úplat vlastníkům. Měsíce bez tržeb se do výsledku nepočítají.
+- *Zisk a ztráta* (Finance, `sprava.js`, migrace `013`) – výsledovka měsíce bez DPH: tržby, náklady z dokladů po střediscích, pravidelné platby, úplaty vlastníkům. Co v měsíci chybí, vypíše nad tabulkou a výsledek označí za předběžný. Náklad patří do měsíce podle plnění (u dokladu pole *Náklad patří do měsíce*).
+- *Pravidelné platby* – nájem a jiné stálé náklady se zadají jednou a počítají každý měsíc; když přijde doklad od stejného dodavatele, použije se doklad. U splátek jde do nákladů jen úrok, jistina je pod výsledkem.
+- *Energie a voda* – odběrná místa (číslo měřidla, EAN, záloha) spravuje správce, odečty zapisuje i provozní.
+- *Lidé a přístupy* – správce přidá uživatele, změní roli a resorty nebo přístup odebere. Vlastní účet si odebrat nemůže.
 - *Systémy* – katalog systémů (Previo, Reservio, Dotykačka, Digitoo, Smartkey, …) a kdo má jaký přístup. **Bez hesel** – hesla patří do správce hesel (Bitwarden / 1Password Teams); při odchodu kolegy podle tabulky změnit hesla sdílených účtů.
 - *Odkazy* – rozcestník tabulek a složek na Google Disku, dokud se nepřesunou do portálu.
 - *Nový objekt (Kouty)* – Lidé a přístupy → Objekty → zkopírovat checklisty z Rapotína (`kopirovat_sablony`). Postupy bez objektu platí všude.
@@ -295,7 +299,7 @@ Dokud Supabase není nastavené, stránka běží jako **ukázka s fiktivními d
 ### Zprovoznění (jednorázově, ~20 min)
 1. **Supabase** – https://supabase.com → New project, region **Frankfurt (eu-central-1)** (odkaz „Need a specific region?“), silné heslo k DB si uložit. Data access: „Enable Data API“ zapnout, „Grant API access to new tables automatically“ nechat vypnuté (práva dávají migrace), „Enable RLS on new tables automatically“ zapnout.
 2. **SQL Editor** → postupně vložit a spustit: `supabase/migrations/001_vybaveni.sql`, `002_storage.sql`, `003_provoz.sql`, `004_budouci_vlastnici.sql`,
-   `005_rizeni.sql`, `006_role_zacvik.sql`, `007_ukoly.sql`, `008_finance_import.sql`, `009_doklady.sql`, `010_prava_server.sql`, `011_fotky_jednotek.sql`, `012_uklidy.sql`, pak `supabase/seed.sql` (objekty + standardy), `supabase/seed_rapotin_jednotky.sql` (39 jednotek Rapotína dle prohlášení vlastníka, bez jmen), `supabase/seed_rapotin_fotky.sql` (fotky bytů 1, 3, 4, 19, 20)
+   `005_rizeni.sql`, `006_role_zacvik.sql`, `007_ukoly.sql`, `008_finance_import.sql`, `009_doklady.sql`, `010_prava_server.sql`, `011_fotky_jednotek.sql`, `012_uklidy.sql`, `013_uzivatele_vysledovka.sql`, pak `supabase/seed.sql` (objekty + standardy), `supabase/seed_rapotin_jednotky.sql` (39 jednotek Rapotína dle prohlášení vlastníka, bez jmen), `supabase/seed_rapotin_fotky.sql` (fotky bytů 1, 3, 4, 19, 20)
    a `supabase/seed_vzory.sql` (obecné vzorové postupy, checklisty a plány zácviku – označené „vzor“, upravit na míru).
    Jména vlastníků a úplaty (`vlastnici_rapotin_SOUKROME.sql`) a firemní postupy, odkazy na Disk a katalog systémů (`prirucka_a_odkazy_SOUKROME.sql`)
    se nahrávají mimo git – repozitář je veřejný.
@@ -332,6 +336,7 @@ Dokud Supabase není nastavené, stránka běží jako **ukázka s fiktivními d
 - Převod z Trella: soukromý `trello_import_SOUKROME.sql` (otevřené karty, hotové ne). Migrace `007_ukoly.sql`.
 
 ### Finance – tržby automaticky
+Tržby wellness se berou z **Reservio** (`RESERVIO_TOKEN`, `RESERVIO_BUSINESS_ID`, Vila s příponou `_VR`; DPH `WELLNESS_DPH`, výchozí 21).
 `portal-finance-sync` každou noc načte tržby za aktuální a minulý měsíc: **Previo** (ubytování podle nocí v měsíci, bez DPH – `PREVIO_DPH`, výchozí 12)
 
 **Úklidy a Previo** (`netlify/lib/uklid-previo.mjs`, testy `npm run test:uklid`)

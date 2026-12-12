@@ -281,8 +281,8 @@ function newItemFromEvent(e) {
   return { key: uid(), unit: e.unit, room: e.room, name: e.item, ks: e.ks, price: e.cena, owner: 'vlastnik', state: 'nove', added: e.date, photo: null, stdId: null, order: 9999 };
 }
 function applyTheme(objId) {
-  document.body.classList.remove('theme-cd', 'theme-vr', 'theme-sk');
-  const t = OBJECTS[objId] && OBJECTS[objId].theme; if (t) document.body.classList.add(t);
+  document.body.classList.remove('theme-cd', 'theme-vr', 'theme-sk', 'theme-nmr');
+  const t = OBJECTS[objId] && OBJECTS[objId].theme; document.body.classList.add(t || 'theme-nmr');
 }
 
 /* =====================================================================
@@ -778,23 +778,7 @@ async function stdPhotoUp(id, inp) { const f = inp.files[0]; if (!f) return; awa
 
 /* ---------- lidé a přístupy (správce); údaje bytů a pozvánky vlastníků jsou v detailu apartmánu (byty.js) ---------- */
 let OWNERS_CACHE = null;
-function lideView() {
-  const lide = {};
-  adminObjects().forEach(o => (TEAM[o.id] || []).forEach(x => (lide[x.id] ||= { x, kde: [] }).kde.push(o.name)));
-  const xs = Object.values(lide).sort((a, b) => (a.x.jmeno || '').localeCompare(b.x.jmeno || '', 'cs'));
-  return `<div class="section"><h2>Tým</h2>
-  <p class="sub">Každý vidí jen resorty, ke kterým je přiřazený. Vlastníky bytů zvete v detailu apartmánu.</p>
-  ${xs.length ? `<div class="tscroll"><table class="t"><thead><tr><th>Jméno</th><th>Role</th><th>Resort</th></tr></thead><tbody>${xs.map(({ x, kde }) => `<tr><td><b>${esc(x.jmeno || '–')}</b></td><td>${esc(ROLE_LABEL[x.role] || x.role)}</td><td>${kde.map(esc).join(', ')}</td></tr>`).join('')}</tbody></table></div>` : '<div class="empty">Zatím tu nikdo není.</div>'}</div>
-  <div class="section"><h2>Pozvat do týmu</h2>
-  <p class="sub">Přijde e-mail s odkazem do backoffice. Úklid vidí inventuru a závady, údržba závady a sklad, provozní vše v resortu včetně vyúčtování vlastníkům.</p>
-  <div class="row2"><div class="field"><label>E-mail</label><input id="np-email" type="email"></div><div class="field"><label>Objekt</label><select id="np-obj">${adminObjects().map(o => `<option value="${o.id}">${esc(o.name)}</option>`).join('')}</select></div></div>
-  <div class="row2"><div class="field"><label>Jméno</label><input id="np-name"></div><div class="field"><label>Role</label><select id="np-role"><option value="recepce">Recepce</option><option value="uklid">Úklid</option><option value="udrzba">Údržba</option><option value="restaurace">Vedoucí restaurace</option><option value="provozni" selected>Provozní</option><option value="asistentka">Asistentka (kontrola dokladů, platby)</option><option value="ucetni">Účetní (jen čtení dokladů)</option><option value="spravce">Správce (vidí a mění vše)</option></select></div></div>
-  <button class="btn" onclick="inviteStaff()">Pozvat</button></div>`;
-}
-async function inviteStaff() {
-  const email = $('np-email').value.trim(); if (!email) return toast('Zadejte e-mail.');
-  await run(async () => { const r = await DB.invite({ email, role: $('np-role').value, objekt_id: $('np-obj').value, jmeno: $('np-name').value.trim() }); toast(r.novy ? 'Pozvánka odeslána.' : 'Účet přiřazen.'); });
-}
+let lideView = () => '', inviteStaff;   // sprava.js
 function rulesBox() {
   const r = CUR_OBJ !== 'all' ? R(CUR_OBJ) : DEFAULT_RULES;
   return `<div class="section"><h2>Pravidla (čl. 7 smlouvy)${CUR_OBJ === 'all' ? '' : ' · ' + esc(OBJECTS[CUR_OBJ].name)}</h2><ul class="rules">

@@ -450,51 +450,55 @@ function monthsBack(n) { const out = []; const x = new Date(); x.setDate(1); for
 function overlapShare(r, m) { const ms = new Date(m + '-01T00:00:00'), me = new Date(ms.getFullYear(), ms.getMonth() + 1, 0), a = new Date(r.od + 'T00:00:00'), b = new Date(r.do + 'T00:00:00');
   const s = Math.max(a, ms), e = Math.min(b, me); if (e < s) return 0; return (Math.round((e - s) / 864e5) + 1) / (Math.round((b - a) / 864e5) + 1); }
 function finMonth(obj, m) {
-  const rows = [], has = (str) => FINANCE.some(f => f.obj === obj && f.mesic === m && f.str === str);
+  const rows = [], has = (str, typ) => FINANCE.some(f => f.obj === obj && f.mesic === m && f.str === str && f.typ === typ),
+    zDokladu = str => DOKLADY.some(x => x.obj === obj && x.stav !== 'zamitnuto' && dkMesic(x) === m && dkStred(x.stredisko).financni === str);   // nákupy z reportu i z dokladů by se počítaly dvakrát
   FINANCE.filter(f => f.obj === obj && f.mesic === m).forEach(f => rows.push({ str: f.str, typ: f.typ, kat: f.kat, castka: f.castka, src: f.zdroj, pozn: f.pozn }));
   // odhad z reportů, kde za středisko a měsíc nejsou účetní data
-  REPORTY.filter(r => r.obj === obj).forEach(r => { const sh = overlapShare(r, m); if (!sh || has(r.str)) return; const n = k => (+r.h[k] || 0) * sh;
-    if (r.str === 'restaurace') { rows.push({ str: 'restaurace', typ: 'vynos', kat: 'Tržby restaurace', castka: n('trzba_jidlo') + n('trzba_napoje'), src: 'report' });
-      const spot = n('zasoba_zacatek') + n('nakup') - n('zasoba_konec'); if (spot) rows.push({ str: 'restaurace', typ: 'naklad', kat: 'Suroviny a zboží', castka: spot, src: 'report' }); if (n('mzdy')) rows.push({ str: 'restaurace', typ: 'naklad', kat: 'Mzdy a DPP', castka: n('mzdy'), src: 'report' }); }
-    else { rows.push({ str: r.str, typ: 'vynos', kat: 'Tržby ' + STRED[r.str].toLowerCase().split(' ')[0], castka: n('trzba'), src: 'report' }); if (n('naklady')) rows.push({ str: r.str, typ: 'naklad', kat: 'Ostatní náklady', castka: n('naklady'), src: 'report' }); } });
+  REPORTY.filter(r => r.obj === obj).forEach(r => { const sh = overlapShare(r, m); if (!sh) return; const T = !has(r.str, 'vynos'), N = !has(r.str, 'naklad'); const n = k => (+r.h[k] || 0) * sh;
+    if (r.str === 'restaurace') { if (T) rows.push({ str: 'restaurace', typ: 'vynos', kat: 'Tržby restaurace', castka: n('trzba_jidlo') + n('trzba_napoje'), src: 'report' });
+      const spot = n('zasoba_zacatek') + n('nakup') - n('zasoba_konec'); if (spot && N && !zDokladu('restaurace')) rows.push({ str: 'restaurace', typ: 'naklad', kat: 'Suroviny a zboží', castka: spot, src: 'report' }); if (n('mzdy') && N) rows.push({ str: 'restaurace', typ: 'naklad', kat: 'Mzdy a DPP', castka: n('mzdy'), src: 'report' }); }
+    else { if (T) rows.push({ str: r.str, typ: 'vynos', kat: 'Tržby ' + STRED[r.str].toLowerCase().split(' ')[0], castka: n('trzba'), src: 'report' }); if (n('naklady') && N && !zDokladu(r.str)) rows.push({ str: r.str, typ: 'naklad', kat: 'Ostatní náklady', castka: n('naklady'), src: 'report' }); } });
   // náklady z dokladů (portál → Doklady), pokud za měsíc nejsou náklady z účetnictví
   if (typeof dokladyNaklady === 'function' && !FINANCE.some(f => f.obj === obj && f.mesic === m && f.typ === 'naklad' && f.zdroj === 'ucetnictvi'))
     dokladyNaklady(obj, m).forEach(r => rows.push(r));
+  // bez dokladů, účetnictví a reportu za měsíc by tržby ukazovaly falešný zisk (doklad zpětně zařazený z dalšího měsíce nestačí)
+  const bezNakladu = !rows.some(r => r.typ === 'naklad' && !r.src.startsWith('doklady')) && !DOKLADY.some(x => x.obj === obj && x.stav !== 'zamitnuto' && dkMesic(x) === m && String(x.datum).slice(0, 7) === m);
+  if (typeof pravidelneNaklady === 'function') pravidelneNaklady(obj, m).forEach(r => rows.push(r));
   // úplaty vlastníkům (garantovaný nájem) – automaticky, pokud nejsou zapsané
   if (!FINANCE.some(f => f.obj === obj && f.mesic === m && f.kat === 'Úplaty vlastníkům')) {
     const end = m + '-28', sum = UNITS.filter(u => u.obj === obj && u.since && u.since <= end && u.uplata && OBJECTS[obj]?.model === 'najem').reduce((a, u) => a + u.uplata, 0);
     if (sum) rows.push({ str: 'ubytovani', typ: 'naklad', kat: 'Úplaty vlastníkům', castka: sum, src: 'auto' });
   }
   const v = rows.filter(r => r.typ === 'vynos').reduce((a, r) => a + r.castka, 0), nk = rows.filter(r => r.typ === 'naklad').reduce((a, r) => a + r.castka, 0);
-  return { rows, v, n: nk, z: v - nk, odhad: rows.some(r => !['rucne', 'import', 'ucetnictvi', 'doklady'].includes(r.src)), bezTrzeb: !rows.some(r => r.typ === 'vynos') };
+  return { rows, v, n: nk, z: v - nk, odhad: rows.some(r => !['rucne', 'import', 'ucetnictvi', 'doklady'].includes(r.src)), bezNakladu, bezTrzeb: !rows.some(r => r.typ === 'vynos') };
 }
 function financeView() {
   if (ME.role !== 'spravce') return '<div class="section"><div class="empty">Jen pro správce.</div></div>';
   const objs = (FIN_OBJ === 'all' ? Object.keys(OBJECTS) : [FIN_OBJ]), months = monthsBack(12);
   const cur = months[0];
-  const data = months.map(m => { const per = objs.map(o => finMonth(o, m)).filter(x => x.rows.length && !x.bezTrzeb); return { m, v: per.reduce((a, x) => a + x.v, 0), n: per.reduce((a, x) => a + x.n, 0), z: per.reduce((a, x) => a + x.z, 0), odhad: per.some(x => x.odhad), per, prazdny: !per.length, bezi: m === cur }; });
+  const data = months.map(m => { const vse = objs.map(o => finMonth(o, m)), per = vse.filter(x => x.rows.length && !x.bezTrzeb && !x.bezNakladu); return { m, jenTrzby: vse.some(x => !x.bezTrzeb) ? vse.reduce((a, x) => a + x.v, 0) : 0, v: per.reduce((a, x) => a + x.v, 0), n: per.reduce((a, x) => a + x.n, 0), z: per.reduce((a, x) => a + x.z, 0), odhad: per.some(x => x.odhad), per, prazdny: !per.length, bezi: m === cur }; });
   const yr = String(new Date().getFullYear()), ytd = data.filter(x => x.m.startsWith(yr) && !x.bezi && !x.prazdny), zY = ytd.reduce((a, x) => a + x.z, 0), vY = ytd.reduce((a, x) => a + x.v, 0);
   const missing = objs.filter(o => months.slice(1, 4).some(m => { const f = finMonth(o, m); return f.rows.length && f.bezTrzeb; }));
   const maxAbs = Math.max(1, ...data.map(x => Math.abs(x.z)));
   const open = FIN_OPEN && data.find(x => x.m === FIN_OPEN);
   const byStr = open ? Object.entries(open.per.flatMap(p => p.rows).reduce((a, r) => { a[r.str] ||= { v: 0, n: 0, rows: [] }; a[r.str][r.typ === 'vynos' ? 'v' : 'n'] += r.castka; a[r.str].rows.push(r); return a; }, {})) : [];
-  return `<div class="section ${zY >= 0 ? '' : 'highlight'}"><h2>Jsme v zisku? ${yr}</h2><p class="sub">Uzavřené měsíce, ve kterých jsou tržby (${ytd.length}). Měsíce bez tržeb se do výsledku nepočítají – jinak by úplaty a náklady bez příjmů ukazovaly falešnou ztrátu.</p>
+  return `<div class="section ${zY >= 0 ? '' : 'highlight'}"><h2>Jsme v zisku? ${yr}</h2><p class="sub">Počítá se ${ytd.length} uzavřených měsíců, ve kterých jsou tržby i náklady. Neúplné měsíce a resorty by zkreslily výsledek, proto v něm nejsou.</p>
     ${missing.length ? `<div class="banner warn"><span>Chybí tržby za poslední měsíce: <b>${missing.map(o => esc(OBJECTS[o].name)).join(', ')}</b>. Doplňte je importem z účetnictví nebo ať provozní vyplní report.</span></div>` : ''}
     <div class="tiles"><div class="tile"><div class="k">Výsledek ${yr} (${ytd.length} měs.)</div><div class="v tabular" style="color:${zY >= 0 ? 'var(--good)' : 'var(--critical)'}">${zY >= 0 ? '' : '−'}${fmt(Math.abs(zY))}</div></div>
       <div class="tile"><div class="k">Výnosy ${yr}</div><div class="v tabular">${fmt(vY)}</div></div>
       <div class="tile"><div class="k">Marže ${yr}</div><div class="v tabular">${vY ? Math.round(zY / vY * 100) + ' %' : '–'}</div></div>
       <div class="tile"><div class="k">Minulý měsíc</div><div class="v tabular" style="color:${data[1].z >= 0 ? 'var(--good)' : 'var(--critical)'}">${data[1].prazdny ? '–' : (data[1].z < 0 ? '−' : '') + fmt(Math.abs(data[1].z))}</div></div></div>
     <div class="bar"><div class="field"><select onchange="FIN_OBJ=this.value;FIN_OPEN=null;renderAdmin()"><option value="all">Všechny objekty</option>${Object.values(OBJECTS).map(o => `<option value="${o.id}" ${FIN_OBJ === o.id ? 'selected' : ''}>${esc(o.name)}</option>`).join('')}</select></div>
-      <span class="note">Bez DPH. Tržby z Previa a Dotykačky, náklady z Dokladů. „Odhad“ = z reportů provozu, úplat vlastníkům nebo dokladů bez rozepsaného DPH.</span></div>
+      <span class="note">Bez DPH. Tržby z Previa, Reservia a Dotykačky, náklady z Dokladů a pravidelných plateb. „Odhad“ = z reportů provozu, úplat vlastníkům nebo dokladů bez rozepsaného DPH.</span></div>
     <div class="pl">${data.slice().reverse().filter(x => !x.prazdny || x.m >= data.filter(y => !y.prazdny).map(y => y.m).sort()[0]).map(x => `<div class="plcol ${FIN_OPEN === x.m ? 'on' : ''}" onclick="FIN_OPEN='${x.m}';renderAdmin()" title="${x.m}: ${fmt(x.z)}">
       <div class="pos">${x.z > 0 ? `<i style="height:${x.z / maxAbs * 100}%"></i>` : ''}</div><div class="neg">${x.z < 0 ? `<i style="height:${-x.z / maxAbs * 100}%"></i>` : ''}</div><span>${x.m.slice(5)}/${x.m.slice(2, 4)}</span></div>`).join('')}</div>
     <div class="tscroll"><table class="t"><thead><tr><th>Měsíc</th><th class="num">Výnosy</th><th class="num">Náklady</th><th class="num">Výsledek</th><th class="num">Marže</th></tr></thead><tbody>
-    ${data.map(x => `<tr style="cursor:pointer" onclick="FIN_OPEN='${x.m}';renderAdmin()"><td>${x.m.slice(5)}/${x.m.slice(0, 4)} ${x.bezi ? pill('info', 'běží') : ''}${x.prazdny ? pill('mut', 'bez tržeb') : x.odhad ? pill('mut', 'odhad') : ''}</td><td class="num">${x.prazdny ? '–' : fmt(x.v)}</td><td class="num">${x.prazdny ? '–' : fmt(x.n)}</td>
+    ${data.map(x => `<tr style="cursor:pointer" onclick="FIN_OPEN='${x.m}';renderAdmin()"><td>${x.m.slice(5)}/${x.m.slice(0, 4)} ${x.bezi ? pill('info', 'běží') : ''}${x.prazdny ? pill('mut', x.jenTrzby ? 'chybí náklady' : 'bez tržeb') : x.odhad ? pill('mut', 'odhad') : ''}</td><td class="num">${x.prazdny ? x.jenTrzby ? fmt(x.jenTrzby) : '–' : fmt(x.v)}</td><td class="num">${x.prazdny ? '–' : fmt(x.n)}</td>
       <td class="num">${x.prazdny ? '–' : ''}${x.prazdny ? '' : `<b style="color:${x.z >= 0 ? 'var(--good)' : 'var(--critical)'}">${x.z < 0 ? '−' : ''}${fmt(Math.abs(x.z))}</b>`}</td><td class="num">${x.v ? Math.round(x.z / x.v * 100) + ' %' : '–'}</td></tr>`).join('')}</tbody></table></div></div>
     ${open ? `<div class="section"><h2>${open.m.slice(5)}/${open.m.slice(0, 4)} po střediscích</h2>${byStr.map(([s, x]) => `<div class="card"><div class="card-h"><b>${STRED[s] || s}</b> výnosy ${fmt(x.v)} · náklady ${fmt(x.n)} · <b style="color:${x.v - x.n >= 0 ? 'var(--good)' : 'var(--critical)'}">${fmt(x.v - x.n)}</b></div>
-      ${x.rows.map(r => `<div class="sm">${r.typ === 'vynos' ? '+' : '−'} ${esc(r.kat)}: ${fmt(r.castka)} <span class="note">(${{ report: 'z reportu', auto: 'automaticky', rucne: 'zadáno', import: 'import', ucetnictvi: 'účetnictví', doklady: 'z dokladů', 'doklady-odhad': 'z dokladů, základ odhadem' }[r.src] || r.src})${r.pozn ? ' ' + esc(r.pozn) : ''}</span></div>`).join('')}</div>`).join('') || '<div class="empty">Žádná data.</div>'}</div>` : ''}
-    <div class="section"><h2>Napojení: Previo a Dotykačka</h2>
-      <p class="sub">Tržby ubytování (Previo, bez DPH, podle nocí v měsíci) a restaurace (Dotykačka, bez DPH) se načítají samy každou noc za aktuální a minulý měsíc. Náklady přijdou z Dokladů.</p>
+      ${x.rows.map(r => `<div class="sm">${r.typ === 'vynos' ? '+' : '−'} ${esc(r.kat)}: ${fmt(r.castka)} <span class="note">(${{ report: 'z reportu', auto: 'automaticky', rucne: 'zadáno', import: 'import', ucetnictvi: 'účetnictví', doklady: 'z dokladů', pravidelne: 'pravidelná platba', 'doklady-odhad': 'z dokladů, základ odhadem' }[r.src] || r.src})${r.pozn ? ' ' + esc(r.pozn) : ''}</span></div>`).join('')}</div>`).join('') || '<div class="empty">Žádná data.</div>'}</div>` : ''}
+    <div class="section"><h2>Napojení: Previo, Reservio a Dotykačka</h2>
+      <p class="sub">Tržby bez DPH za ubytování (Previo, podle nocí v měsíci), wellness (Reservio) a restauraci (Dotykačka) se načítají samy každou noc za aktuální a minulý měsíc. Náklady přijdou z Dokladů.</p>
       ${INTEG_LOG.length ? `<div class="tscroll"><table class="t"><thead><tr><th>Kdy</th><th>Zdroj</th><th>Měsíc</th><th>Výsledek</th></tr></thead><tbody>${INTEG_LOG.slice(0, 8).map(l => `<tr><td>${new Date(l.kdy).toLocaleString('cs-CZ')}</td><td>${esc(l.integrace)}</td><td>${String(l.mesic || '').slice(0, 7)}</td><td>${l.ok ? pill('ok', l.radku + ' řádků') : pill('bad', 'chyba')} <span class="sm">${esc(l.zprava || '')}</span></td></tr>`).join('')}</tbody></table></div>` : '<p class="note">Zatím neproběhlo – na Netlify chybí klíče nebo import ještě neběžel.</p>'}
       <div class="bar" style="margin-top:10px"><div class="field" style="margin:0"><input id="fi-im" type="month" value="${ym(new Date(new Date().setDate(0)))}"></div>
         <button class="btn ghost small" onclick="finImport(true)">Zkusit nanečisto</button><button class="btn small" onclick="finImport(false)">Načíst a uložit</button></div>
@@ -515,7 +519,7 @@ async function finImport(nanecisto) {
     const { data } = await SB.auth.getSession();
     const r = await fetch('/.netlify/functions/portal-finance-import', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + data.session.access_token }, body: JSON.stringify({ mesic: $('fi-im').value, nanecisto }) });
     const j = await r.json(); if (!r.ok) throw new Error(j.chyba || r.status);
-    $('fi-im-out').textContent = j.vysledek.map(v => `${v.zdroj} ${v.mesic}: ` + (v.zapnuto === false ? 'není nastaveno' : v.chyba ? 'CHYBA ' + v.chyba : v.radky.map(x => `${x.kategorie} ${fmt(x.castka)} (${x.poznamka})`).join('; ') || 'nic')).join('\n');
+    $('fi-im-out').textContent = j.vysledek.map(v => `${v.zdroj} ${v.mesic}: ` + (v.zapnuto === false ? 'není nastaveno' : v.chyba ? 'CHYBA ' + v.chyba : v.radky.map(x => `${x.kategorie} ${fmt(x.castka)} (${x.poznamka})`).join('; ') || 'nic') + (v.upozorneni ? '\n  Pozor: ' + [].concat(v.upozorneni).join('; ') : '')).join('\n');
     if (!nanecisto) await refresh();
   });
 }

@@ -1,0 +1,45 @@
+/* Uživatelé, zisk a ztráta, pravidelné platby, energie a voda */
+.sp-radek{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.5fr) auto;gap:16px;align-items:center;padding:12px 0;border-bottom:1px solid var(--border)}
+.sp-radek small,.vy-t td small{display:block;margin-top:2px;color:var(--muted);font-size:12px;font-weight:500;overflow-wrap:anywhere}
+.sp-radek.stare{opacity:.6}
+.sp-uprava{margin:12px 0;padding:18px;background:var(--surface-2);border:1px solid var(--border-strong);border-radius:var(--radius)}
+.sp-uprava h3{margin:0 0 14px;font-size:15px;overflow-wrap:anywhere}
+.sp-akce{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.sp-akce .danger{margin-left:auto}
+.sp-zask{display:flex;flex-wrap:wrap;gap:4px 22px;margin:0 0 4px;padding:0;border:0}
+.sp-zask[hidden]{display:none}
+.sp-zask legend{padding:0;margin-bottom:4px;font-size:12px;color:var(--text-secondary)}
+.sp-zask label{display:flex;align-items:center;gap:8px;min-height:40px;cursor:pointer}
+.sp-zask input{width:18px;height:18px;margin:0;accent-color:var(--accent)}
+.sp-soucet{margin:14px 0 18px;text-align:right}
+.sp-hl{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.sp-odecet{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.sp-odecet input{height:40px;padding:0 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface);color:var(--text-primary);font:inherit;min-width:0;flex:0 1 160px}
+.vy-hl{align-items:flex-end}
+.vy-hl .field{min-width:130px}
+.vy-ver{margin:18px 0 0;color:var(--text-secondary)}
+.vy-vysl{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px;margin:2px 0 18px}
+.vy-vysl b{font-size:clamp(38px,5vw,54px);line-height:1.1;font-variant-numeric:lining-nums}
+.vy-vysl.zle b{color:var(--critical)}
+.vy-vysl.dobre b{color:var(--good)}
+.vy-chybi ul{margin:6px 0 0;padding-left:18px;line-height:1.6}
+.vy-t{max-width:860px}
+.vy-t td,.vy-t th{font-variant-numeric:lining-nums tabular-nums}
+.vy-t td:first-child{width:50%}
+.vy-t .vy-s th,.vy-t .vy-s td{padding:11px 8px;font-size:14px;font-weight:700;color:var(--text-primary);text-transform:none;letter-spacing:0;background:var(--surface-2);border-bottom:1px solid var(--border-strong)}
+.vy-t .vy-s th{text-align:left}
+.vy-t .vy-mezi th,.vy-t .vy-mezi td{background:none}
+.vy-t .vy-konec th,.vy-t .vy-konec td{font-size:17px;border-top:2px solid var(--text-primary)}
+.vy-t .vy-pred,.vy-t .vy-pct{color:var(--muted)}
+.vy-t tbody.vy-splatky tr:first-child td{padding-top:24px}
+.vy-t td .link-btn{font-size:inherit;color:inherit}
+@media(max-width:640px){
+  .sp-radek{grid-template-columns:minmax(0,1fr) auto}
+  .sp-radek>div:nth-child(2){grid-column:1;grid-row:2}
+  .sp-radek>.btn{grid-column:2;grid-row:1/3}
+  .vy-t .vy-pct,.vy-t .vy-pred{display:none}
+  .sp-odecet input{flex:1 1 130px}
+  .sp-akce .danger{margin-left:0}
+}
+@media print{.vy-hl,.levemenu,.lista,.spodni,.filters{display:none!important}body.shell{padding-left:0}}
+.sp-udaje{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}

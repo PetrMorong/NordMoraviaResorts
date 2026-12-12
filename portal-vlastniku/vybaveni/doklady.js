@@ -42,7 +42,7 @@ const _dkSetTab = setAdminTab;
 setAdminTab = function (t) { DK_OPEN = null; DK_SEL = new Set(); _dkSetTab(t); };
 
 /* ---------- načtení ---------- */
-const dkMap = d => ({ id: d.id, firma: d.firma_id, obj: d.objekt_id, stredisko: d.stredisko, jednotka: d.jednotka_id, apartman: d.apartman || '', datum: d.datum, duzp: d.duzp, splatnost: d.datum_splatnosti,
+const dkMap = d => ({ id: d.id, firma: d.firma_id, obj: d.objekt_id, stredisko: d.stredisko, jednotka: d.jednotka_id, apartman: d.apartman || '', datum: d.datum, duzp: d.duzp, mesicN: d.mesic_nakladu ? d.mesic_nakladu.slice(0, 7) : '', splatnost: d.datum_splatnosti,
   dodavatel: d.dodavatel, ico: d.dodavatel_ico || '', cislo: d.cislo_dokladu || '', zaklad: d.zaklad, dph: d.dph, celkem: Number(d.celkem), sazba: d.sazba_dph, platil: d.platil, platilJmeno: d.platil_jmeno || '',
   nahrada: d.nahrada_vyplacena, ucet: d.cislo_uctu || '', banka: d.kod_banky || '', vs: d.vs || '', ss: d.ss || '', stav: d.stav, zaplaceno: d.zaplaceno_dne, naskenovano: d.naskenovano, pdf: d.pdf_odkaz || '',
   poznamka: d.poznamka || '', upozorneni: d.upozorneni || '', zdroj: d.zdroj, list: d.zdroj_list || '', flexi: d.flexi_id, vlozil: d.vlozil, zkontroloval: d.zkontroloval, schvalil: d.schvalil, vytvoreno: d.vytvoreno });
@@ -64,10 +64,10 @@ const _dkLoad = loadModules;
 loadModules = async function () { await _dkLoad(); await loadDoklady(); };
 
 /* ---------- uložení ---------- */
-const DK_SLOUPCE = { firma: 'firma_id', obj: 'objekt_id', stredisko: 'stredisko', jednotka: 'jednotka_id', apartman: 'apartman', datum: 'datum', duzp: 'duzp', splatnost: 'datum_splatnosti', dodavatel: 'dodavatel', ico: 'dodavatel_ico',
+const DK_SLOUPCE = { firma: 'firma_id', obj: 'objekt_id', stredisko: 'stredisko', jednotka: 'jednotka_id', apartman: 'apartman', datum: 'datum', duzp: 'duzp', mesicN: 'mesic_nakladu', splatnost: 'datum_splatnosti', dodavatel: 'dodavatel', ico: 'dodavatel_ico',
   cislo: 'cislo_dokladu', zaklad: 'zaklad', dph: 'dph', celkem: 'celkem', sazba: 'sazba_dph', platil: 'platil', platilJmeno: 'platil_jmeno', nahrada: 'nahrada_vyplacena', ucet: 'cislo_uctu', banka: 'kod_banky', vs: 'vs', ss: 'ss',
   stav: 'stav', zaplaceno: 'zaplaceno_dne', naskenovano: 'naskenovano', pdf: 'pdf_odkaz', poznamka: 'poznamka', upozorneni: 'upozorneni' };
-const dkRow = p => { const r = {}; Object.entries(p).forEach(([k, v]) => { if (DK_SLOUPCE[k]) r[DK_SLOUPCE[k]] = v === '' ? null : v; }); return r; };
+const dkRow = p => { const r = {}; Object.entries(p).forEach(([k, v]) => { if (DK_SLOUPCE[k]) r[DK_SLOUPCE[k]] = v === '' ? null : k === 'mesicN' && v ? v + '-01' : v; }); return r; };
 async function dkUlozit(ids, patch, msg) {
   ids = [].concat(ids);
   return run(async () => {
@@ -112,7 +112,7 @@ function dkFiltrovane(bezMesice) {
   return DOKLADY.filter(x => {
     if (CUR_OBJ !== 'all' && x.obj !== CUR_OBJ) return false;
     if (!DK_VSE() && !VEDENI() && x.vlozil !== ME.id) return false;
-    if (!bezMesice && DK_MESIC && String(x.datum).slice(0, 7) !== DK_MESIC) return false;
+    if (!bezMesice && DK_MESIC && dkMesic(x) !== DK_MESIC) return false;
     if (DK_STRED && x.stredisko !== DK_STRED) return false;
     if (DK_STAV === 'otevrene' && !['ke_kontrole', 'zkontrolovano', 'schvaleno'].includes(x.stav)) return false;
     if (DK_STAV === 'nezaplaceno' && !(['ke_kontrole', 'zkontrolovano', 'schvaleno'].includes(x.stav) && x.platil === 'firma')) return false;
@@ -125,7 +125,7 @@ function dkFiltrovane(bezMesice) {
 }
 function dokladyView() {
   if (DK_OPEN) { const x = DK_OPEN === 'new' ? null : DOKLADY.find(d => d.id === DK_OPEN); if (x || DK_OPEN === 'new') return dkForm(x); }
-  const mesice = [...new Set(DOKLADY.map(x => String(x.datum).slice(0, 7)))].sort().reverse();
+  const mesice = [...new Set(DOKLADY.map(dkMesic))].sort().reverse();
   const list = dkFiltrovane().sort((a, b) => String(b.datum).localeCompare(String(a.datum)) || String(b.vytvoreno).localeCompare(String(a.vytvoreno)));
   const sum = list.reduce((a, x) => a + x.celkem, 0), nezapl = list.filter(x => ['ke_kontrole', 'zkontrolovano', 'schvaleno'].includes(x.stav) && x.platil === 'firma');
   const poSpl = list.filter(dkPoSplatnosti), upoz = DOKLADY.filter(x => x.upozorneni && (CUR_OBJ === 'all' || x.obj === CUR_OBJ)).length;
@@ -221,6 +221,8 @@ function dkForm(x) {
     <div class="row2"><div class="field"><label>Číslo účtu</label><input id="dk-uc" value="${esc(v.ucet)}" ${dis} placeholder="123456789 nebo 19-123456789"></div>
       <div class="row2" style="gap:8px"><div class="field"><label>Kód banky</label><input id="dk-ban" value="${esc(v.banka)}" ${dis} inputmode="numeric" maxlength="4"></div><div class="field"><label>VS</label><input id="dk-vs" value="${esc(v.vs)}" ${dis} inputmode="numeric"></div></div></div>
     <div class="row2"><div class="field"><label>Číslo dokladu</label><input id="dk-cis" value="${esc(v.cislo)}" ${dis}></div>
+      <div class="field"><label>Náklad patří do měsíce</label><input id="dk-mes" type="month" value="${esc(v.mesicN || '')}" ${dis} title="Prázdné = podle data plnění"></div></div>
+    <div class="row2">
       <div class="field"><label>Odkaz na PDF (Google Disk)</label><input id="dk-pdf" value="${esc(v.pdf || '')}" ${dis} placeholder="https://drive.google.com/…"></div></div>
     <div class="field"><label>Poznámka</label><input id="dk-poz" value="${esc(v.poznamka)}" ${dis} placeholder="např. fa k opravnému dokladu"></div>
     ${lze ? `<button class="btn" onclick="dkUlozitForm(${x ? `'${q(x.id)}'` : 'null'})">${nove ? 'Uložit doklad' : 'Uložit změny'}</button>` : ''}
@@ -248,7 +250,7 @@ async function dkUlozitForm(id) {
   const jed = $('dk-jed').value || null, u = jed ? UNITS.find(x => x.id === jed) : null;
   const p = { dodavatel: $('dk-dod').value.trim(), ico: $('dk-ico').value.trim(), datum: $('dk-dat').value, splatnost: $('dk-spl').value || null, celkem: n('dk-cel'), sazba: $('dk-saz').value === '' ? null : +$('dk-saz').value,
     zaklad: n('dk-zak'), dph: n('dk-dph'), firma: $('dk-fir').value, obj: $('dk-obj').value, stredisko: $('dk-str').value, jednotka: jed, apartman: u ? u.label : '', platil: $('dk-pla').value, platilJmeno: $('dk-plj').value.trim(),
-    ucet: $('dk-uc').value.trim(), banka: $('dk-ban').value.trim(), vs: $('dk-vs').value.trim(), cislo: $('dk-cis').value.trim(), pdf: $('dk-pdf').value.trim(), poznamka: $('dk-poz').value.trim() };
+    ucet: $('dk-uc').value.trim(), banka: $('dk-ban').value.trim(), vs: $('dk-vs').value.trim(), cislo: $('dk-cis').value.trim(), mesicN: $('dk-mes').value, pdf: $('dk-pdf').value.trim(), poznamka: $('dk-poz').value.trim() };
   if (!p.dodavatel || !p.datum || p.celkem == null || !p.stredisko || !p.firma || !p.obj) return toast('Vyplňte dodavatele, datum, částku, firmu, objekt a středisko.');
   if (p.banka && !/^\d{4}$/.test(p.banka)) return toast('Kód banky má 4 číslice.');
   if (p.platil === 'personal' && !p.platilJmeno) return toast('Napište, kdo z personálu platil.');
@@ -282,13 +284,14 @@ function dokladyDnes() {
 }
 
 /* ---------- Finance: náklady z dokladů ---------- */
+const dphOdhad = s => s.bez_dph ? 0 : s.dph_odhad == null ? 21 : +s.dph_odhad;   // doklady bez rozepsané DPH
 function dokladyNaklady(obj, m) {
   const by = {};
-  DOKLADY.filter(x => x.obj === obj && String(x.datum).slice(0, 7) === m && x.stav !== 'zamitnuto').forEach(x => {
-    const s = dkStred(x.stredisko), zaklad = x.zaklad != null ? Number(x.zaklad) : (s.bez_dph ? x.celkem : x.celkem / 1.21), k = s.financni + '|' + s.nazev;
-    by[k] = by[k] || { castka: 0, odhad: false, n: 0 }; by[k].castka += zaklad; by[k].n++; if (x.zaklad == null && !s.bez_dph) by[k].odhad = true;
+  DOKLADY.filter(x => x.obj === obj && dkMesic(x) === m && x.stav !== 'zamitnuto').forEach(x => {
+    const s = dkStred(x.stredisko), zaklad = x.zaklad != null ? Number(x.zaklad) : x.celkem / (1 + dphOdhad(s) / 100), k = s.financni + '|' + s.nazev;
+    by[k] = by[k] || { castka: 0, odhad: false, n: 0 }; by[k].castka += zaklad; by[k].n++; if (x.zaklad == null && dphOdhad(s)) by[k].odhad = true;
   });
-  return Object.entries(by).map(([k, v]) => { const [str, kat] = k.split('|'); return { str, typ: 'naklad', kat, castka: v.castka, src: v.odhad ? 'doklady-odhad' : 'doklady', pozn: `${v.n} dokladů${v.odhad ? ', základ odhadem (21 % DPH)' : ''}` }; });
+  return Object.entries(by).map(([k, v]) => { const [str, kat] = k.split('|'); return { str, typ: 'naklad', kat, castka: v.castka, src: v.odhad ? 'doklady-odhad' : 'doklady', pozn: `${v.n} dokladů${v.odhad ? ', základ odhadem' : ''}` }; });
 }
 
 /* ---------- demo ---------- */

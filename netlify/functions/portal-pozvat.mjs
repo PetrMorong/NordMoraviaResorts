@@ -1,7 +1,7 @@
 // Pozvání vlastníka nebo provozní do portálu (jen správce).
 //
 // POST /.netlify/functions/portal-pozvat   (hlavička Authorization: Bearer <token přihlášeného správce>)
-//   { email, jmeno?, role: 'vlastnik'|'recepce'|'uklid'|'udrzba'|'restaurace'|'provozni'|'asistentka'|'ucetni'|'spravce', jednotka_id?, objekt_id? }
+//   { email, jmeno?, role: 'vlastnik'|'recepce'|'uklid'|'udrzba'|'restaurace'|'provozni'|'asistentka'|'ucetni'|'spravce', jednotka_id?, objekt_id? | objekty?: [] }
 // → { ok, novy: true|false, uzivatel_id }
 //
 // Nový e-mail dostane pozvánku od Supabase (šablona „Invite user“ v Supabase → Authentication → Emails).
@@ -19,9 +19,10 @@ export default async (req) => {
   let b; try { b = await req.json(); } catch { return json({ chyba: 'Neplatná data' }, 400); }
   const email = String(b.email || '').trim().toLowerCase();
   const role = ['vlastnik', 'recepce', 'uklid', 'udrzba', 'restaurace', 'provozni', 'asistentka', 'ucetni', 'spravce'].includes(b.role) ? b.role : 'vlastnik';
+  const objekty = [...new Set((Array.isArray(b.objekty) ? b.objekty : [b.objekt_id]).filter(x => typeof x === 'string' && /^[a-z0-9-]+$/.test(x)))];
   if (!EMAIL.test(email)) return json({ chyba: 'Neplatný e-mail' }, 400);
   if (role === 'vlastnik' && !b.jednotka_id) return json({ chyba: 'Vyberte jednotku' }, 400);
-  if (['recepce', 'uklid', 'udrzba', 'restaurace', 'provozni'].includes(role) && !b.objekt_id) return json({ chyba: 'Vyberte objekt' }, 400);
+  if (['recepce', 'uklid', 'udrzba', 'restaurace', 'provozni'].includes(role) && !objekty.length) return json({ chyba: 'Vyberte objekt' }, 400);
 
   try {
     let [profil] = await rest(`uzivatele?email=eq.${encodeURIComponent(email)}&select=id,role`);
@@ -41,7 +42,7 @@ export default async (req) => {
     await rest(`uzivatele?id=eq.${profil.id}`, { method: 'PATCH', body: { role: novaRole, ...(b.jmeno ? { jmeno: b.jmeno } : {}) } });
 
     if (b.jednotka_id) await rest('vlastnici_jednotek', { method: 'POST', body: { uzivatel_id: profil.id, jednotka_id: b.jednotka_id }, prefer: 'resolution=ignore-duplicates' });
-    if (['recepce', 'uklid', 'udrzba', 'restaurace', 'provozni'].includes(role) && b.objekt_id) await rest('provozni_objekty', { method: 'POST', body: { uzivatel_id: profil.id, objekt_id: b.objekt_id }, prefer: 'resolution=ignore-duplicates' });
+    if (['recepce', 'uklid', 'udrzba', 'restaurace', 'provozni'].includes(role) && objekty.length) await rest('provozni_objekty', { method: 'POST', body: objekty.map(o => ({ uzivatel_id: profil.id, objekt_id: o })), prefer: 'resolution=ignore-duplicates' });
 
     return json({ ok: true, novy, uzivatel_id: profil.id });
   } catch (e) {

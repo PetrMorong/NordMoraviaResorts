@@ -11,7 +11,7 @@
 <link rel="icon" href="../../icons/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,500;1,500&family=Inter:wght@400;500;600;700&family=DM+Serif+Display:ital@0;1&family=Poppins:wght@400;500;600;700&family=Unbounded:wght@400;500;600&family=Manrope:wght@400;500;600;700&family=Cormorant+Garamond:wght@500&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,500;1,500&family=Inter:wght@400;500;600;700&family=DM+Serif+Display:ital@0;1&family=Poppins:wght@400;500;600;700&family=Unbounded:wght@400;500;600&family=Manrope:wght@400;500;600;700&family=Cormorant+Garamond:wght@500&family=DM+Sans:wght@400;500;600;700&family=Cinzel:wght@600&family=Raleway:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root{
     color-scheme: dark;
@@ -190,6 +190,42 @@
   body.theme-cd .toast{background:#231204;color:#F6EFE6;border-color:#231204}
   body.theme-cd .field select,body.theme-cd .field input,body.theme-cd .field textarea{background:#fff}
   body.theme-cd .meter i{background:#8E2429}
+
+  /* ===== Nord Moravia Resorts (všechny objekty, přihlášení) – podle assets/nmr.css ===== */
+  .nmr-logo{display:inline-flex;align-items:center;gap:12px}
+  .nmr-logo svg{width:24px;height:28px;flex:none}
+  .nmr-logo b{display:block;font-family:"Cinzel",Georgia,serif;font-weight:600;font-size:17px;letter-spacing:.18em;line-height:1;white-space:nowrap}
+  .nmr-logo small{display:block;font-family:"Raleway",system-ui,sans-serif;font-size:9px;font-weight:500;letter-spacing:.32em;text-transform:uppercase;opacity:.75;margin-top:5px;white-space:nowrap}
+  body.theme-nmr{
+    color-scheme:light; --radius:2px;
+    --page:#F8F4EE; --surface:#FFFFFF; --surface-2:#F8F4EE; --surface-3:#EFE8DC;
+    --border:#DDD4C5; --border-strong:#C6BAA6;
+    --text-primary:#111111; --text-secondary:#57524B; --muted:#6A645C;
+    --accent:#7A5C12; --accent-soft:rgba(184,146,46,.14);
+    --good:#2F6B3A; --good-bg:rgba(47,107,58,.11);
+    --warn:#7F4E08; --warn-bg:rgba(184,146,46,.17);
+    --critical:#9C2B27; --critical-bg:rgba(156,43,39,.10);
+    --info:#2A2826; --info-bg:#EFE8DC;
+    font-family:"Raleway",system-ui,sans-serif;font-variant-numeric:lining-nums;font-weight:500;
+  }
+  body.theme-nmr :is(button,input,select,textarea){font-variant-numeric:lining-nums}
+  body.theme-nmr :is(.tabular,.num){font-variant-numeric:lining-nums tabular-nums}
+  body.theme-nmr .display{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;font-style:normal;letter-spacing:-.01em}
+  body.theme-nmr .section h2,body.theme-nmr .proposal h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;font-size:25px;line-height:1.15}
+  body.theme-nmr :is(.btn,.section,.tile,.item,.card,.banner,.hero,.chip,.bytcard,.dlazdice,.nv,.nv-btn,.nv-n,.stitek,.nv-stitek,.pop,.pop button,.field input,.field select,.field textarea,.nv-resort select,.nv-hledat input,.seg,.seg button,.kcol,.ukcard,.unitbtn,.bytfotky img,.pill,.toast,.login-card){border-radius:2px}
+  body.theme-nmr .btn{background:#111;color:#F8F4EE}
+  body.theme-nmr .btn:hover{background:#2A2826;filter:none}
+  body.theme-nmr .btn.ghost{background:transparent;color:#111;border:1px solid #111}
+  body.theme-nmr .btn.ok{background:var(--good-bg);color:var(--good);border:1px solid rgba(47,107,58,.4)}
+  body.theme-nmr .btn.danger{background:var(--critical-bg);color:var(--critical);border:1px solid rgba(156,43,39,.35)}
+  body.theme-nmr .seg button.on{background:#111;color:#F8F4EE}
+  body.theme-nmr .chip.on{background:#111;border-color:#111;color:#F8F4EE}
+  body.theme-nmr .tile .v{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;font-size:30px;line-height:1.1}
+  body.theme-nmr .tile .v small{font-family:"Raleway",system-ui,sans-serif}
+  body.theme-nmr .banner.ok{color:#23512C}
+  body.theme-nmr .banner.warn{color:#5E3A06}
+  body.theme-nmr .toast{background:#111;color:#F8F4EE;border-color:#111}
+  body.theme-nmr :is(.item,.field input,.field select,.field textarea){background:#fff}
 
   /* ===== Brand Soutok Kouty – podle logomanuálu a soutok-kouty/assets/style.css ===== */
   body.theme-sk{
@@ -433,16 +469,17 @@
   details.card summary{cursor:pointer}
   @media print{.topbar,.tabs,.bar,.btn,.unit-header,.tiles{display:none!important}.section{border:none}.mdbody{color:#000}}
 </style>
-<link rel="stylesheet" href="navigace.css?v=16">
-<link rel="stylesheet" href="uklid.css?v=16">
+<link rel="stylesheet" href="navigace.css?v=18">
+<link rel="stylesheet" href="uklid.css?v=18">
+<link rel="stylesheet" href="sprava.css?v=18">
 </head>
-<body>
+<body class="theme-nmr">
 <nav class="levemenu" id="nav" aria-label="Hlavní menu"></nav>
 <header class="lista" id="lista"></header>
 <div class="wrap">
   <div class="topbar">
     <div class="brand">
-      <span class="mark display">Nord Moravia Resorts</span>
+      <span class="nmr-logo" role="img" aria-label="Nord Moravia Resorts &amp; Wellness"><svg viewBox="0 0 90 104" fill="none" aria-hidden="true"><path d="M14,90 L14,14 L76,90 L76,14" stroke="#B8922E" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg><span aria-hidden="true"><b>NORD MORAVIA</b><small>Resorts &amp; Wellness</small></span></span>
     </div>
     <span style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
       <span class="badge outline demo-only">Ukázka · fiktivní data</span>
@@ -457,15 +494,16 @@
 <nav class="spodni" id="spodni" aria-label="Rychlé menu"></nav>
 <div class="lightbox" id="lightbox" onclick="this.classList.remove('on')"><img id="lb-img" alt=""></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="app.js?v=16"></script>
-<script src="moduly.js?v=16"></script>
-<script src="vzory.js?v=16"></script>
-<script src="provoz.js?v=16"></script>
-<script src="ukoly.js?v=16"></script>
-<script src="doklady.js?v=16"></script>
-<script src="byty.js?v=16"></script>
-<script src="uklid.js?v=16"></script>
-<script src="navigace.js?v=16"></script>
+<script src="app.js?v=18"></script>
+<script src="moduly.js?v=18"></script>
+<script src="vzory.js?v=18"></script>
+<script src="provoz.js?v=18"></script>
+<script src="ukoly.js?v=18"></script>
+<script src="doklady.js?v=18"></script>
+<script src="byty.js?v=18"></script>
+<script src="uklid.js?v=18"></script>
+<script src="sprava.js?v=18"></script>
+<script src="navigace.js?v=18"></script>
 
 </body>
 </html>

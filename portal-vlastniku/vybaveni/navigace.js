@@ -23,12 +23,12 @@ const IK_CESTY = {
 const IK = k => `<svg class="ik" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IK_CESTY[k] || ''}</svg>`;
 
 /* ---------- co kam patří ---------- */
-const NAV_IKONA = { dnes: 'dnes', ukoly: 'ukoly', zavady: 'zavady', uklid: 'uklid', pobyty: 'pobyty', sklad: 'sklad', doklady: 'finance', reporty: 'finance', prirucka: 'dokumenty', zacvik: 'tym', systemy: 'dokumenty' };
+const NAV_IKONA = { dnes: 'dnes', ukoly: 'ukoly', zavady: 'zavady', uklid: 'uklid', pobyty: 'pobyty', sklad: 'sklad', doklady: 'finance', reporty: 'finance', prirucka: 'dokumenty', zacvik: 'tym', systemy: 'dokumenty', energie: 'finance' };
 const NAV_HLAVNI = ['dnes', 'ukoly', 'zavady', 'uklid', 'pobyty'];
 const NAV_SKUPINY = [
   ['sklad', 'Sklad a nákup', 'sklad', ['sklad', 'objednavky']],
   ['jednotky', 'Apartmány a vlastníci', 'jednotky', ['byty', 'pripady', 'soupisy', 'vzor']],
-  ['finance', 'Finance', 'finance', ['doklady', 'vyplaty', 'finance']],
+  ['finance', 'Finance', 'finance', ['finance', 'doklady', 'vyplaty', 'energie']],
   ['tym', 'Tým a postupy', 'tym', ['prirucka', 'zacvik', 'checklisty', 'reporty', 'lide']],
   ['dokumenty', 'Dokumenty a systémy', 'dokumenty', ['dokumenty', 'systemy', 'odkazy']]
 ];
@@ -38,11 +38,12 @@ const OWNER_NAV = [['prehled', 'Přehled', 'dnes'], ['soupis', 'Soupis vybavení
 
 /* logo a ozdoba v menu podle značky objektu */
 const ZNACKY = {
+  'theme-nmr': { logo: '<span class="nmr-logo" role="img" aria-label="Nord Moravia Resorts &amp; Wellness"><svg viewBox="0 0 90 104" fill="none" aria-hidden="true"><path d="M14,90 L14,14 L76,90 L76,14" stroke="#B8922E" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg><span aria-hidden="true"><b>NORD MORAVIA</b><small>Resorts &amp; Wellness</small></span></span>', motiv: '<svg class="nv-motiv" viewBox="0 0 90 104" fill="none" aria-hidden="true"><path d="M14,90 L14,14 L76,90 L76,14" stroke="#B8922E" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>' },
   'theme-cd': { logo: '<img src="../../cerveny-dvur/images/logo-light.svg" alt="Resort Červený dvůr">', motiv: `<svg class="nv-motiv" viewBox="0 0 125 216" aria-hidden="true" fill="currentColor">${[0, 1, 2, 3].map(i => `<path d="M0 ${27 + i * 41} 58 ${i * 41}v25L0 ${52 + i * 41}zM71 ${i * 41}l54 24v26L71 ${25 + i * 41}z"/>`).join('')}</svg>` },
   'theme-vr': { logo: '<img src="../../vila-republika/images/logo-light.svg" alt="Vila Republika">', motiv: '<img class="nv-motiv" src="../../vila-republika/images/symbol.svg" alt="">' },
   'theme-sk': { logo: '<img src="../../soutok-kouty/images/logo-light.svg" alt="Soutok Kouty">', motiv: '<svg class="nv-motiv" viewBox="0 0 150 190" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M60 1h110v110H60zM20 60h90v90H20zM80 90h100v99H80z"/></svg>' }
 };
-const znacka = () => ZNACKY[Object.keys(ZNACKY).find(t => document.body.classList.contains(t))] || { logo: '<span class="display">Nord Moravia Resorts</span>', motiv: '' };
+const znacka = () => ZNACKY[Object.keys(ZNACKY).find(t => document.body.classList.contains(t))] || ZNACKY['theme-nmr'];
 
 const navTabs = () => adminTabs().filter(x => !x[0].startsWith('|')).map(([k, t]) => [k, NAV_NAZEV[k] || t]);
 const navMa = k => navTabs().some(x => x[0] === k);

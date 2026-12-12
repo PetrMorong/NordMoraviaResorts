@@ -1,5 +1,6 @@
 // Import výnosů a nákladů do Financí portálu.
 //   Previo    – tržby ubytování podle nocí v měsíci (Hotel.searchReservations), bez DPH (PREVIO_DPH, výchozí 12 %)
+//   Reservio  – tržby wellness podle dne návštěvy, bez DPH (WELLNESS_DPH, výchozí 21 %)
 //   Dotykačka – tržby restaurace z uzavřených položek účtů (bez DPH), volitelně část do wellness
 //
 // Všechny zdroje vrací řádky { objekt_id, stredisko, typ, kategorie, castka, poznamka } za jeden měsíc (YYYY-MM).
@@ -10,6 +11,7 @@
 // Místa označená OVĚŘIT je potřeba při prvním spuštění zkontrolovat v režimu nanečisto (tlačítko ve Financích).
 import { previo, tags, val } from './previo.mjs';
 import { vsechnyResorty, env } from './resorty.mjs';
+import { reservioKlic, rezervaceObdobi } from './reservio.mjs';
 
 const OBJEKT_RESORTU = { 'cerveny-dvur': 'rapotin', 'vila-republika': 'vila' };
 const json = (s, d) => { try { return s ? JSON.parse(s) : d; } catch { return d; } };
@@ -18,16 +20,31 @@ const noci = (a, b) => Math.max(0, Math.round((b - a) / 864e5));
 
 /* ---------------- Previo ---------------- */
 export const previoZapnuto = () => vsechnyResorty().some(r => env(r, 'PREVIO_API_KEY') || env(r, 'PREVIO_LOGIN'));
-export async function previoMesic(m) {
+/** Kurz měny k 15. dni měsíce podle ČNB (u běžícího měsíce dnešní). Bez něj se cizoměnová rezervace nezapočte – raději chyba než eura počítaná jako koruny. */
+const kurzy = new Map();
+async function kurzCzk(mena, m) {
+  if (!mena || mena === 'CZK') return 1;
+  const den = [m + '-15', new Date().toISOString().slice(0, 10)].sort()[0];
+  if (!kurzy.has(den)) {
+    const r = await fetch(`https://api.cnb.cz/cnbapi/exrates/daily?date=${den}&lang=EN`, { signal: AbortSignal.timeout(8000) });
+    if (!r.ok) throw new Error(`Kurz ČNB ${den}: ${r.status}`);
+    kurzy.set(den, Object.fromEntries(((await r.json()).rates || []).map(k => [k.currencyCode, k.rate / k.amount])));
+  }
+  const k = kurzy.get(den)[mena]; if (!k) throw new Error(`ČNB nemá kurz měny ${mena}`);
+  return k;
+}
+export async function previoMesic(m, chyby = []) {
   const { od, doo, odS, doS } = mesicRozsah(m);
   const dph = Number(process.env.PREVIO_DPH || 12);
   const out = [];
   for (const r of vsechnyResorty()) {
     if (!(env(r, 'PREVIO_API_KEY') || env(r, 'PREVIO_LOGIN'))) continue;
     const objekt = OBJEKT_RESORTU[r.id]; if (!objekt) continue;
-    // OVĚŘIT: Hotel.searchReservations s <term> vrací rezervace překrývající období; cena v <price> (s DPH, celý pobyt)
-    const xml = await previo(r, 'Hotel.searchReservations', `<term><from>${odS}</from><to>${doS}</to></term>`);
-    let trzba = 0, nociM = 0, pocet = 0;
+    // Ověřeno na Červeném dvoře (11/2026): jeden záznam = jeden pokoj, <price> = cena pokoje za celý pobyt s DPH v měně rezervace.
+    let xml;
+    try { xml = await previo(r, 'Hotel.searchReservations', `<term><from>${odS}</from><to>${doS}</to><termType>overlap</termType></term><limit>1000</limit>`); }
+    catch (e) { chyby.push(`${r.nazev}: ${/1023|Unauthorized/.test(e.message) ? 'API klíč nemá k tomuto hotelu v Previu přístup' : e.message.slice(0, 200)}`); continue; }   // výpadek jednoho resortu nesmí shodit druhý
+    let trzba = 0, nociM = 0, pocet = 0, cizi = 0;
     for (const rez of tags(xml, 'reservation')) {
       const cos = Number(val(rez, 'cosId') || val(rez, 'statusId') || 0);
       if ([1, 7].includes(cos)) continue;                       // opce, zrušeno
@@ -38,11 +55,28 @@ export async function previoMesic(m) {
       const celk = noci(a, b); if (!celk) continue;
       const vMesici = noci(new Date(Math.max(a, od)), new Date(Math.min(b, doo)));
       if (!vMesici) continue;
-      trzba += cena * vMesici / celk; nociM += vMesici; pocet++;
+      const mena = val(rez, 'code') || 'CZK'; if (mena !== 'CZK') cizi++;
+      trzba += cena * await kurzCzk(mena, m) * vMesici / celk; nociM += vMesici; pocet++;
     }
     if (trzba) out.push({ objekt_id: objekt, stredisko: 'ubytovani', typ: 'vynos', kategorie: 'Tržby ubytování', castka: Math.round(trzba / (1 + dph / 100)),
       poznamka: `Previo: ${pocet} rezervací, ${nociM} pokojonocí (DPH ${dph} %)` });
   }
+  return out;
+}
+
+/* ---------------- Reservio (wellness) ---------------- */
+// Platné rezervace (potvrzené a přijaté) podle dne návštěvy. Nulové = poukazy, balíčky a ubytovaní s wellness v ceně – tržba je jinde.
+export const reservioZdroj = () => vsechnyResorty().some(r => reservioKlic(r));
+export async function reservioMesic(m, chyby = []) {
+  const { odS, doS } = mesicRozsah(m), dph = Number(process.env.WELLNESS_DPH || 21), out = [];
+  for (const r of vsechnyResorty()) {
+    const objekt = OBJEKT_RESORTU[r.id]; if (!objekt || !reservioKlic(r)) continue;
+    let rez; try { rez = await rezervaceObdobi(r, odS, doS); } catch (e) { chyby.push(`${r.nazev}: ${e.message.slice(0, 200)}`); continue; }
+    const placene = rez.filter(x => x.cena > 0), suma = placene.reduce((a, x) => a + x.cena, 0);
+    if (suma) out.push({ objekt_id: objekt, stredisko: 'wellness', typ: 'vynos', kategorie: 'Tržby wellness', castka: Math.round(suma / (1 + dph / 100)),
+      poznamka: `Reservio: ${placene.length} placených návštěv, dalších ${rez.length - placene.length} za 0 Kč (poukazy, balíčky) (DPH ${dph} %)` });
+  }
+  if (!out.length && chyby.length) throw new Error(chyby.join(' · '));
   return out;
 }
 
@@ -83,5 +117,6 @@ export async function dotykackaMesic(m) {
 
 export const ZDROJE = {
   previo: { nazev: 'Previo', zapnuto: previoZapnuto, nacti: previoMesic },
+  reservio: { nazev: 'Reservio', zapnuto: reservioZdroj, nacti: reservioMesic },
   dotykacka: { nazev: 'Dotykačka', zapnuto: dotykackaZapnuto, nacti: dotykackaMesic }
 };
