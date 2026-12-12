@@ -182,7 +182,7 @@ function vysledovka(objs, m) {
     if (!vy('restaurace') && na(/kuchyň|^bar|suroviny/i)) chybi.push(jm + 'tržby restaurace a baru (nákup surovin v nákladech je)');
     if (f.bezNakladu) chybi.push(jm + 'faktury a účtenky za tento měsíc');
     if (!na(/mzdy a dpp/i)) chybi.push(jm + (na(/mzdy/i) ? 'mzdy zaměstnanců (zatím jen fakturované odměny)' : 'mzdy'));
-    if (OBJECTS[o]?.model === 'najem' && !na(/úplaty/i)) chybi.push(jm + 'úplaty vlastníkům bytů');
+    if (OBJECTS[o]?.model === 'najem' && !na(/úplaty/i)) chybi.push(jm + 'smlouvy a úplaty vlastníkům bytů');
     const bez = MISTA.filter(p => p.obj === o && spPlati(p, m) && !p.zaloha && !maDoklad(o, m, p.dodavatel)); if (bez.length) chybi.push(jm + 'cena: ' + bez.map(p => p.nazev).join(', '));
   });
   if (spl.some(x => x.bezUroku)) chybi.push('úrok u splátek (' + spl.filter(x => x.bezUroku).map(x => x.nazev).join(', ') + ')');

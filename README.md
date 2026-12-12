@@ -277,7 +277,7 @@ Dokud Supabase není nastavené, stránka běží jako **ukázka s fiktivními d
 - *Úklid a inventura* – uklízečka na mobilu označí jen to, co chybí / je poškozené; vznikne závada, případně výdej ze skladu.
 - *Sklad* – prádlo, náhradní vybavení, spotřební a údržbový materiál, minima, pohyby (kdo, kam).
 - *Objednávky* – návrh vzniká z „Doplnit do všech“ a z docházejících zásob; po doručení se faktura rozpočítá na apartmány (cena vlastníkovi se nikdy nezvýší nad oznámenou) a naskladní.
-- *Výplaty* – podklad pro účetní: úplata − vybavení − pobyty − snížení = k výplatě, export CSV, uzavření měsíce.
+- *Výplaty* – podklad pro účetní: úplata − vybavení − pobyty − snížení ± opravy = k výplatě, export CSV, uzavření měsíce, označení vyplacených.
 - *Budoucí vlastníci* – kupující se SoSBK, termín předání, kuchyň v ceně a klimatizace u jednotky (Apartmány → Upravit, Soupisy).
 - *Dokumenty* – smlouvy, protokoly, pojistky (vlastník nahrává sám), revize; hlídání konce platnosti.
 
@@ -299,7 +299,7 @@ Dokud Supabase není nastavené, stránka běží jako **ukázka s fiktivními d
 ### Zprovoznění (jednorázově, ~20 min)
 1. **Supabase** – https://supabase.com → New project, region **Frankfurt (eu-central-1)** (odkaz „Need a specific region?“), silné heslo k DB si uložit. Data access: „Enable Data API“ zapnout, „Grant API access to new tables automatically“ nechat vypnuté (práva dávají migrace), „Enable RLS on new tables automatically“ zapnout.
 2. **SQL Editor** → postupně vložit a spustit: `supabase/migrations/001_vybaveni.sql`, `002_storage.sql`, `003_provoz.sql`, `004_budouci_vlastnici.sql`,
-   `005_rizeni.sql`, `006_role_zacvik.sql`, `007_ukoly.sql`, `008_finance_import.sql`, `009_doklady.sql`, `010_prava_server.sql`, `011_fotky_jednotek.sql`, `012_uklidy.sql`, `013_uzivatele_vysledovka.sql`, `014_provozovatele.sql`, pak `supabase/seed.sql` (objekty + standardy), `supabase/seed_rapotin_jednotky.sql` (39 jednotek Rapotína dle prohlášení vlastníka, bez jmen), `supabase/seed_rapotin_fotky.sql` (fotky bytů 1, 3, 4, 19, 20)
+   `005_rizeni.sql`, `006_role_zacvik.sql`, `007_ukoly.sql`, `008_finance_import.sql`, `009_doklady.sql`, `010_prava_server.sql`, `011_fotky_jednotek.sql`, `012_uklidy.sql`, `013_uzivatele_vysledovka.sql`, `014_provozovatele.sql`, `015_smlouvy_vyuctovani.sql`, pak `supabase/seed.sql` (objekty + standardy), `supabase/seed_rapotin_jednotky.sql` (39 jednotek Rapotína dle prohlášení vlastníka, bez jmen), `supabase/seed_rapotin_fotky.sql` (fotky bytů 1, 3, 4, 19, 20)
    a `supabase/seed_vzory.sql` (obecné vzorové postupy, checklisty a plány zácviku – označené „vzor“, upravit na míru).
    Jména vlastníků a úplaty (`vlastnici_rapotin_SOUKROME.sql`) a firemní postupy, odkazy na Disk a katalog systémů (`prirucka_a_odkazy_SOUKROME.sql`)
    se nahrávají mimo git – repozitář je veřejný.
@@ -326,6 +326,14 @@ Dokud Supabase není nastavené, stránka běží jako **ukázka s fiktivními d
 - Nový klient: `insert into tenanti (id, nazev)`, resorty v `objekty` s jeho `tenant_id`, správce přes `pripravene_role` nebo `clenstvi`.
 - **Nová tabulka** musí mít `tenant_id`, trigger `a_tenant`, pravidlo `izolace_tenanta` a složené klíče. Po každé migraci spustit `supabase/testy/izolace_tenantu.sql` (skončí hláškou TEST OK a vše vrátí zpět).
 - Netlify funkce se service klíčem pravidla obcházejí: filtrovat podle `kdo.tenant_id` a `kdo.objekty` z `volajici()`. Přístupy v proměnných prostředí patří provozovateli `PORTAL_TENANT` (výchozí `nmr`).
+
+### Smlouvy a vyúčtování vlastníkům
+- Model, úplata i počet nocí patří ke smlouvě bytu (`smlouvy`, platnost od–do, bez překryvů), ne k resortu. Dočasné výjimky jsou v `smlouvy_akce`. Bez vlastních nocí platí nastavení resortu.
+- Částky počítá databáze (`vyuctovani_radky`), portál je zobrazuje. Začátek, konec nebo změna smlouvy uprostřed měsíce se počítá poměrně po dnech.
+- `uzavrit_mesic` uloží pevný otisk do `vyuctovani`. Ten už nejde změnit ani smazat; chyba se napraví zápisem do `vyuctovani_opravy` v dalším měsíci. Záporný výsledek se převádí dál.
+- Podíl z tržeb a pool jdou zatím jen zapsat, výplata se u nich nepočítá.
+- Po změně výpočtu spustit `supabase/testy/vyuctovani.sql`.
+- V portálu to obsluhuje `smlouvy.js` (ES modul).
 
 ### Pravidla a lhůty
 - Limity jsou u každého objektu v tabulce `objekty` (`rocni_limit`, `limit_polozka`, `lhuta_namitka`, `lhuta_vyzva`, `drobne_opravy`) – po podpisu finální smlouvy je stačí přepsat.

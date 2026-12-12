@@ -4,7 +4,7 @@
    Navazuje na app.js (DB, MODE, SB, OBJECTS, UNITS, INV, EVENTS, run, refresh…)
    ===================================================================== */
 let POBYTY = [], DOKUMENTY = [], ZAVADY = [], INVENTURY = [], SKLAD = [], POHYBY = [], OBJEDNAVKY = [], KATEGORIE = {}, TEAM = {};
-let ZAV_FILTER = 'otevrene', ZAV_OPEN = null, UKLID_UNIT = null, INV_STATE = {}, SKLAD_KAT = 'vse', VYPL_MESIC = null, ZAV_FILES = [], ZAV_AFTER = [], DOC_FILE = null;
+let ZAV_FILTER = 'otevrene', ZAV_OPEN = null, UKLID_UNIT = null, INV_STATE = {}, SKLAD_KAT = 'vse', ZAV_FILES = [], ZAV_AFTER = [], DOC_FILE = null;
 
 const ROLE_LABEL = { vlastnik: 'Vlastník', recepce: 'Recepce', uklid: 'Úklid', udrzba: 'Údržba', restaurace: 'Vedoucí restaurace', provozni: 'Provozní', asistentka: 'Asistentka (doklady)', ucetni: 'Účetní (jen čtení)', spravce: 'Správce' };
 const canBill = () => ['provozni', 'spravce'].includes(ME && ME.role);
@@ -115,7 +115,8 @@ function isMain(iso) {
   return t - e === -2 * 864e5 || t - e === 864e5;
 }
 function nightsOf(od, doo) { const out = []; const d = new Date(od + 'T00:00:00Z'), end = new Date(doo + 'T00:00:00Z'); while (d < end) { out.push(d.toISOString().slice(0, 10)); d.setUTCDate(d.getUTCDate() + 1); } return out; }
-function narok(u) { const o = OBJECTS[u.obj] || {}; return { h: u.nociH ?? o.nociH ?? 5, m: u.nociM ?? o.nociM ?? 5, c: u.nociC ?? o.nociC ?? null }; }
+function narok(u) { if (u.narokDb) return { h: u.nociH ?? 0, m: u.nociM ?? 0, c: u.nociC ?? null };   // spočítala databáze podle smlouvy
+  const o = OBJECTS[u.obj] || {}; return { h: u.nociH ?? o.nociH ?? 5, m: u.nociM ?? o.nociM ?? 5, c: u.nociC ?? o.nociC ?? null }; }
 function usedNights(unitId, year, ignore) {
   let h = 0, m = 0;
   POBYTY.filter(p => p.unit === unitId && ['pozadavek', 'potvrzeno'].includes(p.stav) && p.id !== ignore).forEach(p => nightsOf(p.od, p.do).forEach(n => { if (+n.slice(0, 4) === year) isMain(n) ? h++ : m++; }));
@@ -587,51 +588,7 @@ async function orderDelivered(id) {
 /* =====================================================================
    VÝPLATY – podklad pro účetní
    ===================================================================== */
-function monthEnd(m) { const [mm, yy] = m.split('/').map(Number); return iso(new Date(yy, mm, 0)); }
-function payRows(units, mesic) {
-  const end = monthEnd(mesic);
-  return units.filter(inProvoz).map(u => {
-    const ev = EVENTS.filter(e => e.unit === u.id && ['k_zapocteni', 'souhlas'].includes(e.stav)), evDone = EVENTS.filter(e => e.unit === u.id && e.stav === 'zapocteno' && e.mesic === mesic);
-    const st = POBYTY.filter(p => p.unit === u.id && p.stav === 'potvrzeno' && ((!p.vyuctovano && p.do <= end) || p.vyuctovano === mesic));
-    const vyb = [...ev, ...evDone].reduce((a, e) => a + e.cena * e.ks, 0), pob = st.reduce((a, p) => a + p.uklid + p.priplatek, 0), sniz = st.reduce((a, p) => a + p.snizeni, 0);
-    const uplata = OBJECTS[u.obj].model === 'najem' ? (u.uplata || 0) : null;
-    return { u, ev: [...ev, ...evDone], st, vyb, pob, sniz, uplata, vyplatit: uplata == null ? null : uplata - vyb - pob - sniz, closed: !ev.length && evDone.length + st.filter(p => p.vyuctovano === mesic).length > 0 };
-  }).filter(r => r.uplata || r.vyb || r.pob || r.sniz);
-}
-function vyplatyView(units) {
-  VYPL_MESIC ||= curMonth();
-  const months = [-2, -1, 0, 1].map(k => { const x = new Date(); x.setDate(1); x.setMonth(x.getMonth() + k); return (x.getMonth() + 1) + '/' + x.getFullYear(); });
-  const rows = payRows(units, VYPL_MESIC), t = k => rows.reduce((a, r) => a + (r[k] || 0), 0);
-  return `<div class="section"><h2>Podklad k výplatám · ${esc(VYPL_MESIC)}</h2>
-    <p class="sub">Úplata minus srážky: vybavení (čl. 7), úklid a příplatky za vlastní pobyty (čl. 6 odst. 5) a snížení za noci nad limit (čl. 5 odst. 2). Po odeslání výplat měsíc uzavřete – položky se označí jako stržené a vlastníci je uvidí ve vyúčtování.</p>
-    <div class="bar"><div class="field"><select onchange="VYPL_MESIC=this.value;renderAdmin()">${months.map(m => `<option ${m === VYPL_MESIC ? 'selected' : ''}>${m}</option>`).join('')}</select></div>
-      <button class="btn ghost small" onclick="exportPay()">Export pro účetní (CSV)</button>${CUR_OBJ !== 'all' ? `<button class="btn small" onclick="closeMonth()">Uzavřít ${esc(VYPL_MESIC)}</button>` : '<span class="note">Pro uzavření měsíce vyberte objekt.</span>'}</div>
-    ${rows.length ? `<div class="tscroll"><table class="t"><thead><tr><th>Jednotka</th><th>Vlastník</th><th class="num">Úplata</th><th class="num">Vybavení</th><th class="num">Pobyty</th><th class="num">Snížení</th><th class="num">K výplatě</th></tr></thead><tbody>
-    ${rows.map(r => `<tr><td><b>${esc(r.u.label)}</b>${CUR_OBJ === 'all' ? `<div class="sm">${esc(OBJECTS[r.u.obj].name)}</div>` : ''}${r.u.mine ? ' ' + pill('mut', 'můj') : ''}${r.closed ? ' ' + pill('ok', 'uzavřeno') : ''}</td><td>${esc(ownerLabel(r.u))}</td>
-      <td class="num tabular">${r.uplata == null ? '<span class="note">pool</span>' : r.uplata ? fmt(r.uplata) : '<span class="pill warn">doplnit</span>'}</td>
-      <td class="num tabular">${r.vyb ? '−' + fmt(r.vyb) : '–'}${r.ev.length ? `<div class="sm">${r.ev.map(e => esc(e.item)).join(', ')}</div>` : ''}</td>
-      <td class="num tabular">${r.pob ? '−' + fmt(r.pob) : '–'}${r.st.length ? `<div class="sm">${r.st.map(p => d(p.od)).join(', ')}</div>` : ''}</td>
-      <td class="num tabular">${r.sniz ? '−' + fmt(r.sniz) : '–'}</td><td class="num tabular"><b>${r.vyplatit == null ? '–' : fmt(r.vyplatit)}</b></td></tr>`).join('')}
-    </tbody><tfoot><tr><td colspan="2">Celkem</td><td class="num">${fmt(t('uplata'))}</td><td class="num">${t('vyb') ? '−' + fmt(t('vyb')) : '–'}</td><td class="num">${t('pob') ? '−' + fmt(t('pob')) : '–'}</td><td class="num">${t('sniz') ? '−' + fmt(t('sniz')) : '–'}</td><td class="num">${fmt(t('vyplatit'))}</td></tr></tfoot></table></div>`
-    : '<div class="empty">Pro tento měsíc nic.</div>'}
-    <p class="note" style="margin-top:10px">Garantovanou úplatu jednotky nastavíte v detailu apartmánu (Apartmány → Upravit). U poolu (Kouty) se zde vypisují jen srážky – výplata se počítá ve výpisu poolu.</p></div>`;
-}
-function exportPay() {
-  const rows = payRows(adminUnits(), VYPL_MESIC), L = [['mesic', 'objekt', 'jednotka', 'vlastnik', 'variabilni_symbol', 'uplata', 'srazka_vybaveni', 'srazka_pobyty', 'snizeni_uplaty', 'k_vyplate', 'polozky', 'doklady'].join(';')];
-  rows.forEach(r => L.push([VYPL_MESIC, OBJECTS[r.u.obj].name, r.u.label, r.u.owner, r.u.label.replace(/\D/g, ''), r.uplata ?? '', r.vyb, r.pob, r.sniz, r.vyplatit ?? '',
-    r.ev.map(e => e.item).concat(r.st.map(p => `pobyt ${p.od}–${p.do}`)).join(' | '), r.ev.map(e => e.doklad).filter(Boolean).join(' | ')].map(x => '"' + String(x ?? '').replace(/"/g, '""') + '"').join(';')));
-  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + L.join('\n')], { type: 'text/csv;charset=utf-8' })); a.download = `vyplaty-${VYPL_MESIC.replace('/', '-')}.csv`; a.click();
-}
-async function closeMonth() {
-  if (!confirm(`Uzavřít ${VYPL_MESIC} pro ${OBJECTS[CUR_OBJ].name}? Položky se označí jako stržené.`)) return;
-  await run(async () => {
-    if (MODE === 'demo') { const end = monthEnd(VYPL_MESIC), ids = objUnits(CUR_OBJ).map(u => u.id);
-      EVENTS.filter(e => ids.includes(e.unit) && ['k_zapocteni', 'souhlas'].includes(e.stav)).forEach(e => { e.stav = 'zapocteno'; e.mesic = VYPL_MESIC; });
-      POBYTY.filter(p => ids.includes(p.unit) && p.stav === 'potvrzeno' && !p.vyuctovano && p.do <= end).forEach(p => p.vyuctovano = VYPL_MESIC); }
-    else { const { error } = await SB.rpc('uzavrit_mesic', { p_objekt: CUR_OBJ, p_mesic: VYPL_MESIC, p_do: monthEnd(VYPL_MESIC) }); if (error) throw error; }
-    await refresh();
-  }, 'Měsíc uzavřen.');
-}
+let vyplatyView = () => '';   // smlouvy.js
 
 /* =====================================================================
    DEMO DATA PRO MODULY

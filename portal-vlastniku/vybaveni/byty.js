@@ -88,16 +88,16 @@ function bytForm(u) {
   return `<div class="row2">${pole('owner', 'Vlastník', u.owner)}${pole('budouci', 'Budoucí vlastník', u.budouci)}</div>
     <div class="row2">${pole('since', 'V provozu od', u.since, 'date')}${pole('dokonceni', 'Předání do', u.dokonceni, 'date')}</div>
     <div class="row2"><div class="field"><label for="be-kategorie">Kategorie</label><select id="be-kategorie"><option value="">–</option>${kat.map(k => `<option ${k === u.kategorie ? 'selected' : ''}>${esc(k)}</option>`).join('')}</select></div>
-      ${pole('uplata', 'Úplata za měsíc (Kč)', u.uplata, 'number', 'min="0" inputmode="numeric"')}</div>
+      ${pole('podlazi', 'Podlaží', u.podlazi)}</div>
     <div class="row2">${pole('dispozice', 'Dispozice', u.dispozice)}${pole('plocha', 'Plocha (m²)', u.plocha, 'number', 'min="0" step="0.01" inputmode="decimal"')}</div>
-    <div class="row2">${pole('podlazi', 'Podlaží', u.podlazi)}
+    <div class="row2">
       <div class="field"><label for="be-stavJ">Stav</label><select id="be-stavJ">${Object.entries(STAVJ).map(([k, v]) => `<option value="${k}" ${k === (u.stavJ || 'dokoncena') ? 'selected' : ''}>${v[1]}</option>`).join('')}</select></div></div>
     <div class="checks" style="margin-bottom:16px"><label><input type="checkbox" id="be-mine" ${u.mine ? 'checked' : ''}> Můj byt (vlastním ho já, rodina nebo moje firma)</label></div>
     <div class="acts"><button class="btn" onclick="bytUlozit('${q(u.id)}')">Uložit</button><button class="btn ghost" onclick="BYT_EDIT=false;renderAdmin()">Zrušit</button></div>`;
 }
 async function bytUlozit(id) {
   const u = unitById(id), v = k => $('be-' + k).value.trim(), cislo = k => v(k) === '' ? null : +v(k);
-  const nove = { owner: v('owner'), budouci: v('budouci'), since: v('since') || null, dokonceni: v('dokonceni') || null, kategorie: v('kategorie'), uplata: cislo('uplata'), dispozice: v('dispozice'), plocha: cislo('plocha'), podlazi: v('podlazi'), stavJ: v('stavJ'), mine: $('be-mine').checked };
+  const nove = { owner: v('owner'), budouci: v('budouci'), since: v('since') || null, dokonceni: v('dokonceni') || null, kategorie: v('kategorie'), dispozice: v('dispozice'), plocha: cislo('plocha'), podlazi: v('podlazi'), stavJ: v('stavJ'), mine: $('be-mine').checked };
   const patch = Object.fromEntries(Object.entries(nove).filter(([k, x]) => String(x ?? '') !== String(u[k] ?? (k === 'mine' ? false : k === 'stavJ' ? 'dokoncena' : ''))));   // posílá se jen to, co se změnilo
   if (!Object.keys(patch).length) { BYT_EDIT = false; return renderAdmin(); }
   await run(async () => { await DB.updateUnit(u, patch); Object.assign(u, patch); BYT_EDIT = false; renderAdmin(); }, 'Uloženo.');
@@ -120,7 +120,7 @@ function bytDetail(u) {
   const fot = u.fotky || [], docs = DOKUMENTY.filter(x => x.unit === u.id), p = pojistkaStav(u), st = STAVJ[u.stavJ];
   const uprava = BYT_EDIT && ME.role === 'spravce';
   const udaje = [['Vlastník', u.owner || '–'], ['Budoucí vlastník', u.budouci], ['Předání do', u.dokonceni ? d(u.dokonceni) : ''], ['Kategorie', u.kategorie], ['Dispozice', u.dispozice], ['Plocha', u.plocha ? String(u.plocha).replace('.', ',') + ' m²' : ''], ['Podlaží', u.podlazi],
-    ['V provozu od', u.since ? d(u.since) : ''], ['Úplata / měsíc', u.uplata != null ? fmt(u.uplata) : '']].filter(x => x[1]);
+    ['V provozu od', u.since ? d(u.since) : '']].filter(x => x[1]);
   return `<div class="section"><div class="bar"><button class="btn ghost small" onclick="BYT_OPEN=null;BYT_EDIT=false;DOC_FILE=null;renderAdmin()">← Všechny apartmány</button>
       <button class="btn ghost small" onclick="bytSoupis('${q(u.id)}')">Soupis vybavení</button>
       <button class="btn ghost small" onclick="openOwner('${q(u.id)}')">Zobrazit jako vlastník</button>
@@ -128,6 +128,7 @@ function bytDetail(u) {
     <h2>${esc(OBJECTS[u.obj].name)} · ${esc(u.label)}</h2>
     <div class="item-tags">${u.mine ? '<span class="pill info">Můj</span>' : ''}${st ? `<span class="pill ${st[0]}">${st[1]}</span>` : ''}<span class="pill ${p[0]}">${esc(p[1])}</span></div>
     ${uprava ? bytForm(u) : `<dl class="bytudaje">${udaje.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`}</div>
+    ${uprava ? '' : smlouvyByt(u)}
     ${ME.role === 'spravce' && !uprava ? bytPristup(u) : ''}
 
     <div class="section"><h2>Fotky</h2>

@@ -1,7 +1,7 @@
 -- Test oddělení provozovatelů. Spustit v Supabase → SQL Editor po každé migraci.
 -- Založí vymyšleného druhého klienta, zkusí se dostat k cizím datům a VŽDY skončí chybou „TEST OK/CHYBY“, takže se všechno vrátí zpět.
 do $$
-declare a uuid := gen_random_uuid(); b uuid := gen_random_uuid(); v uuid := gen_random_uuid(); jb uuid; ja uuid; db uuid; ub uuid; oa text;
+declare a uuid := gen_random_uuid(); b uuid := gen_random_uuid(); v uuid := gen_random_uuid(); jb uuid; vb uuid; ja uuid; db uuid; ub uuid; oa text;
   ch text := ''; r record; n int; x text; kontrol int := 0;
 begin
   -- každá tabulka musí mít tenant_id, RLS a izolační pravidlo
@@ -23,7 +23,10 @@ begin
   insert into objekty (id, nazev, model, tenant_id) values ('t-resort', 'Cizí resort', 'najem', 't-klient');
   insert into strediska (kod, nazev, financni, tenant_id) select kod, nazev, financni, 't-klient' from strediska where tenant_id = 'nmr' and kod = 'kuchyne';  -- stejný kód u dvou klientů
   insert into firmy (id, nazev, tenant_id) values ('t-firma', 'Cizí firma', 't-klient');
-  insert into jednotky (objekt_id, oznaceni, uplata_mesicni) values ('t-resort', '1', 12345) returning id into jb;
+  insert into jednotky (objekt_id, oznaceni) values ('t-resort', '1') returning id into jb;
+  insert into smlouvy (jednotka_id, typ, od, uplata_mesicni) values (jb, 'garance', '2020-01-01', 12345);
+  insert into vyuctovani (jednotka_id, mesic, radky, k_vyplate) values (jb, '2020-01-01', '[]', 1) returning id into vb;
+  insert into vyuctovani_opravy (jednotka_id, castka, duvod) values (jb, 1, 'x');
   insert into polozky (jednotka_id, mistnost, nazev) values (jb, 'Pokoj', 'Cizí stůl');
   insert into standard_polozky (objekt_id, mistnost, nazev) values ('t-resort', 'Pokoj', 'Cizí standard');
   insert into doklady (firma_id, objekt_id, stredisko, dodavatel, celkem, datum) values ('t-firma', 't-resort', 'kuchyne', 'Cizí dodavatel', 100, current_date) returning id into db;
@@ -68,7 +71,9 @@ begin
     format('select uzivatel_odebrat(%L, true)', b),
     format('select kopirovat_sablony(''t-resort'', %L)', oa),
     format('select zalozit_jednotku(''t-resort'', ''9'', ''x'', current_date)'),
-    format('select uzavrit_mesic(''t-resort'', ''2026-11'', current_date)'),
+    format('select uzavrit_mesic(''t-resort'', current_date)'),
+    format('insert into smlouvy (jednotka_id, typ, od, uplata_mesicni) values (%L, ''garance'', ''2019-01-01'', 1)', jb),
+    format('insert into vyuctovani_opravy (jednotka_id, castka, duvod) values (%L, 1, ''x'')', jb),
     format('select spocitat_pobyt(%L, current_date, current_date + 2, ''t-resort'', null)', jb)
   ] loop
     kontrol := kontrol + 1;
@@ -77,6 +82,7 @@ begin
       if sqlstate in ('42703','42P01','42883','42601','23514','23502') then ch := ch || ' [test selhal jinak: ' || sqlerrm || ']'; end if; end;
   end loop;
   execute format('update jednotky set vlastnik_jmeno = ''x'' where id = %L', jb); get diagnostics n = row_count; if n > 0 then ch := ch || ' [A změnil cizí byt]'; end if;
+  if vyuctovani_vyplaceno(array[vb], current_date) > 0 or exists (select 1 from vyuctovani_prehled('2020-01-01') where jednotka_id = jb) or exists (select 1 from uplaty_mesicne('2020-01-01', '2020-01-01') where objekt_id = 't-resort') then ch := ch || ' [cizí vyúčtování]'; end if;
   execute format('delete from doklady where id = %L', db); get diagnostics n = row_count; if n > 0 then ch := ch || ' [A smazal cizí doklad]'; end if;
 
   -- 3) běžná práce A funguje a tenant se doplní sám

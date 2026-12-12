@@ -466,7 +466,7 @@ function finMonth(obj, m) {
   if (typeof pravidelneNaklady === 'function') pravidelneNaklady(obj, m).forEach(r => rows.push(r));
   // úplaty vlastníkům (garantovaný nájem) – automaticky, pokud nejsou zapsané
   if (!FINANCE.some(f => f.obj === obj && f.mesic === m && f.kat === 'Úplaty vlastníkům')) {
-    const end = m + '-28', sum = UNITS.filter(u => u.obj === obj && u.since && u.since <= end && u.uplata && OBJECTS[obj]?.model === 'najem').reduce((a, u) => a + u.uplata, 0);
+    const sum = uplatyZa(obj, m);
     if (sum) rows.push({ str: 'ubytovani', typ: 'naklad', kat: 'Úplaty vlastníkům', castka: sum, src: 'auto' });
   }
   const v = rows.filter(r => r.typ === 'vynos').reduce((a, r) => a + r.castka, 0), nk = rows.filter(r => r.typ === 'naklad').reduce((a, r) => a + r.castka, 0);

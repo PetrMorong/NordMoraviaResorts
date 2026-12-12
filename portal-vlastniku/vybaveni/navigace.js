@@ -227,5 +227,5 @@ function nadpisVlastnik(u, o) {
   return `<div class="nadpis"><h1 class="display">${/^\d/.test(u.label) ? 'Apartmán ' : ''}${esc(u.label)}</h1><p>${[u.owner, o.place, o.modelLabel].filter(Boolean).map(esc).join(', ')}</p></div>`;
 }
 
-/* ---------- start ---------- */
-boot();
+/* ---------- start: až po modulech (smlouvy.js) ---------- */
+document.addEventListener('DOMContentLoaded', boot);

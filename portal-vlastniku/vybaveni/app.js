@@ -152,7 +152,6 @@ const DB = {
   async updateUnit(u, patch) {
     if (MODE === 'demo') { Object.assign(u, patch); return; }
     const row = {}; if ('owner' in patch) row.vlastnik_jmeno = patch.owner; if ('since' in patch) row.v_provozu_od = patch.since || null;
-    if ('uplata' in patch) row.uplata_mesicni = patch.uplata === '' || patch.uplata == null ? null : +patch.uplata;
     if ('kategorie' in patch) row.kategorie = patch.kategorie || null; if ('mine' in patch) row.provozovatel_vlastni = !!patch.mine;
     if ('budouci' in patch) row.budouci_vlastnik = patch.budouci || null; if ('dokonceni' in patch) row.dokonceni_dle_smlouvy = patch.dokonceni || null;
     if ('fotky' in patch) row.fotky = patch.fotky;
@@ -212,7 +211,7 @@ function itemRow(it) {
 async function liveLoad() {
   const [obj, units, items, std, evs] = await Promise.all([
     fetchAll('objekty', '*', [['id']]),
-    fetchAll('jednotky', 'id, objekt_id, oznaceni, vlastnik_jmeno, v_provozu_od, protokol_potvrzen, kategorie, dispozice, plocha, podlazi, stav_jednotky, noci_hlavni, noci_mimo, noci_celkem, provozovatel_vlastni, kuchyn_v_cene, klimatizace, fotky', [['objekt_id'], ['oznaceni']]),
+    fetchAll('jednotky', 'id, objekt_id, oznaceni, vlastnik_jmeno, v_provozu_od, protokol_potvrzen, kategorie, dispozice, plocha, podlazi, stav_jednotky, provozovatel_vlastni, kuchyn_v_cene, klimatizace, fotky', [['objekt_id'], ['oznaceni']]),
     fetchAll('polozky', '*', [['jednotka_id'], ['poradi'], ['id']]),
     fetchAll('standard_polozky', '*', [['objekt_id'], ['poradi'], ['id']]),
     fetchAll('udalosti', '*, udalost_fotky(cesta)', [['datum', false], ['vytvoreno', false]])
@@ -221,10 +220,10 @@ async function liveLoad() {
   obj.forEach(o => OBJECTS[o.id] = { id: o.id, name: o.nazev, place: o.misto || '', img: o.foto || '', model: o.model, modelLabel: o.model_popis || '', payoutLabel: o.vyplata_popis || 'úplaty', theme: o.theme, nociH: o.noci_hlavni, nociM: o.noci_mimo, nociC: o.noci_celkem, uklid: o.uklid_cena,
     rules: { rocniLimit: o.rocni_limit, limitPolozka: o.limit_polozka, lhutaNamitka: o.lhuta_namitka, lhutaVyzva: o.lhuta_vyzva, drobneOpravy: o.drobne_opravy } });
   UNITS = units.map(u => ({ id: u.id, label: u.oznaceni, obj: u.objekt_id, owner: u.vlastnik_jmeno || '', since: u.v_provozu_od, protocol: u.protokol_potvrzen,
-    kategorie: u.kategorie, dispozice: u.dispozice, plocha: u.plocha, podlazi: u.podlazi, fotky: u.fotky || [], stavJ: u.stav_jednotky, uplata: null, nociH: u.noci_hlavni, nociM: u.noci_mimo, nociC: u.noci_celkem, mine: u.provozovatel_vlastni,
+    kategorie: u.kategorie, dispozice: u.dispozice, plocha: u.plocha, podlazi: u.podlazi, fotky: u.fotky || [], stavJ: u.stav_jednotky, uplata: null, mine: u.provozovatel_vlastni,
     budouci: '', dokonceni: null, kuchyn: u.kuchyn_v_cene, klima: u.klimatizace, poznProdej: '' }));
   // citlivé údaje (úplata, budoucí vlastník) jen pro vedení a vlastníka – přes RPC, recepce je nedostane
-  try { const { data } = await SB.rpc('jednotky_citlive'); (data || []).forEach(c => { const u = UNITS.find(x => x.id === c.id); if (u) Object.assign(u, { uplata: c.uplata_mesicni, budouci: c.budouci_vlastnik || '', poznProdej: c.poznamka_prodej || '', dokonceni: c.dokonceni_dle_smlouvy }); }); } catch (e) { console.warn(e); }
+  try { const { data } = await SB.rpc('jednotky_citlive'); (data || []).forEach(c => { const u = UNITS.find(x => x.id === c.id); if (u) Object.assign(u, { narokDb: true, nociH: c.noci_hlavni, nociM: c.noci_mimo, nociC: c.noci_celkem, uplata: c.uplata_mesicni, budouci: c.budouci_vlastnik || '', poznProdej: c.poznamka_prodej || '', dokonceni: c.dokonceni_dle_smlouvy }); }); } catch (e) { console.warn(e); }
   INV = {}; UNITS.forEach(u => INV[u.id] = []);
   items.filter(p => !p.odstraneno).forEach(p => (INV[p.jednotka_id] ||= []).push({ key: p.id, unit: p.jednotka_id, room: p.mistnost, name: p.nazev, ks: p.ks, price: p.cena, owner: p.vlastnik, state: p.stav, added: p.pridano, photo: p.foto, stdId: p.standard_id, order: p.poradi }));
   STD = {}; std.forEach(s => (STD[s.objekt_id] ||= []).push({ id: s.id, obj: s.objekt_id, room: s.mistnost, name: s.nazev, ks: s.ks, price: s.cena, owner: s.vlastnik, photo: s.foto, order: s.poradi }));
@@ -434,8 +433,8 @@ function renderOwner() {
   if (OWNER_TAB === 'zmeny') h += `<div class="section"><h2>Změny a výměny</h2><p class="sub">Vše, co se ve vybavení změnilo – s důvodem, cenou a dokladem. Škody, které uhradí host, se vám neúčtují.</p>${eventsTable(evs, false)}</div>`;
   if (OWNER_TAB === 'vyuctovani') {
     const charged = evs.filter(e => ownerPays(e) > 0), tot = charged.reduce((s, e) => s + ownerPays(e), 0);
-    h += `<div class="section"><h2>Vyúčtování vybavení</h2>
-      <p class="sub">Částky se započítávají proti ${esc(o.payoutLabel)} v nejbližším výplatním termínu, za pořizovací cenu bez přirážky (čl. 7 odst. 4 smlouvy).</p>
+    h += vyuctovaniVlastnik(u) + `<div class="section"><h2>Vyúčtování vybavení</h2>
+      <p class="sub">Částky se strhnou z nejbližší ${esc(o.payoutLabel)}, za pořizovací cenu bez přirážky (čl. 7 odst. 4 smlouvy).</p>
       ${charged.length ? `<div class="tscroll"><table class="t"><thead><tr><th>Datum</th><th>Položka</th><th>Doklad</th><th>Započteno</th><th class="num">Částka</th></tr></thead><tbody>
       ${charged.map(e => `<tr><td>${d(e.date)}</td><td>${esc(e.item)}<div class="sm">${TYP[e.typ]}</div></td><td>${esc(e.doklad || '–')}</td><td>${e.stav === 'zapocteno' ? esc(e.mesic) : 'příští výplata'}</td><td class="num tabular">${fmt(ownerPays(e))}</td></tr>`).join('')}
       </tbody><tfoot><tr><td colspan="4">Celkem</td><td class="num tabular">${fmt(tot)}</td></tr></tfoot></table></div>` : '<div class="empty">Zatím nic.</div>'}</div>`;
@@ -605,7 +604,6 @@ function adminActions(e) {
   if (['navrh', 'vyzva'].includes(e.stav) && !e.upozorneno) b.push(`<button class="btn ghost small" onclick="notifyOne('${q(e.id)}')">Odeslat e-mail</button>`);
   if (e.stav === 'navrh' && expired) b.push(`<button class="btn ghost small" onclick="adm('${q(e.id)}','souhlas')">Lhůta uplynula → tichý souhlas</button>`);
   if (e.stav === 'vyzva' && expired) b.push(`<button class="btn ghost small" onclick="adm('${q(e.id)}','k_zapocteni')">Lhůta uplynula → vyměníme sami</button>`);
-  if (e.stav === 'k_zapocteni' || e.stav === 'souhlas') b.push(`<button class="btn ghost small" onclick="adm('${q(e.id)}','zapocteno')">Označit jako strženo</button>`);
   return b.length ? `<div class="acts">${b.join('')}</div>` : '';
 }
 async function notifyOne(id) { await run(async () => { const m = await notifySafe([id]); await refresh(); toast(m.replace('Uloženo. ', ''), 5000); }); }
@@ -684,30 +682,6 @@ async function submitStandard() {
       ADMIN_TAB = 'pripady'; await refresh(); toast(msg, 5000);
     });
   } finally { const b = $('s-submit'); if (b) b.classList.remove('busy'); }
-}
-
-/* ---------- započtení ---------- */
-function zapocteniView(units) {
-  const rows = units.map(u => { const list = EVENTS.filter(e => e.unit === u.id && ['k_zapocteni', 'souhlas'].includes(e.stav)); return { u, list, sum: list.reduce((s, e) => s + e.cena * e.ks, 0) }; }).filter(r => r.sum > 0);
-  const tot = rows.reduce((s, r) => s + r.sum, 0);
-  return `<div class="section"><h2>Započtení proti výplatám</h2>
-  <p class="sub">Podklad pro účetní: o kolik ponížit výplatu jednotlivým vlastníkům. Po odeslání výplat označte jako strženo (${curMonth()}).</p>
-  ${rows.length ? `<div class="tscroll"><table class="t"><thead><tr><th>Jednotka</th><th>Vlastník</th><th>Položky</th><th class="num">Strhnout</th></tr></thead><tbody>
-  ${rows.map(r => `<tr><td>${esc(OBJECTS[r.u.obj].name)} · ${esc(r.u.label)}<div class="sm">${esc(OBJECTS[r.u.obj].modelLabel)}</div></td><td>${esc(r.u.owner)}</td><td>${r.list.map(e => esc(e.item) + ' (' + fmt(e.cena * e.ks) + ')').join('<br>')}</td><td class="num tabular">${fmt(r.sum)}</td></tr>`).join('')}
-  </tbody><tfoot><tr><td colspan="3">Celkem</td><td class="num tabular">${fmt(tot)}</td></tr></tfoot></table></div>
-  <div class="acts" style="margin-top:14px"><button class="btn ghost small" onclick="exportCsv()">Stáhnout CSV pro účetní</button><button class="btn small" onclick="markAllDeducted()">Vše označit jako strženo</button></div>` : '<div class="empty">Teď není co strhávat.</div>'}</div>`;
-}
-async function markAllDeducted() {
-  if (!confirm('Označit všechny položky jako stržené z výplaty ' + curMonth() + '?')) return;
-  const list = EVENTS.filter(e => adminUnits().some(u => u.id === e.unit) && ['k_zapocteni', 'souhlas'].includes(e.stav));
-  await run(async () => { for (const e of list) await DB.updateEvent(e.id, { stav: 'zapocteno', mesic: curMonth() }); await refresh(); }, 'Označeno jako strženo.');
-}
-function exportCsv() {
-  const ids = adminUnits().map(u => u.id), lines = [['objekt', 'jednotka', 'vlastnik', 'datum', 'polozka', 'typ', 'castka', 'doklad'].join(';')];
-  EVENTS.filter(e => ids.includes(e.unit) && ['k_zapocteni', 'souhlas'].includes(e.stav)).forEach(e => { const u = unitById(e.unit);
-    lines.push([OBJECTS[u.obj].name, u.label, u.owner, e.date, e.item, TYP[e.typ], e.cena * e.ks, e.doklad].map(x => '"' + String(x ?? '').replace(/"/g, '""') + '"').join(';')); });
-  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + lines.join('\n')], { type: 'text/csv;charset=utf-8' }));
-  a.download = 'zapocteni-vybaveni-' + today() + '.csv'; a.click();
 }
 
 /* ---------- soupisy jednotek + editor ---------- */
