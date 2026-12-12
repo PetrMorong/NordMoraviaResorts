@@ -1,7 +1,7 @@
 /* =====================================================================
    Portál vlastníků NMR – seznam apartmánů a detail bytu pro vedení
    přepínač všechny / moje / cizí · fotky · pojistky a dokumenty jako u vlastníka
-   Navazuje na app.js a moduly.js, načítá se jako poslední.
+   Navazuje na app.js a moduly.js.
    ===================================================================== */
 let BYTY_FILTR = 'vse', BYTY_HLEDAT = '', BYT_OPEN = null;
 
@@ -121,6 +121,3 @@ buildDemo = function () {
   const c = 'https://res.cloudinary.com/morireality/image/upload/v1/Rapotin/', ma = { '267/1': ['DSC02565-HDR_1_-min_mnuwxp', 'DSC02526-HDR_1_-min_yoj7ld'], '267/4': ['LL401874-HDR-min_scd0ze', 'LL401865-HDR-min_yqr64i'], '267/19': ['DSC01033-HDR_xqgb3o'], '267/20': ['DSC00976-HDR_oz08jg'] };
   UNITS.forEach(u => { u.fotky = (ma[u.label] || []).map(x => c + x + '.jpg'); u.mine = ['267/4', '267/25', 'Apartmán 1'].includes(u.label); });
 };
-
-/* ---------- start ---------- */
-boot();

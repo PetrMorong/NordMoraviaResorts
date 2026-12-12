@@ -2,8 +2,8 @@
 -- Vila Republika: standard je zatím odvozený z Rapotína – před nahráním skutečných soupisů zkontrolujte.
 insert into public.objekty (id, nazev, misto, model, model_popis, vyplata_popis, foto, theme) values
  ('rapotin', 'Resort Červený dvůr', 'Rapotín, Výzkumníků 267', 'najem', 'Garantovaná úplata (smlouva o zajištění využití)', 'úplaty', '/images/cd-apartman.webp', 'theme-cd'),
- ('vila', 'Vila Republika', 'Velké Losiny', 'najem', 'Smlouva o zajištění využití', 'úplaty', '/images/vr-apartman.webp', null),
- ('kouty', 'Wellness Hotel Soutok Kouty', 'Kouty nad Desnou', 'pool', 'Pool – podíl na výsledku', 'výplaty z poolu', null, null)
+ ('vila', 'Vila Republika', 'Velké Losiny', 'najem', 'Smlouva o zajištění využití', 'úplaty', '/images/vr-apartman.webp', 'theme-vr'),
+ ('kouty', 'Wellness Hotel Soutok Kouty', 'Kouty nad Desnou', 'pool', 'Pool – podíl na výsledku', 'výplaty z poolu', '/soutok-kouty/images/hero-exterier.webp', 'theme-sk')
 on conflict (id) do nothing;
 
 insert into public.standard_polozky (objekt_id, mistnost, nazev, ks, cena, vlastnik, poradi) values

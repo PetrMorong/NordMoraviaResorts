@@ -317,4 +317,4 @@ function demoDoklady() {
 const _dkDemo = demoModules;
 demoModules = function () { _dkDemo(); demoDoklady(); };
 
-// start aplikace (boot) je na konci byty.js
+// start aplikace (boot) je na konci navigace.js

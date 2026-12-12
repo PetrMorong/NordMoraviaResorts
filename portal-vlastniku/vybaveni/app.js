@@ -279,9 +279,8 @@ function newItemFromEvent(e) {
   return { key: uid(), unit: e.unit, room: e.room, name: e.item, ks: e.ks, price: e.cena, owner: 'vlastnik', state: 'nove', added: e.date, photo: null, stdId: null, order: 9999 };
 }
 function applyTheme(objId) {
-  document.body.classList.remove('theme-cd');
+  document.body.classList.remove('theme-cd', 'theme-vr', 'theme-sk');
   const t = OBJECTS[objId] && OBJECTS[objId].theme; if (t) document.body.classList.add(t);
-  document.querySelector('.brand .badge').textContent = t === 'theme-cd' ? 'Portál Červený dvůr' : 'Portál NMR';
 }
 
 /* =====================================================================
@@ -306,7 +305,7 @@ async function boot() {
 function showLogin() {
   VIEW = 'login'; DEMO_ROLE = 'owner'; applyTheme(null);
   ['view-owner', 'view-admin'].forEach(id => $(id).style.display = 'none');
-  $('view-login').style.display = '';
+  $('view-login').style.display = ''; kresliNavigaci();
   const c = $('login-card');
   if (MODE === 'live') {
     c.innerHTML = `<h1 class="display">Portál vlastníků</h1>
@@ -367,7 +366,7 @@ async function refresh() { await DB.load(); VIEW === 'owner' ? renderOwner() : V
    VLASTNÍK
    ===================================================================== */
 function openOwner(unitId) {
-  VIEW = 'owner'; CUR_UNIT = unitId; ROOM_FILTER = 'Vše'; OWNER_TAB = 'soupis';
+  VIEW = 'owner'; CUR_UNIT = unitId; ROOM_FILTER = 'Vše'; OWNER_TAB = 'prehled';
   applyTheme(unitById(unitId).obj);
   $('view-login').style.display = 'none'; $('view-admin').style.display = 'none'; $('view-owner').style.display = '';
   renderOwner(); scrollTo(0, 0);
@@ -380,19 +379,11 @@ function renderOwner() {
   const nextDeduct = evs.filter(e => e.stav === 'k_zapocteni' || e.stav === 'souhlas').reduce((s, e) => s + e.cena * e.ks, 0);
   const own = inv.filter(i => i.owner === 'vlastnik');
   const rooms = ['Vše', ...new Set(inv.map(i => i.room))];
-  const myUnits = (ME.units || []).map(unitById).filter(Boolean);
   const staff = ME.role !== 'vlastnik';
 
-  let h = `<div class="unit-header">
-    <div><h1 class="display">${esc(o.name)} · ${esc(u.label)}</h1>
-      <div class="meta">${esc(u.owner)}${u.owner ? ' · ' : ''}${esc(o.place)}<br>Model: <b>${esc(o.modelLabel)}</b></div></div>
-    <div class="no-print" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
-      ${myUnits.length > 1 && !staff ? `<div class="field" style="margin:0"><select onchange="openOwner(this.value)">${myUnits.map(x => `<option value="${esc(x.id)}" ${x.id === u.id ? 'selected' : ''}>${esc(OBJECTS[x.obj].name)} · ${esc(x.label)}</option>`).join('')}</select></div>` : ''}
-      ${staff ? `<button class="btn ghost small" onclick="openAdmin()">← Zpět do správy</button>` : ''}
-      <button class="btn ghost small" onclick="window.print()">Stáhnout výpis (PDF)</button>
-      <button class="link-btn" onclick="logout()">Odhlásit</button>
-    </div></div>
-  ${(u.fotky || []).length || o.img ? `<div class="hero no-print" style="background-image:url('${esc(((u.fotky || [])[0] && fotoVel(u.fotky[0], 1600, 500)) || o.img)}')"><div class="cap"><b>Soupis vybavení vašeho apartmánu</b>Vede se tady v portálu, ne v papírové smlouvě (čl. 7 smlouvy).</div></div>` : ''}
+  let h = nadpisVlastnik(u, o);
+  if (OWNER_TAB === 'prehled') h += `
+  ${(u.fotky || []).length || o.img ? `<div class="hero no-print" style="background-image:url('${esc(((u.fotky || [])[0] && fotoVel(u.fotky[0], 1600, 500)) || o.img)}')"><div class="cap"><b>${esc(o.name)}</b>Soupis vybavení vedeme tady v portálu, ne v papírové smlouvě (čl. 7 smlouvy).</div></div>` : ''}
   <div class="tiles">
     <div class="tile"><div class="k">Položek ve vybavení</div><div class="v tabular">${own.length}<small> · ${own.reduce((s, i) => s + i.ks, 0)} ks</small></div></div>
     <div class="tile"><div class="k">Roční limit doplnění ${year}</div><div class="v tabular">${fmt(used)}<small> z ${fmt(r.rocniLimit)}</small></div><div class="meter"><i style="width:${Math.min(100, used / r.rocniLimit * 100)}%"></i></div></div>
@@ -400,7 +391,8 @@ function renderOwner() {
     ${nightsTile(u)}
   </div>`;
 
-  if (pending.length) {
+  if (OWNER_TAB === 'prehled' && !u.protocol) h += `<div class="banner warn"><span><b>Předávací protokol zatím není potvrzený.</b> Zkontrolujte prosím soupis vybavení a potvrďte ho.</span><button class="btn small" onclick="jdiVlastnik('soupis')">Otevřít soupis</button></div>`;
+  if (OWNER_TAB === 'prehled' && pending.length) {
     h += `<div class="section highlight"><h2>Čeká na vaše vyjádření</h2>
     <p class="sub">Návrhy nad roční limit a výzvy k výměně. Když se do konce lhůty nevyjádříte, platí, že souhlasíte (čl. 7 odst. 2 písm. b smlouvy). Upozornění jsme vám poslali i e-mailem.</p>
     ${pending.map(e => `<div class="proposal">
@@ -411,21 +403,15 @@ function renderOwner() {
         ${staff ? '' : `<span class="acts" style="margin-top:0"><button class="btn ok small" onclick="ownerDecide('${q(e.id)}',true)">Souhlasím</button><button class="btn danger small" onclick="ownerDecide('${q(e.id)}',false)">Nesouhlasím</button></span>`}</div>
     </div>`).join('')}</div>`;
   }
-  h += `<div class="tabs no-print">
-    <button class="${OWNER_TAB === 'soupis' ? 'on' : ''}" onclick="OWNER_TAB='soupis';renderOwner()">Soupis vybavení</button>
-    <button class="${OWNER_TAB === 'pobyty' ? 'on' : ''}" onclick="OWNER_TAB='pobyty';renderOwner()">Moje pobyty</button>
-    <button class="${OWNER_TAB === 'zavady' ? 'on' : ''}" onclick="OWNER_TAB='zavady';renderOwner()">Nahlásit závadu</button>
-    <button class="${OWNER_TAB === 'dokumenty' ? 'on' : ''}" onclick="OWNER_TAB='dokumenty';renderOwner()">Dokumenty</button>
-    <button class="${OWNER_TAB === 'zmeny' ? 'on' : ''}" onclick="OWNER_TAB='zmeny';renderOwner()">Změny a výměny</button>
-    <button class="${OWNER_TAB === 'vyuctovani' ? 'on' : ''}" onclick="OWNER_TAB='vyuctovani';renderOwner()">Vyúčtování</button></div>`;
   if (OWNER_TAB === 'pobyty') h += ownerPobyty(u);
   if (OWNER_TAB === 'zavady') h += ownerZavady(u);
   if (OWNER_TAB === 'dokumenty') h += ownerDokumenty(u);
   if (OWNER_TAB === 'soupis') {
     h += `<div class="section"><h2>Soupis vybavení</h2>
       <p class="sub">Aktuální vybavení apartmánu. Položky označené „provozovatel“ jsou majetek správce a nejsou součástí vybavení bytu.</p>
-      ${u.protocol ? `<div class="banner ok"><span>Výchozí soupis byl potvrzen při předání <b>${d(u.protocol)}</b>. Od té doby se mění jen postupem dle čl. 7 smlouvy – historie je v záložce „Změny a výměny“.</span></div>`
+      ${u.protocol ? `<div class="banner ok"><span>Výchozí soupis byl potvrzen při předání <b>${d(u.protocol)}</b>. Od té doby se mění jen postupem dle čl. 7 smlouvy – historie je v menu pod „Změny a výměny“.</span></div>`
         : `<div class="banner warn"><span><b>Předávací protokol zatím není potvrzený.</b> Zkontrolujte prosím soupis a fotky. Potvrzením souhlasíte, že takto byl apartmán předán (čl. 6 odst. 2 smlouvy).</span>${staff ? '' : `<button class="btn small" onclick="confirmProtocol()">Potvrdit soupis</button>`}</div>`}
+      <div class="no-print" style="margin-bottom:14px"><button class="btn ghost small" onclick="window.print()">Stáhnout výpis (PDF)</button></div>
       <div class="filters no-print">${rooms.map(rm => `<button class="chip ${ROOM_FILTER === rm ? 'on' : ''}" onclick="ROOM_FILTER='${q(rm)}';renderOwner()">${esc(rm)}</button>`).join('')}</div>
       <div class="grid">${inv.filter(i => ROOM_FILTER === 'Vše' || i.room === ROOM_FILTER).map(itemCard).join('') || '<div class="empty">Soupis se připravuje.</div>'}</div></div>`;
   }
@@ -438,7 +424,7 @@ function renderOwner() {
       ${charged.map(e => `<tr><td>${d(e.date)}</td><td>${esc(e.item)}<div class="sm">${TYP[e.typ]}</div></td><td>${esc(e.doklad || '–')}</td><td>${e.stav === 'zapocteno' ? esc(e.mesic) : 'příští výplata'}</td><td class="num tabular">${fmt(ownerPays(e))}</td></tr>`).join('')}
       </tbody><tfoot><tr><td colspan="4">Celkem</td><td class="num tabular">${fmt(tot)}</td></tr></tfoot></table></div>` : '<div class="empty">Zatím nic.</div>'}</div>`;
   }
-  $('view-owner').innerHTML = h;
+  $('view-owner').innerHTML = h; bezOpakovani($('view-owner')); kresliNavigaci();
   if (OWNER_TAB === 'pobyty') updatePobytPreview();
 }
 function itemCard(i) {
@@ -485,22 +471,13 @@ function renderAdmin() {
   const open = evs.filter(e => ['vymahani', 'vyzva', 'navrh'].includes(e.stav));
   const unsent = evs.filter(e => ['vyzva', 'navrh'].includes(e.stav) && !e.upozorneno);
   const toDeduct = evs.filter(e => ['k_zapocteni', 'souhlas'].includes(e.stav));
-  const objs = adminObjects();
-  const objName = CUR_OBJ === 'all' ? 'Všechny objekty' : OBJECTS[CUR_OBJ].name;
-  const tabs = adminTabs();
-
-  let h = `<div class="unit-header">
-    <div><h1 class="display">${esc(objName)}</h1><div class="meta">${ROLE_LABEL[ME.role] || ME.role}${ME.email ? ' · ' + esc(ME.email) : ''} · ${units.length} jednotek</div></div>
-    <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
-      ${objs.length > 1 ? `<div class="field" style="margin:0;min-width:200px"><select onchange="CUR_OBJ=this.value;EDIT_UNIT=null;applyTheme(CUR_OBJ);renderAdmin()"><option value="all" ${CUR_OBJ === 'all' ? 'selected' : ''}>Všechny objekty</option>${objs.map(o => `<option value="${o.id}" ${CUR_OBJ === o.id ? 'selected' : ''}>${esc(o.name)}</option>`).join('')}</select></div>` : ''}
-      <button class="link-btn" onclick="logout()">Odhlásit</button></div></div>
-  ${RIZENI_TABS.includes(ADMIN_TAB) ? '' : canBill() ? `<div class="tiles">
+  const penize = canBill() && ['pripady', 'vyplaty', 'hlaseni', 'standard'].includes(ADMIN_TAB);
+  let h = `${nadpisStranky(units)}${penize ? `<div class="tiles">
     <div class="tile"><div class="k">Otevřené případy</div><div class="v tabular">${open.length}</div></div>
     <div class="tile"><div class="k">Vymáháme po hostech</div><div class="v tabular">${fmt(evs.filter(e => e.stav === 'vymahani').reduce((s, e) => s + e.cena * e.ks, 0))}</div></div>
     <div class="tile"><div class="k">Čeká na vlastníky</div><div class="v tabular">${evs.filter(e => e.stav === 'navrh' || e.stav === 'vyzva').length}</div></div>
-    <div class="tile"><div class="k">K započtení</div><div class="v tabular">${fmt(toDeduct.reduce((s, e) => s + e.cena * e.ks, 0))}</div></div></div>` : ['uklid', 'udrzba', 'provozni', 'spravce'].includes(ME.role) ? opsTiles(units) : ''}
-  ${unsent.length && canBill() && !RIZENI_TABS.includes(ADMIN_TAB) ? `<div class="banner warn"><span><b>${unsent.length} návrhů / výzev ještě neodešlo vlastníkům e-mailem.</b> Dokud e-mail neodejde, lhůta pro tichý souhlas neběží.</span><button class="btn small" onclick="sendNotify()">Odeslat upozornění</button></div>` : ''}
-  <div class="tabs">${tabs.map(([k, t]) => k.startsWith('|') ? `<span class="tabgrp">${t}</span>` : `<button class="${ADMIN_TAB === k ? 'on' : ''}" onclick="setAdminTab('${k}')">${t}${tabCount(k, open)}</button>`).join('')}</div>`;
+    <div class="tile"><div class="k">K započtení</div><div class="v tabular">${fmt(toDeduct.reduce((s, e) => s + e.cena * e.ks, 0))}</div></div></div>` : ''}
+  ${unsent.length && penize ? `<div class="banner warn"><span><b>${unsent.length} návrhů / výzev ještě neodešlo vlastníkům e-mailem.</b> Dokud e-mail neodejde, lhůta pro tichý souhlas neběží.</span><button class="btn small" onclick="sendNotify()">Odeslat upozornění</button></div>` : ''}`;
   if (ADMIN_TAB === 'hlaseni') h += hlaseniForm(units.filter(u => !u.since || u.since <= today()));
   if (ADMIN_TAB === 'standard') h += standardForm();
   if (ADMIN_TAB === 'pripady') h += `<div class="section"><h2>Případy</h2><p class="sub">Všechna hlášení a změny. Otevřené případy posuňte tlačítky – vlastník stav vidí hned v portálu.</p>
@@ -517,9 +494,9 @@ function renderAdmin() {
   if (ADMIN_TAB === 'lide') h += lideView(units) + objektyBox();
   h += rizeniTab(ADMIN_TAB, units);
   if (['hlaseni', 'standard', 'pripady'].includes(ADMIN_TAB)) h += rulesBox();
-  $('view-admin').innerHTML = h;
+  $('view-admin').innerHTML = h; bezOpakovani($('view-admin')); kresliNavigaci();
   afterAdminRender();
-  if (ADMIN_TAB === 'hlaseni') { fillItems(); updateOutcome(); }
+  if (ADMIN_TAB === 'hlaseni' && $('f-unit')) { fillItems(); updateOutcome(); }
   if (ADMIN_TAB === 'standard') updateStdPreview();
 }
 function setAdminTab(t) { ADMIN_TAB = t; FORM_FILES = []; EDIT_UNIT = null; renderAdmin(); }
@@ -887,8 +864,8 @@ function buildDemo() {
 ];
   OBJECTS = {
     rapotin: { id: 'rapotin', name: 'Resort Červený dvůr', place: 'Rapotín, Výzkumníků 267', img: '../../images/cd-apartman.webp', model: 'najem', modelLabel: 'Garantovaná úplata (smlouva o zajištění využití)', payoutLabel: 'úplaty', theme: 'theme-cd', rules: DEFAULT_RULES },
-    vila: { id: 'vila', name: 'Vila Republika', place: 'Velké Losiny', img: '../../images/vr-apartman.webp', model: 'najem', modelLabel: 'Smlouva o zajištění využití', payoutLabel: 'úplaty', theme: null, rules: DEFAULT_RULES },
-    kouty: { id: 'kouty', name: 'Wellness Hotel Soutok Kouty', place: 'Kouty nad Desnou', img: '', model: 'pool', modelLabel: 'Pool – podíl na výsledku', payoutLabel: 'výplaty z poolu', theme: null, rules: DEFAULT_RULES }
+    vila: { id: 'vila', name: 'Vila Republika', place: 'Velké Losiny', img: '../../images/vr-apartman.webp', model: 'najem', modelLabel: 'Smlouva o zajištění využití', payoutLabel: 'úplaty', theme: 'theme-vr', rules: DEFAULT_RULES },
+    kouty: { id: 'kouty', name: 'Wellness Hotel Soutok Kouty', place: 'Kouty nad Desnou', img: '../../soutok-kouty/images/hero-exterier.webp', model: 'pool', modelLabel: 'Pool – podíl na výsledku', payoutLabel: 'výplaty z poolu', theme: 'theme-sk', rules: DEFAULT_RULES }
   };
   const mk = (obj, arr, extra) => (STD[obj] = arr.map((r, i) => ({ id: obj + '-s' + i, obj, room: r[0], name: r[1], ks: r[2], price: r[3], owner: 'vlastnik', photo: null, order: i * 10 }))
     .concat(extra.map((n, j) => ({ id: obj + '-p' + j, obj, room: 'Celý byt', name: n, ks: 1, price: 0, owner: 'provozovatel', photo: null, order: 5000 + j }))));

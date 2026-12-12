@@ -10,17 +10,17 @@
 <link rel="icon" href="../../icons/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,500;1,500&family=Inter:wght@400;500;600;700&family=DM+Serif+Display:ital@0;1&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,500;1,500&family=Inter:wght@400;500;600;700&family=DM+Serif+Display:ital@0;1&family=Poppins:wght@400;500;600;700&family=Unbounded:wght@400;500;600&family=Manrope:wght@400;500;600;700&family=Cormorant+Garamond:wght@500&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root{
     color-scheme: dark;
     --page:#14100d; --surface:#1e1814; --surface-2:#251e19; --surface-3:#2d251f;
     --border:rgba(255,255,255,0.09); --border-strong:rgba(255,255,255,0.16);
-    --text-primary:#f3ede4; --text-secondary:#b8ada0; --muted:#8a7f74;
+    --text-primary:#f3ede4; --text-secondary:#b8ada0; --muted:#a0958a;
     --accent:#c9a15a; --accent-soft:rgba(201,161,90,0.14);
     --good:#2fbf4a; --good-bg:rgba(47,191,74,0.12);
     --warn:#e0a63a; --warn-bg:rgba(224,166,58,0.14);
-    --critical:#e2554f; --critical-bg:rgba(226,85,79,0.14);
+    --critical:#f0807a; --critical-bg:rgba(226,85,79,0.14);
     --info:#4f9bd6; --info-bg:rgba(79,155,214,0.14);
     --radius:14px;
   }
@@ -141,10 +141,6 @@
   .photo-prev img{width:64px;height:64px;object-fit:cover;border-radius:8px;border:1px solid var(--border)}
   .thumb{width:42px;height:42px;object-fit:cover;border-radius:6px;border:1px solid var(--border);vertical-align:middle;margin-right:6px}
 
-  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px;border-bottom:1px solid var(--border);padding-bottom:10px}
-  .tabs button{background:none;border:none;color:var(--text-secondary);font-family:inherit;font-size:14px;font-weight:600;padding:8px 12px;border-radius:8px;cursor:pointer}
-  .tabs button.on{background:var(--surface-2);color:var(--text-primary)}
-  .tabs button .cnt{display:inline-block;min-width:18px;padding:1px 6px;border-radius:10px;background:var(--warn-bg);color:var(--warn);font-size:11px;margin-left:5px}
 
   .rules{font-size:12.5px;color:var(--text-secondary);line-height:1.6}
   .rules li{margin-bottom:4px}
@@ -162,10 +158,10 @@
     color-scheme:light;
     --page:#FBF7F2; --surface:#FFFFFF; --surface-2:#F6EFE6; --surface-3:#EDE3D6;
     --border:#E3D7C9; --border-strong:#D3C3B0;
-    --text-primary:#231204; --text-secondary:#6E6157; --muted:#8C7E72;
+    --text-primary:#231204; --text-secondary:#6E6157; --muted:#75685D;
     --accent:#8E2429; --accent-soft:rgba(142,36,41,.08);
-    --good:#2E7D32; --good-bg:rgba(46,125,50,.10);
-    --warn:#9A5B06; --warn-bg:rgba(201,140,30,.14);
+    --good:#256B29; --good-bg:rgba(46,125,50,.10);
+    --warn:#8A5004; --warn-bg:rgba(201,140,30,.14);
     --critical:#8E2429; --critical-bg:rgba(142,36,41,.10);
     --info:#2F6390; --info-bg:rgba(47,99,144,.10);
     font-family:"Poppins",system-ui,sans-serif;
@@ -177,8 +173,7 @@
   body.theme-cd .btn.ghost{background:transparent;color:#231204;border:1.5px solid #231204}
   body.theme-cd .btn.ok{background:var(--good-bg);color:var(--good);border-color:rgba(46,125,50,.35)}
   body.theme-cd .btn.danger{background:var(--critical-bg);color:var(--critical);border-color:rgba(142,36,41,.35)}
-  body.theme-cd .badge{background:#8E2429;color:#fff}
-  body.theme-cd .badge.outline{background:transparent;color:var(--muted)}
+  body:is(.theme-cd,.theme-vr) .seg button.on{color:#fff}
   body.theme-cd .tile .k,body.theme-cd table.t th{color:#8E2429;font-weight:700;letter-spacing:.12em}
   body.theme-cd .tile .v{font-family:"DM Serif Display","Beatrix Antiqua",Georgia,serif;font-weight:400;font-size:26px}
   body.theme-cd .item,body.theme-cd .section,body.theme-cd .tile{border-radius:4px}
@@ -191,14 +186,80 @@
   body.theme-cd .banner.ok{color:#1F5A23}
   body.theme-cd .banner.warn{color:#6E4204}
   body.theme-cd .chip.on{border-color:#8E2429;color:#8E2429}
-  body.theme-cd .tabs button.on{background:#231204;color:#F6EFE6}
   body.theme-cd .toast{background:#231204;color:#F6EFE6;border-color:#231204}
   body.theme-cd .field select,body.theme-cd .field input,body.theme-cd .field textarea{background:#fff}
   body.theme-cd .meter i{background:#8E2429}
-  .brand .logo-cd{display:none;height:38px;width:auto}
-  body.theme-cd .brand .logo-cd{display:block}
-  body.theme-cd .brand .mark{display:none}
-  body.theme-cd .brand{align-items:center}
+
+  /* ===== Brand Soutok Kouty – podle logomanuálu a soutok-kouty/assets/style.css ===== */
+  body.theme-sk{
+    color-scheme:light; --radius:0px;
+    --page:#F7F3EC; --surface:#FFFFFF; --surface-2:#F7F3EC; --surface-3:#EDE7DA;
+    --border:#D9CFBC; --border-strong:#C4B89F;
+    --text-primary:#141117; --text-secondary:#5F594F; --muted:#6E675C;
+    --accent:#141117; --accent-soft:rgba(20,17,23,.07);
+    --good:#3F5C3A; --good-bg:rgba(79,107,74,.13);
+    --warn:#8A4B1E; --warn-bg:rgba(138,75,30,.12);
+    --critical:#9B2C1F; --critical-bg:rgba(155,44,31,.10);
+    --info:#2B272D; --info-bg:#EDE7DA;
+    font-family:"DM Sans",system-ui,sans-serif;
+  }
+  body.theme-sk .display{font-family:"Cormorant Garamond","Argesta Text",Georgia,serif;font-weight:500;font-style:normal;letter-spacing:-.01em}
+  body.theme-sk .section h2,body.theme-sk .proposal h3{font-family:"Cormorant Garamond","Argesta Text",Georgia,serif;font-weight:500;font-size:25px;line-height:1.15}
+  body.theme-sk :is(.btn,.section,.tile,.item,.card,.banner,.hero,.chip,.bytcard,.dlazdice,.nv,.nv-btn,.nv-n,.stitek,.nv-stitek,.pop,.pop button,.field input,.field select,.field textarea,.nv-resort select,.nv-hledat input,.seg,.seg button,.kcol,.ukcard,.unitbtn,.bytfotky img,.pill,.toast){border-radius:0}
+  body.theme-sk .btn{background:#141117;color:#EDE7DA;font-weight:500}
+  body.theme-sk .btn:hover{background:#2B272D;filter:none}
+  body.theme-sk .btn.ghost{background:transparent;color:#141117;border:1px solid #141117}
+  body.theme-sk .btn.ok{background:var(--good-bg);color:var(--good);border:1px solid rgba(79,107,74,.4)}
+  body.theme-sk .btn.danger{background:var(--critical-bg);color:var(--critical);border:1px solid rgba(155,44,31,.35)}
+  body.theme-sk .seg button.on{color:#EDE7DA}
+  body.theme-sk .tile .v{font-family:"Cormorant Garamond","Argesta Text",Georgia,serif;font-weight:500;font-size:30px;line-height:1.1}
+  body.theme-sk .tile .v small{font-family:"DM Sans",system-ui,sans-serif}
+  body.theme-sk .hero::after{background:linear-gradient(90deg,rgba(20,17,23,.86),rgba(20,17,23,.08))}
+  body.theme-sk .hero .cap{color:rgba(237,231,218,.85)}
+  body.theme-sk .hero .cap b{color:#EDE7DA;font-family:"Cormorant Garamond","Argesta Text",Georgia,serif;font-weight:500;font-size:25px}
+  body.theme-sk .banner.ok{color:#2F472B}
+  body.theme-sk .banner.warn{color:#6B3813}
+  body.theme-sk .chip.on{background:#141117;border-color:#141117;color:#EDE7DA}
+  body.theme-sk .toast{background:#141117;color:#EDE7DA;border-color:#141117}
+  body.theme-sk :is(.item,.field input,.field select,.field textarea){background:#fff}
+
+  /* ===== Brand Vila Republika (Velké Losiny) – podle vila-republika/assets/vr.css ===== */
+  body.theme-vr{
+    color-scheme:light;
+    --page:#F8F4EC; --surface:#FFFFFF; --surface-2:#F8F4EC; --surface-3:#F0E8D9;
+    --border:#DDD3C1; --border-strong:#C9BCA5;
+    --text-primary:#1C2030; --text-secondary:#555B69; --muted:#646A78;
+    --accent:#A8484A; --accent-soft:rgba(191,87,86,.10);
+    --good:#2B6E3F; --good-bg:rgba(43,110,63,.10);
+    --warn:#85500A; --warn-bg:rgba(201,140,30,.15);
+    --critical:#A32B2E; --critical-bg:rgba(191,87,86,.14);
+    --info:#252B3B; --info-bg:rgba(37,43,59,.09);
+    font-family:"Manrope",system-ui,sans-serif;
+  }
+  body.theme-vr .display{font-family:"Unbounded",system-ui,sans-serif;font-style:normal;font-weight:500;letter-spacing:-.02em}
+  body.theme-vr .unit-header h1{font-size:clamp(20px,2.6vw,25px);line-height:1.25}
+  body.theme-vr .section h2,body.theme-vr .proposal h3{font-family:"Unbounded",system-ui,sans-serif;font-weight:500;font-size:16px;letter-spacing:-.02em;margin-bottom:8px}
+  body.theme-vr .btn{background:#252B3B;color:#F0E8D9;border-radius:999px;font-weight:700}
+  body.theme-vr .btn:hover{background:#2F3649;filter:none}
+  body.theme-vr .btn.ghost{background:transparent;color:#252B3B;border:1.5px solid #252B3B}
+  body.theme-vr .btn.ok{background:var(--good-bg);color:var(--good);border:1px solid rgba(43,110,63,.35)}
+  body.theme-vr .btn.danger{background:var(--critical-bg);color:var(--critical);border:1px solid rgba(163,43,46,.35)}
+  body.theme-vr .tile .k,body.theme-vr table.t th{color:#A8484A;font-weight:700}
+  body.theme-vr .tile .v{font-family:"Unbounded",system-ui,sans-serif;font-weight:500;font-size:20px;letter-spacing:-.02em}
+  body.theme-vr .tile .v small{font-family:"Manrope",system-ui,sans-serif;letter-spacing:0}
+  body.theme-vr .item{background:#fff}
+  body.theme-vr .item .ph{background:#F0E8D9;color:#8D8069}
+  body.theme-vr .bytfoto{color:#646A78}
+  body.theme-vr .hero::after{background:linear-gradient(90deg,rgba(37,43,59,.9),rgba(37,43,59,.1))}
+  body.theme-vr .hero .cap{color:rgba(240,232,217,.85)}
+  body.theme-vr .hero .cap b{color:#F0E8D9;font-family:"Unbounded",system-ui,sans-serif;font-weight:500}
+  body.theme-vr .banner.ok{color:#1F5230}
+  body.theme-vr .banner.warn{color:#63400A}
+  body.theme-vr .chip.on{border-color:#252B3B;background:#252B3B;color:#F0E8D9}
+  body.theme-vr .toast{background:#252B3B;color:#F0E8D9;border-color:#252B3B}
+  body.theme-vr .field select,body.theme-vr .field input,body.theme-vr .field textarea{background:#fff}
+  body.theme-vr .meter i{background:#BF5756}
+
 
 
   /* editor soupisu */
@@ -253,8 +314,6 @@
   /* moduly */
   .seg.seg4{grid-template-columns:repeat(4,1fr)}
   .seg.seg4 button{padding:9px 4px;font-size:12.5px}
-  .tabgrp{width:100%;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding:6px 4px 0;font-weight:700}
-  .tabgrp:first-child{padding-top:0}
   .card{background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:10px}
   .card-h{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:4px}
   .card .sm{font-size:12.5px;color:var(--text-secondary);margin-top:3px}
@@ -373,13 +432,15 @@
   details.card summary{cursor:pointer}
   @media print{.topbar,.tabs,.bar,.btn,.unit-header,.tiles{display:none!important}.section{border:none}.mdbody{color:#000}}
 </style>
-
+<link rel="stylesheet" href="navigace.css?v=13">
 </head>
 <body>
+<nav class="levemenu" id="nav" aria-label="Hlavní menu"></nav>
+<header class="lista" id="lista"></header>
 <div class="wrap">
   <div class="topbar">
     <div class="brand">
-      <img class="logo-cd" src="../../cerveny-dvur/images/logo-dark.svg" alt="Resort Červený dvůr" width="130" height="38"><span class="mark display">Nord Moravia Resorts</span>
+      <span class="mark display">Nord Moravia Resorts</span>
       <span class="badge">Vybavení apartmánů</span>
     </div>
     <span style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
@@ -392,15 +453,17 @@
   <div class="disclaimer demo-only">Ukázka: jména, ceny a události jsou vymyšlené.</div>
   <div class="disclaimer live-only">Nord Moravia Resorts · dotazy k vybavení a vyúčtování: <a href="mailto:finance@nordmoraviaresorts.cz">finance@nordmoraviaresorts.cz</a></div>
 </div>
+<nav class="spodni" id="spodni" aria-label="Rychlé menu"></nav>
 <div class="lightbox" id="lightbox" onclick="this.classList.remove('on')"><img id="lb-img" alt=""></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="app.js?v=9"></script>
-<script src="moduly.js?v=9"></script>
-<script src="vzory.js?v=9"></script>
-<script src="provoz.js?v=9"></script>
-<script src="ukoly.js?v=9"></script>
-<script src="doklady.js?v=9"></script>
-<script src="byty.js?v=9"></script>
+<script src="app.js?v=13"></script>
+<script src="moduly.js?v=13"></script>
+<script src="vzory.js?v=13"></script>
+<script src="provoz.js?v=13"></script>
+<script src="ukoly.js?v=13"></script>
+<script src="doklady.js?v=13"></script>
+<script src="byty.js?v=13"></script>
+<script src="navigace.js?v=13"></script>
 
 </body>
 </html>

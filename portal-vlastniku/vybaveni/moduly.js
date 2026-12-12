@@ -37,14 +37,6 @@ function tabCount(k, openEvents) {
     : k === 'sklad' ? skladFor().filter(s => s.skladem < s.minimum).length : 0;
   return n ? `<span class="cnt">${n}</span>` : '';
 }
-function opsTiles(units) {
-  const z = zavadyFor(), mine = z.filter(x => x.prirazeno === ME.id && !['hotovo', 'zruseno'].includes(x.stav));
-  return `<div class="tiles">
-    <div class="tile"><div class="k">Otevřené závady</div><div class="v tabular">${z.filter(x => ['nove', 'prirazeno', 'resi_se'].includes(x.stav)).length}</div></div>
-    <div class="tile"><div class="k">Moje úkoly</div><div class="v tabular">${mine.length}</div></div>
-    <div class="tile"><div class="k">Urgentní</div><div class="v tabular">${z.filter(x => x.priorita === 'urgentni' && !['hotovo', 'zruseno'].includes(x.stav)).length}</div></div>
-    <div class="tile"><div class="k">Dochází ve skladu</div><div class="v tabular">${skladFor().filter(s => s.skladem < s.minimum).length}</div></div></div>`;
-}
 function afterAdminRender() {
   if (ADMIN_TAB === 'zavady') zavFormSync();
   if (ADMIN_TAB === 'uklid' && UKLID_UNIT) invSync();
