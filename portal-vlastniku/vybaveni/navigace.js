@@ -108,7 +108,7 @@ function navAdmin() {
 }
 function navSkupina(g) { NAV_SKUPINA = NAV_SKUPINA === g ? null : g; navAdmin(); }
 function jdi(k) { setAdminTab(k); scrollTo(0, 0); }
-function zmenResort(v) { CUR_OBJ = v; EDIT_UNIT = null; BYT_OPEN = null; UKLID_UNIT = null; applyTheme(v); renderAdmin(); }
+function zmenResort(v) { CUR_OBJ = v; EDIT_UNIT = null; BYT_OPEN = null; UKLID_UNIT = null; UH_OPEN = null; UH_NOVY = false; applyTheme(v); renderAdmin(); }
 const _nvSetTab = setAdminTab;
 setAdminTab = function (t) { const g = NAV_SKUPINY.find(x => x[3].includes(t)); NAV_SKUPINA = g ? g[0] : null; _nvSetTab(t); };
 
@@ -206,8 +206,8 @@ function dnesTym() {
 }
 dnesView = function (units) {
   const zav = zavadyFor().filter(z => !['hotovo', 'zruseno'].includes(z.stav)), due = dueToday().sort((a, b) => a.done - b.done || b.late - a.late);
-  const vedle = dnesUpozorneni(units, zav) + dnesTym();
-  return `${dnesDlazdice(zav)}<div class="dnes ${vedle ? '' : 'jeden'}"><div>${dnesUkoly()}${due.length || ME.role !== 'asistentka' ? karta('Moje checklisty', due.length ? due.map(clRadek).join('') : '<div class="empty">Na dnes nic.</div>') : ''}</div>${vedle ? `<div>${vedle}</div>` : ''}</div>`;
+  const vedle = (ME.role === 'uklid' ? '' : dnesUklid()) + dnesUpozorneni(units, zav) + dnesTym();
+  return `${dnesDlazdice(zav)}<div class="dnes ${vedle ? '' : 'jeden'}"><div>${ME.role === 'uklid' ? dnesUklid() : ''}${dnesUkoly()}${due.length || ME.role !== 'asistentka' ? karta('Moje checklisty', due.length ? due.map(clRadek).join('') : '<div class="empty">Na dnes nic.</div>') : ''}</div>${vedle ? `<div>${vedle}</div>` : ''}</div>`;
 };
 
 /* ---------- vlastník ---------- */

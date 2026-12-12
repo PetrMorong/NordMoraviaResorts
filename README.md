@@ -295,7 +295,7 @@ Dokud Supabase není nastavené, stránka běží jako **ukázka s fiktivními d
 ### Zprovoznění (jednorázově, ~20 min)
 1. **Supabase** – https://supabase.com → New project, region **Frankfurt (eu-central-1)** (odkaz „Need a specific region?“), silné heslo k DB si uložit. Data access: „Enable Data API“ zapnout, „Grant API access to new tables automatically“ nechat vypnuté (práva dávají migrace), „Enable RLS on new tables automatically“ zapnout.
 2. **SQL Editor** → postupně vložit a spustit: `supabase/migrations/001_vybaveni.sql`, `002_storage.sql`, `003_provoz.sql`, `004_budouci_vlastnici.sql`,
-   `005_rizeni.sql`, `006_role_zacvik.sql`, `007_ukoly.sql`, `008_finance_import.sql`, `009_doklady.sql`, `010_prava_server.sql`, `011_fotky_jednotek.sql`, pak `supabase/seed.sql` (objekty + standardy), `supabase/seed_rapotin_jednotky.sql` (39 jednotek Rapotína dle prohlášení vlastníka, bez jmen), `supabase/seed_rapotin_fotky.sql` (fotky bytů 1, 3, 4, 19, 20)
+   `005_rizeni.sql`, `006_role_zacvik.sql`, `007_ukoly.sql`, `008_finance_import.sql`, `009_doklady.sql`, `010_prava_server.sql`, `011_fotky_jednotek.sql`, `012_uklidy.sql`, pak `supabase/seed.sql` (objekty + standardy), `supabase/seed_rapotin_jednotky.sql` (39 jednotek Rapotína dle prohlášení vlastníka, bez jmen), `supabase/seed_rapotin_fotky.sql` (fotky bytů 1, 3, 4, 19, 20)
    a `supabase/seed_vzory.sql` (obecné vzorové postupy, checklisty a plány zácviku – označené „vzor“, upravit na míru).
    Jména vlastníků a úplaty (`vlastnici_rapotin_SOUKROME.sql`) a firemní postupy, odkazy na Disk a katalog systémů (`prirucka_a_odkazy_SOUKROME.sql`)
    se nahrávají mimo git – repozitář je veřejný.
@@ -332,7 +332,18 @@ Dokud Supabase není nastavené, stránka běží jako **ukázka s fiktivními d
 - Převod z Trella: soukromý `trello_import_SOUKROME.sql` (otevřené karty, hotové ne). Migrace `007_ukoly.sql`.
 
 ### Finance – tržby automaticky
-`portal-finance-import` každou noc načte tržby za aktuální a minulý měsíc: **Previo** (ubytování podle nocí v měsíci, bez DPH – `PREVIO_DPH`, výchozí 12)
+`portal-finance-sync` každou noc načte tržby za aktuální a minulý měsíc: **Previo** (ubytování podle nocí v měsíci, bez DPH – `PREVIO_DPH`, výchozí 12)
+
+**Úklidy a Previo** (`netlify/lib/uklid-previo.mjs`, testy `npm run test:uklid`)
+
+`portal-uklid-sync` každých 15 minut přes den načte z Previa pokoje a rezervace na 14 dní dopředu a z odjezdů založí úklidy (u delších pobytů i průběžné). Přidá i potvrzené pobyty vlastníků. Změněný odjezd úklid posune, zrušená rezervace zruší jen úklid, který ještě nezačal. Z rezervace se ukládá jen pokoj, časy a počet hostů, žádná jména.
+
+Zapnutí:
+1. `PREVIO_API_KEY` (Vila `PREVIO_API_KEY_VR`, jinak společný) s právem na `rooms` a `Hotel.searchReservations`.
+2. V portálu Úklid → Nastavení → Pokoje v Previo: načíst pokoje, zkontrolovat návrh a uložit párování. Sám se spáruje jen pokoj s přesně stejným názvem.
+3. Až plán sedí, `PREVIO_UKLID_ZAPIS=1` (Vila `PREVIO_UKLID_ZAPIS_VR=1`): „Uklizeno“ se propíše do Previa jako uklizeno, se zapnutou kontrolou vedoucí jako inspekce, vrácený úklid jako neuklizeno. Co se nepovede, zkusí další synchronizace. `PREVIO_JEN_CIST=1` zápis vypíná.
+
+**Ověřit při prvním spuštění:** zápis stavu pokoje na jednom volném pokoji (proti ostrému Previu zatím nezkoušeno).
 a **Dotykačka** (proměnné níže). Ve Financích je log a tlačítko „Zkusit nanečisto“ – při prvním spuštění zkontrolovat čísla proti Previu a Dotykačce.
 Dotykačka: `DOTYKACKA_REFRESH_TOKEN` + `DOTYKACKA_CLOUD_ID` (Dotykačka → Doplňky → API, nebo podle https://docs.api.dotypos.com/authorization), volitelně `DOTYKACKA_OBJEKT`, `DOTYKACKA_STREDISKA`.
 Migrace `008_finance_import.sql`. Náklady jdou do Financí z Dokladů.
