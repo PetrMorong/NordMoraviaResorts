@@ -11,14 +11,17 @@ const STAV = { novy: 'nový', resi_se: 'řeší se', ceka: 'čeká se', kontrola
 export default async () => {
   if (!serviceZapnuto() || !emailZapnuto() || process.env.UKOLY_SOUHRN === '0') return new Response('vypnuto');
   const dnes = datumISO(), tyden = plusDni(6);
-  const ukoly = await rest('ukoly?stav=in.(novy,resi_se,ceka,kontrola)&soukromy=is.false&select=id,nazev,stav,termin,zadal,prirazeno,objekty(nazev)&order=termin.asc.nullslast&limit=2000');
-  const lide = await rest(`uzivatele?role=in.(recepce,uklid,udrzba,restaurace,provozni,spravce)&select=id,email,jmeno,role`);
+  const vsechny = await rest('ukoly?stav=in.(novy,resi_se,ceka,kontrola)&soukromy=is.false&select=id,tenant_id,nazev,stav,termin,zadal,prirazeno,objekty(nazev)&order=termin.asc.nullslast&limit=2000');
+  // souhrn jde za každého provozovatele zvlášť
+  const lide = (await rest('clenstvi?role=in.(recepce,uklid,udrzba,restaurace,provozni,spravce)&select=tenant_id,role,uzivatele(id,email,jmeno),tenanti!inner(aktivni)&tenanti.aktivni=is.true'))
+    .map(c => ({ ...c.uzivatele, role: c.role, tenant_id: c.tenant_id }));
   const jm = id => (lide.find(l => l.id === id) || {}).jmeno || '–';
   const portal = (process.env.URL || 'https://nordmoraviaresorts.cz') + '/backoffice';
   const radek = (u, s) => `<li>${u.termin && u.termin < dnes ? '<b style="color:#B3261E">po termínu</b> · ' : ''}<b>${esc(u.nazev)}</b>${u.termin ? ` · ${datumCz(u.termin)}` : ''}${s ? ` · ${esc(s)}` : ''}</li>`;
   let odeslano = 0;
   for (const l of lide) {
     if (!l.email) continue;
+    const ukoly = vsechny.filter(u => u.tenant_id === l.tenant_id);
     const moje = ukoly.filter(u => u.prirazeno === l.id && u.stav !== 'kontrola' && (!u.termin || u.termin <= tyden));
     const kontrola = ukoly.filter(u => u.zadal === l.id && u.prirazeno !== l.id && u.stav === 'kontrola');
     const zpozdene = ukoly.filter(u => u.zadal === l.id && u.prirazeno && u.prirazeno !== l.id && u.stav !== 'kontrola' && u.termin && u.termin < dnes);

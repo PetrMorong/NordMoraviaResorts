@@ -360,8 +360,8 @@ async function afterLogin(user) {
       SB.from('provozni_objekty').select('objekt_id').eq('uzivatel_id', user.id),
       SB.from('vlastnici_jednotek').select('jednotka_id').eq('uzivatel_id', user.id)
     ]);
-    await DB.load();
-    ME = { id: user.id, email: user.email, jmeno: (prof?.jmeno || '').split(' ')[0], role: prof?.role || 'vlastnik', objekty: ['spravce', 'asistentka', 'ucetni'].includes(prof?.role) ? Object.keys(OBJECTS) : (po || []).map(x => x.objekt_id), units: (vj || []).map(x => x.jednotka_id) };
+    await DB.load(); await nactiTenanty();
+    ME = { id: user.id, tenant: prof?.tenant_id || null, email: user.email, jmeno: (prof?.jmeno || '').split(' ')[0], role: prof?.role || 'vlastnik', objekty: ['spravce', 'asistentka', 'ucetni'].includes(prof?.role) ? Object.keys(OBJECTS) : (po || []).map(x => x.objekt_id), units: (vj || []).map(x => x.jednotka_id) };
     await loadTeam();
     srovnejAdresu(ME.role === 'vlastnik' ? 'owner' : 'staff');
     if (ME.role === 'vlastnik') {

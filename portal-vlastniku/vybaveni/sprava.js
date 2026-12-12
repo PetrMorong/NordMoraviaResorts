@@ -29,6 +29,12 @@ rizeniTab = function (tab, units) { return tab === 'energie' ? energieView() : _
 const _spSetTab = setAdminTab;
 setAdminTab = function (t) { PR_ED = null; MI_ED = null; LI_ED = null; if (t === 'lide' && MODE === 'live') LIDE = null; _spSetTab(t); };
 
+/* ---------- víc provozovatelů: člověk pracuje vždy v jednom, databáze ostatní nepustí ---------- */
+let TENANTI = [];
+async function nactiTenanty() { const { data } = await SB.from('tenanti').select('id, nazev').order('nazev'); TENANTI = data || []; }
+const tenantMenu = () => TENANTI.filter(t => t.id !== ME.tenant).map(t => `<button onclick="prepniTenant('${q(t.id)}')">Přejít do ${esc(t.nazev)}</button>`).join('');
+async function prepniTenant(id) { await run(async () => { const { error } = await SB.rpc('prepnout_tenant', { p_tenant: id }); if (error) throw error; location.reload(); }); }
+
 /* ---------- načtení ---------- */
 const prMap = p => ({ id: p.id, obj: p.objekt_id, druh: p.druh, nazev: p.nazev, str: p.stredisko, castka: +p.castka, urok: p.urok == null ? null : +p.urok, mesicu: p.mesicu, od: p.od.slice(0, 7), do: p.do_mesice ? p.do_mesice.slice(0, 7) : '', dodavatel: p.dodavatel || '', pozn: p.poznamka || '' });
 const miMap = p => ({ id: p.id, obj: p.objekt_id, druh: p.druh, nazev: p.nazev, cislo: p.cislo || '', ean: p.ean || '', dodavatel: p.dodavatel || '', zaloha: p.zaloha == null ? null : +p.zaloha, mesicu: p.mesicu, od: p.od.slice(0, 7), do: p.do_mesice ? p.do_mesice.slice(0, 7) : '', pozn: p.poznamka || '' });
@@ -52,7 +58,7 @@ async function nactiLidi() {
     return;
   }
   try {
-    const [u, o, b, c] = await Promise.all([fetchAll('uzivatele', 'id, email, jmeno, role', [['email'], ['id']]), fetchAll('provozni_objekty', 'uzivatel_id, objekt_id', [['uzivatel_id'], ['objekt_id']]),
+    const [u, o, b, c] = await Promise.all([SB.rpc('tenant_lide').then(r => { if (r.error) throw r.error; return r.data; }), fetchAll('provozni_objekty', 'uzivatel_id, objekt_id', [['uzivatel_id'], ['objekt_id']]),
       fetchAll('vlastnici_jednotek', 'uzivatel_id, jednotka_id', [['uzivatel_id'], ['jednotka_id']]), fetchAll('pripravene_role', '*', [['email']])]);
     LIDE = { lide: u.map(x => ({ ...x, email: x.email || '', objekty: o.filter(y => y.uzivatel_id === x.id).map(y => y.objekt_id), byty: b.filter(y => y.uzivatel_id === x.id).map(y => y.jednotka_id) })), ceka: c };
   } catch (e) { LIDE = { lide: [], ceka: [], chyba: e.message || String(e) }; }
@@ -83,7 +89,7 @@ lideView = function () {
   const xs = LIDE.lide.filter(x => liSkupina(x) === LI_FILTR).sort((a, b) => (a.jmeno || a.email).localeCompare(b.jmeno || b.email, 'cs'));
   return `<div class="section"><h2>Uživatelé</h2><p class="sub">Kdo se do portálu dostane a co v něm vidí. Změna platí hned.</p>
     ${LIDE.chyba ? `<div class="banner warn"><span>Uživatele se nepodařilo načíst: ${esc(LIDE.chyba)}</span><button class="btn small" onclick="LIDE=null;renderAdmin()">Zkusit znovu</button></div>` : ''}
-    <div class="filters">${[['tym', 'Tým'], ['vlastnici', 'Vlastníci'], ['bez', 'Bez přístupu']].map(([k, t]) => `<button class="chip ${LI_FILTR === k ? 'on' : ''}" onclick="LI_FILTR='${k}';LI_ED=null;renderAdmin()">${t} (${n(k)})</button>`).join('')}</div>
+    <div class="filters">${[['tym', 'Tým'], ['vlastnici', 'Vlastníci'], ['bez', 'Bez přístupu']].filter(([k]) => k !== 'bez' || n(k)).map(([k, t]) => `<button class="chip ${LI_FILTR === k ? 'on' : ''}" onclick="LI_FILTR='${k}';LI_ED=null;renderAdmin()">${t} (${n(k)})</button>`).join('')}</div>
     ${xs.map(liRadek).join('') || `<div class="empty">${{ tym: 'Zatím tu nikdo není. Prvního přidáte níže.', vlastnici: 'Zatím žádný vlastník. Vlastníky zvete v detailu apartmánu.', bez: 'Nikdo.' }[LI_FILTR]}</div>`}
     ${LIDE.ceka.length ? `<h3 style="margin:22px 0 4px">Čeká na první přihlášení</h3>${LIDE.ceka.map(c => `<div class="sp-radek"><div><b>${esc(c.jmeno || c.email)}</b>${c.jmeno ? `<small>${esc(c.email)}</small>` : ''}</div><div><span>${esc(liNazev(c.role))}</span><small>${esc((c.objekty || []).map(o => OBJECTS[o]?.name || o).join(', '))}</small></div><button class="btn ghost small" onclick="liZrusitCekani('${q(c.email)}')">Zrušit</button></div>`).join('')}` : ''}</div>
   <div class="section"><h2>Přidat uživatele</h2><p class="sub">Přijde mu e-mail s odkazem do backoffice, heslo nepotřebuje. Vlastníky bytů zvete v detailu apartmánu.</p>
@@ -120,7 +126,7 @@ async function liOdebrat(id) {
   await run(async () => {
     if (MODE === 'demo') Object.assign(x, { role: 'vlastnik', objekty: [], byty: vlastnik ? [] : x.byty });
     else { const { error } = await SB.rpc('uzivatel_odebrat', { p_id: id, p_i_byty: vlastnik }); if (error) throw error; LIDE = null; await loadTeam(); }
-    LI_ED = null; renderAdmin();
+    LI_ED = null; LI_FILTR = 'tym'; renderAdmin();
   }, 'Přístup odebrán.');
 }
 async function liZrusitCekani(email) {

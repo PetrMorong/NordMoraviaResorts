@@ -1,3 +1,4 @@
+set portal.tenant = 'nmr';   -- provozovatel, kterému data patří (migrace 014)
 -- Fotky apartmánů Rapotína z Cloudinary (veřejné marketingové fotky). Spustit po migraci 011 a seed_rapotin_jednotky.sql.
 -- Přiřazení podle shodných názvů souborů ve složkách „byt N“ na Google Disku. První fotka je hlavní.
 -- Doplní jen byty bez fotek, takže nepřepíše nic, co už někdo nahrál v portálu.

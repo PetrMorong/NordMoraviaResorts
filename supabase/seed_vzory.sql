@@ -1,3 +1,4 @@
+set portal.tenant = 'nmr';   -- provozovatel, kterému data patří (migrace 014)
 -- Obecné vzory postupů a checklistů z praxe hotelů a apartmánových resortů.
 -- Jsou označené jako „vzor“ – upravte je na míru (kontakty, limity, místa) a pak zrušte označení.
 -- Spustit po migracích 005 a 006. Neobsahuje žádné firemní ani osobní údaje.

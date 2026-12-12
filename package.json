@@ -8,7 +8,8 @@
     "test:platba": "node scripts/test-platba.mjs",
     "ceny:balicky": "node scripts/balicky-ceny.mjs",
     "test:poukazy": "node scripts/test-poukazy.mjs",
-    "test:uklid": "node scripts/test-uklid.mjs"
+    "test:uklid": "node scripts/test-uklid.mjs",
+    "test:tenanti": "node scripts/test-tenanti.mjs"
   },
   "dependencies": {
     "@netlify/blobs": "^8.2.0",

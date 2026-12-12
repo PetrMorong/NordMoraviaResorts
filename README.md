@@ -299,7 +299,7 @@ Dokud Supabase není nastavené, stránka běží jako **ukázka s fiktivními d
 ### Zprovoznění (jednorázově, ~20 min)
 1. **Supabase** – https://supabase.com → New project, region **Frankfurt (eu-central-1)** (odkaz „Need a specific region?“), silné heslo k DB si uložit. Data access: „Enable Data API“ zapnout, „Grant API access to new tables automatically“ nechat vypnuté (práva dávají migrace), „Enable RLS on new tables automatically“ zapnout.
 2. **SQL Editor** → postupně vložit a spustit: `supabase/migrations/001_vybaveni.sql`, `002_storage.sql`, `003_provoz.sql`, `004_budouci_vlastnici.sql`,
-   `005_rizeni.sql`, `006_role_zacvik.sql`, `007_ukoly.sql`, `008_finance_import.sql`, `009_doklady.sql`, `010_prava_server.sql`, `011_fotky_jednotek.sql`, `012_uklidy.sql`, `013_uzivatele_vysledovka.sql`, pak `supabase/seed.sql` (objekty + standardy), `supabase/seed_rapotin_jednotky.sql` (39 jednotek Rapotína dle prohlášení vlastníka, bez jmen), `supabase/seed_rapotin_fotky.sql` (fotky bytů 1, 3, 4, 19, 20)
+   `005_rizeni.sql`, `006_role_zacvik.sql`, `007_ukoly.sql`, `008_finance_import.sql`, `009_doklady.sql`, `010_prava_server.sql`, `011_fotky_jednotek.sql`, `012_uklidy.sql`, `013_uzivatele_vysledovka.sql`, `014_provozovatele.sql`, pak `supabase/seed.sql` (objekty + standardy), `supabase/seed_rapotin_jednotky.sql` (39 jednotek Rapotína dle prohlášení vlastníka, bez jmen), `supabase/seed_rapotin_fotky.sql` (fotky bytů 1, 3, 4, 19, 20)
    a `supabase/seed_vzory.sql` (obecné vzorové postupy, checklisty a plány zácviku – označené „vzor“, upravit na míru).
    Jména vlastníků a úplaty (`vlastnici_rapotin_SOUKROME.sql`) a firemní postupy, odkazy na Disk a katalog systémů (`prirucka_a_odkazy_SOUKROME.sql`)
    se nahrávají mimo git – repozitář je veřejný.
@@ -314,11 +314,18 @@ Dokud Supabase není nastavené, stránka běží jako **ukázka s fiktivními d
 6. **Netlify → Environment variables:** `SUPABASE_URL`, `SUPABASE_ANON_KEY` (Project Settings → API Keys: anon / publishable),
    `SUPABASE_SERVICE_ROLE_KEY` (service_role / secret – jen sem!), `RESEND_API_KEY`. Pak redeploy.
 7. **První správce:** v Supabase *Authentication → Users → Invite user* (svůj e-mail), pak v SQL Editoru:
-   `update public.uzivatele set role = 'spravce', jmeno = 'Petr Morong' where email = 'petr@nordmoraviaresorts.cz';`
+   `insert into public.clenstvi (tenant_id, uzivatel_id, role) select 'nmr', id, 'spravce' from public.uzivatele where email = '<váš e-mail>';`
 8. Přihlásit se na `/backoffice` → **Apartmány**: přidat apartmány (dostanou soupis dle standardu) a v detailu bytu pozvat vlastníka;
    v **Lidé a přístupy** pozvat tým (recepce, úklid, údržba, restaurace, provozní). Novému člověku pak v záložce **Zácvik** zahájit zácvik. V **Standard vybavení** nahrát fotky – ukážou se jako ilustrační ve všech apartmánech objektu.
 9. (Doporučeno) automatické lhůty – *Database → Extensions → pg_cron* zapnout a spustit:
    `select cron.schedule('vybaveni-lhuty', '15 6 * * *', $$select public.zpracovat_lhuty()$$);`
+
+### Provozovatelé (více klientů v jedné databázi)
+- Každá tabulka má `tenant_id`, doplňuje ho databáze sama. Restriktivní pravidlo `izolace_tenanta` pustí jen data provozovatele, ve kterém člověk právě pracuje; odkaz na cizí záznam zastaví složené cizí klíče.
+- `clenstvi` = kdo, u koho a v jaké roli. Kdo patří k více provozovatelům, přepíná v menu u svého jména.
+- Nový klient: `insert into tenanti (id, nazev)`, resorty v `objekty` s jeho `tenant_id`, správce přes `pripravene_role` nebo `clenstvi`.
+- **Nová tabulka** musí mít `tenant_id`, trigger `a_tenant`, pravidlo `izolace_tenanta` a složené klíče. Po každé migraci spustit `supabase/testy/izolace_tenantu.sql` (skončí hláškou TEST OK a vše vrátí zpět).
+- Netlify funkce se service klíčem pravidla obcházejí: filtrovat podle `kdo.tenant_id` a `kdo.objekty` z `volajici()`. Přístupy v proměnných prostředí patří provozovateli `PORTAL_TENANT` (výchozí `nmr`).
 
 ### Pravidla a lhůty
 - Limity jsou u každého objektu v tabulce `objekty` (`rocni_limit`, `limit_polozka`, `lhuta_namitka`, `lhuta_vyzva`, `drobne_opravy`) – po podpisu finální smlouvy je stačí přepsat.

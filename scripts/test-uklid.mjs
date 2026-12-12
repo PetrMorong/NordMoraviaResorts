@@ -17,7 +17,8 @@ globalThis.fetch = async (url, o = {}) => {
   if (u.pathname === '/auth/v1/user') return prihlaseny ? J({ id: prihlaseny.id }) : J({}, 401);
   const t = u.pathname.split('/').pop();
   if (m !== 'GET') return J(null);
-  if (t === 'uzivatele') return J([prihlaseny]);
+  if (t === 'uzivatele') return J([{ ...prihlaseny, tenant_id: 'nmr' }]);
+  if (t === 'clenstvi') return J([{ role: prihlaseny.role }]);
   if (t === 'provozni_objekty') return J([{ objekt_id: 'rapotin' }]);
   return J(u.search.includes('previo_klic=in') ? [] : db[t] || []);
 };

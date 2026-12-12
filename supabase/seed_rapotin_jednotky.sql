@@ -1,3 +1,4 @@
+set portal.tenant = 'nmr';   -- provozovatel, kterému data patří (migrace 014)
 -- Rapotín č.p. 267 – jednotky dle změny prohlášení vlastníka (2026), bez osobních údajů vlastníků.
 -- Jména vlastníků a garantované úplaty se doplňují zvlášť (soukromý soubor, NE do gitu) nebo v portálu (Jednotky a lidé).
 -- Kategorie, dispozice a podlaží jsou převzaté z prodejního webu mori-reality.cz/cervenydvur – ZKONTROLOVAT

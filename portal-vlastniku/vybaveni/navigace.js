@@ -67,7 +67,7 @@ function navRam(polozky, vyber) {
   $('nav').innerHTML = `<div class="nv-top"><div class="nv-logo">${z.logo}</div><button class="nv-x" aria-label="Zavřít menu" onclick="menuMobil(false)">${IK('zavrit')}</button></div>
     ${vyber ? `<div class="nv-vyber">${vyber}</div>` : ''}<div class="nv-list">${polozky}</div>${z.motiv}
     <div class="nv-user"><button onclick="pop('p-user')" aria-haspopup="true"><span><b>${esc(ME.jmeno || ROLE_LABEL[ME.role] || ME.role)}</b><small>${esc(ME.email || '')}</small></span>${IK('vpravo')}</button>
-      <div class="pop" id="p-user"><button onclick="logout()">Odhlásit</button></div></div>`;
+      <div class="pop" id="p-user">${tenantMenu()}<button onclick="logout()">Odhlásit</button></div></div>`;
 }
 /* spodní lišta na mobilu: víc než 5 položek = první 4 a „Více“ */
 function navSpodni(xs, akt, vzdyVice) {

@@ -8,6 +8,9 @@ export const SUPA_URL = () => env('SUPABASE_URL').replace(/\/+$/, '');
 export const SUPA_ANON = () => env('SUPABASE_ANON_KEY');
 const SERVICE = () => env('SUPABASE_SERVICE_ROLE_KEY');
 
+/** Provozovatel, kterému patří přístupy v proměnných prostředí (Previo, Reservio, Dotykačka, pošta s úkoly). Další klienti budou mít přístupy v databázi. */
+export const PORTAL_TENANT = () => env('PORTAL_TENANT') || 'nmr';
+
 export const supabaseZapnuto = () => !!(SUPA_URL() && SUPA_ANON());
 export const serviceZapnuto = () => supabaseZapnuto() && !!SERVICE();
 
@@ -43,18 +46,22 @@ export async function authAdmin(path, { method = 'POST', body } = {}) {
   return { ok: r.ok, status: r.status, data };
 }
 
-/** Kdo volá: ověří přístupový token z prohlížeče a vrátí { id, email, role, objekty[] } nebo null. */
+/** Kdo volá: ověří přístupový token z prohlížeče a vrátí { id, email, tenant_id, role, objekty[] } nebo null.
+ *  Platí jen pro provozovatele, ve kterém člověk právě pracuje – funkce nesmí sáhnout na nic mimo tenant_id a objekty. */
 export async function volajici(req) {
   const auth = req.headers.get('authorization') || '';
   if (!auth.startsWith('Bearer ')) return null;
   const r = await fetch(`${SUPA_URL()}/auth/v1/user`, { headers: { apikey: SUPA_ANON(), Authorization: auth } });
   if (!r.ok) return null;
   const user = await r.json();
-  const [profil] = await rest(`uzivatele?id=eq.${user.id}&select=id,email,role`);
-  if (!profil) return null;
+  const [u] = await rest(`uzivatele?id=eq.${user.id}&select=id,email,tenant_id`);
+  if (!u?.tenant_id) return null;
+  const [c] = await rest(`clenstvi?uzivatel_id=eq.${u.id}&tenant_id=eq.${u.tenant_id}&select=role,tenanti!inner(aktivni)&tenanti.aktivni=is.true`);
+  if (!c) return null;
+  const profil = { ...u, role: c.role };
   const objekty = profil.role === 'spravce'
-    ? (await rest('objekty?select=id')).map(o => o.id)
-    : (await rest(`provozni_objekty?uzivatel_id=eq.${user.id}&select=objekt_id`)).map(o => o.objekt_id);
+    ? (await rest(`objekty?tenant_id=eq.${u.tenant_id}&select=id`)).map(o => o.id)
+    : (await rest(`provozni_objekty?uzivatel_id=eq.${user.id}&tenant_id=eq.${u.tenant_id}&select=objekt_id`)).map(o => o.objekt_id);
   return { ...profil, objekty };
 }
 

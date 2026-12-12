@@ -1,3 +1,4 @@
+set portal.tenant = 'nmr';   -- provozovatel, kterému data patří (migrace 014)
 -- Výchozí data: objekty a standard vybavení (ceny orientační – upravte v portálu nebo zde).
 -- Vila Republika: standard je zatím odvozený z Rapotína – před nahráním skutečných soupisů zkontrolujte.
 insert into public.objekty (id, nazev, misto, model, model_popis, vyplata_popis, foto, theme) values

@@ -24,8 +24,12 @@ export default async (req) => {
   if (role === 'vlastnik' && !b.jednotka_id) return json({ chyba: 'Vyberte jednotku' }, 400);
   if (['recepce', 'uklid', 'udrzba', 'restaurace', 'provozni'].includes(role) && !objekty.length) return json({ chyba: 'Vyberte objekt' }, 400);
 
+  // jen vlastní resorty a byty – service klíč by jinak pustil i cizí
+  if (objekty.some(o => !kdo.objekty.includes(o))) return json({ chyba: 'Neznámý resort' }, 403);
+  if (b.jednotka_id && (!/^[0-9a-f-]{36}$/i.test(b.jednotka_id) || !(await rest(`jednotky?id=eq.${b.jednotka_id}&tenant_id=eq.${kdo.tenant_id}&select=id`)).length)) return json({ chyba: 'Neznámý apartmán' }, 403);
+
   try {
-    let [profil] = await rest(`uzivatele?email=eq.${encodeURIComponent(email)}&select=id,role`);
+    let [profil] = await rest(`uzivatele?email=eq.${encodeURIComponent(email)}&select=id,jmeno`);
     let novy = false;
     if (!profil) {
       const zpet = new URL(role === 'vlastnik' ? '/portal-vlastnika' : '/backoffice', req.url).toString();
@@ -33,13 +37,15 @@ export default async (req) => {
       if (!r.ok) return json({ chyba: `Pozvánku se nepodařilo odeslat: ${r.data?.msg || r.data?.message || r.status}` }, 502);
       novy = true;
       // profil zakládá trigger po vytvoření účtu
-      [profil] = await rest(`uzivatele?id=eq.${r.data.id}&select=id,role`);
+      [profil] = await rest(`uzivatele?id=eq.${r.data.id}&select=id,jmeno`);
       if (!profil) [profil] = await rest('uzivatele', { method: 'POST', body: { id: r.data.id, email }, prefer: 'return=representation' });
     }
     // role se jen zvyšuje (vlastník → recepce/úklid/údržba/restaurace → provozní → správce; mezi pracovními rolemi lze přepnout), pozvánka vlastníka nikoho nedegraduje
     const poradi = { vlastnik: 0, recepce: 1, uklid: 1, udrzba: 1, restaurace: 1, asistentka: 1, ucetni: 1, provozni: 2, spravce: 3 };
-    const novaRole = poradi[role] > poradi[profil.role] || (poradi[role] === 1 && poradi[profil.role] === 1) ? role : profil.role;
-    await rest(`uzivatele?id=eq.${profil.id}`, { method: 'PATCH', body: { role: novaRole, ...(b.jmeno ? { jmeno: b.jmeno } : {}) } });
+    const [clen] = await rest(`clenstvi?uzivatel_id=eq.${profil.id}&tenant_id=eq.${kdo.tenant_id}&select=role`), dosud = clen?.role || 'vlastnik';
+    const novaRole = poradi[role] > poradi[dosud] || (poradi[role] === 1 && poradi[dosud] === 1) ? role : dosud;
+    await rest('clenstvi?on_conflict=tenant_id,uzivatel_id', { method: 'POST', prefer: 'resolution=merge-duplicates', body: { tenant_id: kdo.tenant_id, uzivatel_id: profil.id, role: novaRole } });
+    if (b.jmeno && !profil.jmeno) await rest(`uzivatele?id=eq.${profil.id}`, { method: 'PATCH', body: { jmeno: b.jmeno } });
 
     if (b.jednotka_id) await rest('vlastnici_jednotek', { method: 'POST', body: { uzivatel_id: profil.id, jednotka_id: b.jednotka_id }, prefer: 'resolution=ignore-duplicates' });
     if (['recepce', 'uklid', 'udrzba', 'restaurace', 'provozni'].includes(role) && objekty.length) await rest('provozni_objekty', { method: 'POST', body: objekty.map(o => ({ uzivatel_id: profil.id, objekt_id: o })), prefer: 'resolution=ignore-duplicates' });

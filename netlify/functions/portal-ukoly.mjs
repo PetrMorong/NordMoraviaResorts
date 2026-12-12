@@ -9,7 +9,7 @@
 //    → { zalozeno, komentaru, preskoceno }
 //
 // 2) Z portálu (Authorization: Bearer <token>): POST { ukol: uuid } – pošle řešiteli e-mail o novém / předaném úkolu.
-import { serviceZapnuto, volajici, rest, json, SUPA_URL } from '../lib/supabase.mjs';
+import { serviceZapnuto, volajici, rest, json, SUPA_URL, PORTAL_TENANT } from '../lib/supabase.mjs';
 import { emailZapnuto, poslatEmail, esc, datumCz, obal } from '../lib/email.mjs';
 
 const ZAMESTNANCI = ['recepce', 'uklid', 'udrzba', 'restaurace', 'provozni', 'spravce'];
@@ -68,7 +68,8 @@ async function zEmailu(b) {
   const zpravy = (Array.isArray(b.zpravy) ? b.zpravy : []).slice(0, 200).sort((a, c) => String(a.datum).localeCompare(String(c.datum)));
   const adresy = [...new Set(zpravy.flatMap(z => [z.od, ...(z.komu || []), ...(z.kopie || [])]).filter(Boolean).map(e => String(e).toLowerCase().trim()))]
     .filter(e => /^[^\s@,()]+@[^\s@,()]+$/.test(e));
-  const lide = adresy.length ? await rest(`uzivatele?email=in.(${adresy.map(e => `"${e}"`).join(',')})&select=id,email,jmeno,role`) : [];
+  const T = PORTAL_TENANT();      // schránka patří jednomu provozovateli
+  const lide = adresy.length ? (await rest(`clenstvi?tenant_id=eq.${T}&select=role,uzivatele!inner(id,email,jmeno)&uzivatele.email=in.(${adresy.map(e => `"${e}"`).join(',')})`)).map(c => ({ ...c.uzivatele, role: c.role })) : [];
   const kdo = e => lide.find(l => l.email && l.email.toLowerCase() === String(e || '').toLowerCase().trim());
   let zalozeno = 0, komentaru = 0, preskoceno = 0;
 
@@ -76,7 +77,7 @@ async function zEmailu(b) {
     if (!z.vlakno || !z.zprava || jeAutomat(z.predmet)) { preskoceno++; continue; }
     const text = vycistit(z.text);
     const autor = kdo(z.od);
-    const [ukol] = await rest(`ukoly?email_vlakno=eq.${encodeURIComponent(z.vlakno)}&select=id,prirazeno,stav`);
+    const [ukol] = await rest(`ukoly?tenant_id=eq.${T}&email_vlakno=eq.${encodeURIComponent(z.vlakno)}&select=id,prirazeno,stav`);
 
     if (!ukol) {
       // řešitel = zaměstnanec v Komu (správce ne – vlastní úkoly si zakládá v portálu)
@@ -84,9 +85,9 @@ async function zEmailu(b) {
       if (!z.prvni || !autor || !VEDENI.includes(autor.role) || !zamKomu.length || jeInfo(z.predmet, text)) { preskoceno++; continue; }
       const resitel = zamKomu[0];
       const dalsi = [...new Set([...zamKomu.slice(1), ...(z.kopie || []).map(kdo).filter(l => l && ZAMESTNANCI.includes(l.role))].map(l => l.id))].filter(id => id !== resitel.id && id !== autor.id);
-      const [po] = await rest(`provozni_objekty?uzivatel_id=eq.${resitel.id}&select=objekt_id&order=objekt_id`);
+      const [po] = await rest(`provozni_objekty?uzivatel_id=eq.${resitel.id}&tenant_id=eq.${T}&select=objekt_id&order=objekt_id`);
       const [novy] = await rest('ukoly?on_conflict=email_vlakno', { method: 'POST', prefer: 'return=representation,resolution=ignore-duplicates', body: {
-        nazev: cistyPredmet(z.predmet).slice(0, 200), popis: text || null, objekt_id: po?.objekt_id || null, zadal: autor.id, prirazeno: resitel.id, dalsi,
+        tenant_id: T, nazev: cistyPredmet(z.predmet).slice(0, 200), popis: text || null, objekt_id: po?.objekt_id || null, zadal: autor.id, prirazeno: resitel.id, dalsi,
         termin: termin(z.predmet + '\n' + text, z.datum ? new Date(z.datum) : new Date()), zdroj: 'email', email_vlakno: z.vlakno, email_odkaz: z.odkaz || null,
         vytvoreno: z.datum || new Date().toISOString() } });
       if (!novy) { preskoceno++; continue; }
@@ -117,7 +118,7 @@ async function zEmailu(b) {
 
 async function upozornit(req, kdo, id) {
   if (!emailZapnuto()) return { odeslano: 0, chyba: 'E-maily nejsou nastavené (RESEND_API_KEY).' };
-  const [u] = await rest(`ukoly?id=eq.${id}&select=id,nazev,popis,termin,zadal,prirazeno,soukromy,zdroj,objekty(nazev),resitel:uzivatele!ukoly_prirazeno_fkey(email,jmeno),zadavatel:uzivatele!ukoly_zadal_fkey(email,jmeno)`);
+  const [u] = await rest(`ukoly?id=eq.${id}&tenant_id=eq.${kdo.tenant_id}&select=id,nazev,popis,termin,zadal,prirazeno,soukromy,zdroj,objekty(nazev),resitel:uzivatele!ukoly_prirazeno_fkey(email,jmeno),zadavatel:uzivatele!ukoly_zadal_fkey(email,jmeno)`);
   if (!u || u.soukromy || !u.resitel?.email || u.prirazeno === kdo.id) return { odeslano: 0 };
   if (u.zadal !== kdo.id && kdo.role !== 'spravce' && !VEDENI.includes(kdo.role)) return { odeslano: 0 };
   const portal = new URL(`/backoffice?ukol=${u.id}`, req.url).toString();
