@@ -221,6 +221,25 @@
   .unitbtn .pill{white-space:normal;line-height:1.35}
   .unitbtn b{display:block;font-size:14px;margin-bottom:3px}
   .unitbtn span{font-size:12px;color:var(--muted)}
+  /* seznam apartmánů a detail bytu */
+  .bytgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+  .bytcard{display:flex;flex-direction:column;padding:0;text-align:left;background:var(--surface-2);border:1px solid var(--border);border-radius:12px;overflow:hidden;color:var(--text-primary);font-family:inherit;cursor:pointer}
+  .bytcard:hover,.bytcard:focus-visible{border-color:var(--accent)}
+  .bytfoto{display:flex;flex-direction:column;gap:6px;align-items:center;justify-content:center;aspect-ratio:3/2;width:100%;background:var(--surface-3);color:var(--muted)}
+  .bytfoto img{width:100%;height:100%;object-fit:cover}
+  .bytfoto svg{width:34px;height:34px}
+  .byttxt{display:flex;flex-direction:column;gap:3px;padding:11px 13px 13px;font-size:12.5px;color:var(--text-secondary)}
+  .byttxt b{font-size:16px;color:var(--text-primary)}
+  .byttxt .tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
+  .byttxt .pill,.item-tags .pill{white-space:normal;line-height:1.35}
+  .item-tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+  .bytudaje{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:12px;margin:0 0 16px}
+  .bytudaje dt{font-size:12px;color:var(--muted);margin-bottom:2px}
+  .bytudaje dd{margin:0;font-weight:600}
+  .bytfotky{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+  .bytfotky figure{margin:0}
+  .bytfotky img{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:10px;cursor:zoom-in;display:block;background:var(--surface-3)}
+  .bytfotky figcaption{display:flex;justify-content:space-between;gap:8px;margin-top:6px;font-size:13px;color:var(--text-secondary)}
   .item .ph img.std{opacity:.9}
   .item .ph .stdtag{position:absolute;top:6px;left:6px;font-size:10px;background:rgba(0,0,0,.55);color:#fff;padding:2px 6px;border-radius:10px}
   .lightbox{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;z-index:20;padding:20px}
@@ -375,12 +394,13 @@
 </div>
 <div class="lightbox" id="lightbox" onclick="this.classList.remove('on')"><img id="lb-img" alt=""></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="app.js?v=8"></script>
-<script src="moduly.js?v=8"></script>
-<script src="vzory.js?v=8"></script>
-<script src="provoz.js?v=8"></script>
-<script src="ukoly.js?v=8"></script>
-<script src="doklady.js?v=8"></script>
+<script src="app.js?v=9"></script>
+<script src="moduly.js?v=9"></script>
+<script src="vzory.js?v=9"></script>
+<script src="provoz.js?v=9"></script>
+<script src="ukoly.js?v=9"></script>
+<script src="doklady.js?v=9"></script>
+<script src="byty.js?v=9"></script>
 
 </body>
 </html>

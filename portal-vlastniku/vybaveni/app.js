@@ -150,6 +150,7 @@ const DB = {
     if ('uplata' in patch) row.uplata_mesicni = patch.uplata === '' || patch.uplata == null ? null : +patch.uplata;
     if ('kategorie' in patch) row.kategorie = patch.kategorie || null; if ('mine' in patch) row.provozovatel_vlastni = !!patch.mine;
     if ('budouci' in patch) row.budouci_vlastnik = patch.budouci || null; if ('dokonceni' in patch) row.dokonceni_dle_smlouvy = patch.dokonceni || null;
+    if ('fotky' in patch) row.fotky = patch.fotky;
     const { error } = await SB.from('jednotky').update(row).eq('id', u.id); if (error) throw error;
   },
   async notify(ids) {
@@ -204,7 +205,7 @@ function itemRow(it) {
 async function liveLoad() {
   const [obj, units, items, std, evs] = await Promise.all([
     fetchAll('objekty', '*', [['id']]),
-    fetchAll('jednotky', 'id, objekt_id, oznaceni, vlastnik_jmeno, v_provozu_od, protokol_potvrzen, kategorie, dispozice, plocha, podlazi, stav_jednotky, noci_hlavni, noci_mimo, noci_celkem, provozovatel_vlastni, kuchyn_v_cene, klimatizace', [['objekt_id'], ['oznaceni']]),
+    fetchAll('jednotky', 'id, objekt_id, oznaceni, vlastnik_jmeno, v_provozu_od, protokol_potvrzen, kategorie, dispozice, plocha, podlazi, stav_jednotky, noci_hlavni, noci_mimo, noci_celkem, provozovatel_vlastni, kuchyn_v_cene, klimatizace, fotky', [['objekt_id'], ['oznaceni']]),
     fetchAll('polozky', '*', [['jednotka_id'], ['poradi'], ['id']]),
     fetchAll('standard_polozky', '*', [['objekt_id'], ['poradi'], ['id']]),
     fetchAll('udalosti', '*, udalost_fotky(cesta)', [['datum', false], ['vytvoreno', false]])
@@ -213,7 +214,7 @@ async function liveLoad() {
   obj.forEach(o => OBJECTS[o.id] = { id: o.id, name: o.nazev, place: o.misto || '', img: o.foto || '', model: o.model, modelLabel: o.model_popis || '', payoutLabel: o.vyplata_popis || 'úplaty', theme: o.theme, nociH: o.noci_hlavni, nociM: o.noci_mimo, nociC: o.noci_celkem, uklid: o.uklid_cena,
     rules: { rocniLimit: o.rocni_limit, limitPolozka: o.limit_polozka, lhutaNamitka: o.lhuta_namitka, lhutaVyzva: o.lhuta_vyzva, drobneOpravy: o.drobne_opravy } });
   UNITS = units.map(u => ({ id: u.id, label: u.oznaceni, obj: u.objekt_id, owner: u.vlastnik_jmeno || '', since: u.v_provozu_od, protocol: u.protokol_potvrzen,
-    kategorie: u.kategorie, dispozice: u.dispozice, plocha: u.plocha, stavJ: u.stav_jednotky, uplata: null, nociH: u.noci_hlavni, nociM: u.noci_mimo, nociC: u.noci_celkem, mine: u.provozovatel_vlastni,
+    kategorie: u.kategorie, dispozice: u.dispozice, plocha: u.plocha, podlazi: u.podlazi, fotky: u.fotky || [], stavJ: u.stav_jednotky, uplata: null, nociH: u.noci_hlavni, nociM: u.noci_mimo, nociC: u.noci_celkem, mine: u.provozovatel_vlastni,
     budouci: '', dokonceni: null, kuchyn: u.kuchyn_v_cene, klima: u.klimatizace, poznProdej: '' }));
   // citlivé údaje (úplata, budoucí vlastník) jen pro vedení a vlastníka – přes RPC, recepce je nedostane
   try { const { data } = await SB.rpc('jednotky_citlive'); (data || []).forEach(c => { const u = UNITS.find(x => x.id === c.id); if (u) Object.assign(u, { uplata: c.uplata_mesicni, budouci: c.budouci_vlastnik || '', poznProdej: c.poznamka_prodej || '', dokonceni: c.dokonceni_dle_smlouvy }); }); } catch (e) { console.warn(e); }
@@ -223,7 +224,7 @@ async function liveLoad() {
   EVENTS = evs.map(e => ({ id: e.id, unit: e.jednotka_id, date: e.datum, typ: e.typ, polozkaId: e.polozka_id, item: e.nazev, room: e.mistnost, ks: e.ks, cena: e.cena, duvod: e.duvod || '', note: e.poznamka || '',
     doklad: e.doklad || '', stav: e.stav, deadline: e.lhuta, mesic: e.mesic, nadLimit: e.nad_limit, batch: e.davka, upozorneno: e.upozorneno, photos: (e.udalost_fotky || []).map(f => f.cesta) }));
   // podepsané odkazy na fotky (soukromý bucket)
-  const paths = [...new Set([...items.map(p => p.foto), ...std.map(s => s.foto), ...EVENTS.flatMap(e => e.photos)].filter(Boolean))].filter(p => !URLS[p]);
+  const paths = [...new Set([...items.map(p => p.foto), ...std.map(s => s.foto), ...UNITS.flatMap(u => u.fotky.filter(f => !/^https?:/.test(f))), ...EVENTS.flatMap(e => e.photos)].filter(Boolean))].filter(p => !URLS[p]);
   for (let i = 0; i < paths.length; i += 200) {
     const { data } = await SB.storage.from('vybaveni').createSignedUrls(paths.slice(i, i + 200), 60 * 60 * 6);
     (data || []).forEach(x => { if (x.signedUrl) URLS[x.path] = x.signedUrl; });
@@ -391,7 +392,7 @@ function renderOwner() {
       <button class="btn ghost small" onclick="window.print()">Stáhnout výpis (PDF)</button>
       <button class="link-btn" onclick="logout()">Odhlásit</button>
     </div></div>
-  ${o.img ? `<div class="hero no-print" style="background-image:url('${esc(o.img)}')"><div class="cap"><b>Soupis vybavení vašeho apartmánu</b>Vede se tady v portálu, ne v papírové smlouvě (čl. 7 smlouvy).</div></div>` : ''}
+  ${(u.fotky || []).length || o.img ? `<div class="hero no-print" style="background-image:url('${esc(((u.fotky || [])[0] && fotoVel(u.fotky[0], 1600, 500)) || o.img)}')"><div class="cap"><b>Soupis vybavení vašeho apartmánu</b>Vede se tady v portálu, ne v papírové smlouvě (čl. 7 smlouvy).</div></div>` : ''}
   <div class="tiles">
     <div class="tile"><div class="k">Položek ve vybavení</div><div class="v tabular">${own.length}<small> · ${own.reduce((s, i) => s + i.ks, 0)} ks</small></div></div>
     <div class="tile"><div class="k">Roční limit doplnění ${year}</div><div class="v tabular">${fmt(used)}<small> z ${fmt(r.rocniLimit)}</small></div><div class="meter"><i style="width:${Math.min(100, used / r.rocniLimit * 100)}%"></i></div></div>
