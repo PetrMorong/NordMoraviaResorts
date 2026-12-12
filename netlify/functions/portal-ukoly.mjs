@@ -120,7 +120,7 @@ async function upozornit(req, kdo, id) {
   const [u] = await rest(`ukoly?id=eq.${id}&select=id,nazev,popis,termin,zadal,prirazeno,soukromy,zdroj,objekty(nazev),resitel:uzivatele!ukoly_prirazeno_fkey(email,jmeno),zadavatel:uzivatele!ukoly_zadal_fkey(email,jmeno)`);
   if (!u || u.soukromy || !u.resitel?.email || u.prirazeno === kdo.id) return { odeslano: 0 };
   if (u.zadal !== kdo.id && kdo.role !== 'spravce' && !VEDENI.includes(kdo.role)) return { odeslano: 0 };
-  const portal = new URL(`/portal-vlastniku/vybaveni/?ukol=${u.id}`, req.url).toString();
+  const portal = new URL(`/backoffice?ukol=${u.id}`, req.url).toString();
   const zadal = u.zadavatel?.jmeno || u.zadavatel?.email || 'Vedení';
   await poslatEmail({
     to: [u.resitel.email], replyTo: u.zadavatel?.email,

@@ -51,7 +51,7 @@ export default async (req) => {
     }
     const bez_uctu = [...new Set(udalosti.filter(u => !vazby.some(v => v.jednotka_id === u.jednotka_id)).map(u => `${u.jednotky.objekty.nazev} ${u.jednotky.oznaceni}`))];
 
-    const portal = new URL('/portal-vlastniku/vybaveni/', req.url).toString();
+    const portal = new URL('/portal-vlastnika', req.url).toString();
     const odeslane = new Set();
     for (const [email, list] of Object.entries(prijemci)) {
       const radky = list.map(u => {

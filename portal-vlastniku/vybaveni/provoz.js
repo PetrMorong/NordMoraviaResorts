@@ -27,7 +27,7 @@ adminTabs = function () {
     ['|v', 'Vybavení vlastníků'], ['hlaseni', 'Nahlásit / vyúčtovat'], ['standard', 'Doplnit do všech'], ['pripady', 'Případy'], ['soupisy', 'Soupisy'], ['vzor', 'Standard'],
     ['|r', 'Řízení'], ['prirucka', 'Příručka'], ['zacvik', 'Zácvik'], ['checklisty', 'Checklisty'], ['reporty', 'Reporty'], ['systemy', 'Systémy'], ['odkazy', 'Odkazy'],
     ['|s', 'Správa'], ['vyplaty', 'Výplaty'], ['dokumenty', 'Dokumenty']];
-  if (r === 'spravce') t.push(['finance', 'Finance'], ['lide', 'Jednotky a lidé']);
+  if (r === 'spravce') t.push(['finance', 'Finance'], ['lide', 'Lidé a přístupy']);
   return t;
 };
 defaultTab = () => 'dnes';
@@ -335,7 +335,7 @@ function zacvikView() {
       return `<div class="card prcard" onclick="ZC_OPEN='${q(z.id)}';renderAdmin()"><div class="card-h"><b>${esc(userName(z.user))}</b> ${pill('mut', ROLE_LABEL[z.role] || z.role)} ${z.dokonceno ? pill('ok', 'Zaškolen/a ' + d(String(z.dokonceno).slice(0, 10))) : pill('warn', dn + ' / ' + it.length)}</div>
         <div class="meter"><i style="width:${it.length ? dn / it.length * 100 : 0}%"></i></div><div class="sm">${esc(OBJECTS[z.obj]?.name || '')} · od ${d(z.zacatek)}${z.mentor ? ' · mentor ' + esc(userName(z.mentor)) : ''}</div></div>`; }).join('') : '<div class="empty">Zatím žádný zácvik.</div>'}
     <h2 style="margin-top:18px">Zahájit zácvik</h2>
-    <p class="sub">Nováčka nejdřív pozvěte (Jednotky a lidé → Tým), pak zde zahajte zácvik.</p>
+    <p class="sub">Nováčka nejdřív pozvěte (Lidé a přístupy), pak zde zahajte zácvik.</p>
     <div class="row2"><div class="field"><label>Kdo</label><select id="zc-u">${team.map(p => `<option value="${esc(p.id)}|${esc(p.obj)}|${esc(p.role)}">${esc(p.jmeno)} · ${ROLE_LABEL[p.role] || p.role} · ${esc(OBJECTS[p.obj]?.name || '')}</option>`).join('')}</select></div>
       <div class="field"><label>Mentor</label><select id="zc-m"><option value="">–</option>${team.filter(p => p.role !== 'recepce' || true).map(p => `<option value="${esc(p.id)}">${esc(p.jmeno)}</option>`).join('')}</select></div></div>
     <button class="btn" onclick="startZacvik()">Zahájit</button></div>

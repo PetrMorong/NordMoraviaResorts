@@ -27,9 +27,9 @@ const NAV_IKONA = { dnes: 'dnes', ukoly: 'ukoly', zavady: 'zavady', uklid: 'ukli
 const NAV_HLAVNI = ['dnes', 'ukoly', 'zavady', 'uklid', 'pobyty'];
 const NAV_SKUPINY = [
   ['sklad', 'Sklad a nákup', 'sklad', ['sklad', 'objednavky']],
-  ['jednotky', 'Jednotky a vlastníci', 'jednotky', ['byty', 'lide', 'pripady', 'soupisy', 'vzor']],
+  ['jednotky', 'Apartmány a vlastníci', 'jednotky', ['byty', 'pripady', 'soupisy', 'vzor']],
   ['finance', 'Finance', 'finance', ['doklady', 'vyplaty', 'finance']],
-  ['tym', 'Tým a postupy', 'tym', ['prirucka', 'zacvik', 'checklisty', 'reporty']],
+  ['tym', 'Tým a postupy', 'tym', ['prirucka', 'zacvik', 'checklisty', 'reporty', 'lide']],
   ['dokumenty', 'Dokumenty a systémy', 'dokumenty', ['dokumenty', 'systemy', 'odkazy']]
 ];
 const NAV_NAZEV = { finance: 'Přehled financí', hlaseni: 'Nahlásit / vyúčtovat vybavení', standard: 'Doplnit do všech jednotek' };

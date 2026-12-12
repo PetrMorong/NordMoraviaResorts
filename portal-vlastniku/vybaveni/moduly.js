@@ -25,7 +25,7 @@ function adminTabs() {
   t.push(['|p', 'Provoz'], ['zavady', 'Závady'], ['uklid', 'Úklid'], ['pobyty', 'Pobyty vlastníků'], ['sklad', 'Sklad'], ['objednavky', 'Objednávky']);
   t.push(['|v', 'Vybavení vlastníků'], ['hlaseni', 'Nahlásit / vyúčtovat'], ['standard', 'Doplnit do všech'], ['pripady', 'Případy'], ['soupisy', 'Soupisy'], ['vzor', 'Standard']);
   t.push(['|f', 'Správa'], ['vyplaty', 'Výplaty'], ['dokumenty', 'Dokumenty']);
-  if (r === 'spravce') t.push(['lide', 'Jednotky a lidé']);
+  if (r === 'spravce') t.push(['lide', 'Lidé a přístupy']);
   return t;
 }
 function defaultTab() { return ME.role === 'uklid' ? 'uklid' : 'zavady'; }
@@ -614,7 +614,7 @@ function vyplatyView(units) {
       <td class="num tabular">${r.sniz ? '−' + fmt(r.sniz) : '–'}</td><td class="num tabular"><b>${r.vyplatit == null ? '–' : fmt(r.vyplatit)}</b></td></tr>`).join('')}
     </tbody><tfoot><tr><td colspan="2">Celkem</td><td class="num">${fmt(t('uplata'))}</td><td class="num">${t('vyb') ? '−' + fmt(t('vyb')) : '–'}</td><td class="num">${t('pob') ? '−' + fmt(t('pob')) : '–'}</td><td class="num">${t('sniz') ? '−' + fmt(t('sniz')) : '–'}</td><td class="num">${fmt(t('vyplatit'))}</td></tr></tfoot></table></div>`
     : '<div class="empty">Pro tento měsíc nic.</div>'}
-    <p class="note" style="margin-top:10px">Garantovanou úplatu jednotky nastavíte v záložce Jednotky a lidé. U poolu (Kouty) se zde vypisují jen srážky – výplata se počítá ve výpisu poolu.</p></div>`;
+    <p class="note" style="margin-top:10px">Garantovanou úplatu jednotky nastavíte v detailu apartmánu (Apartmány → Upravit). U poolu (Kouty) se zde vypisují jen srážky – výplata se počítá ve výpisu poolu.</p></div>`;
 }
 function exportPay() {
   const rows = payRows(adminUnits(), VYPL_MESIC), L = [['mesic', 'objekt', 'jednotka', 'vlastnik', 'variabilni_symbol', 'uplata', 'srazka_vybaveni', 'srazka_pobyty', 'snizeni_uplaty', 'k_vyplate', 'polozky', 'doklady'].join(';')];

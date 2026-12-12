@@ -131,7 +131,7 @@ insert into public.postupy (kategorie, nazev, obsah, role, odpovida, vzor, reviz
 - Opakující se výtky zapiš do reportu – jsou podkladem pro změny (vybavení, úklid, snídaně).$q$, array['recepce']::text[], 'Provozní', true, current_date + 180);
 insert into public.postupy (kategorie, nazev, obsah, role, odpovida, vzor, revize_do) values ($q$lide$q$, $q$Nástup nového kolegy$q$, $q$První den:
 - Prohlídka objektu: únikové cesty, hasicí přístroje, hlavní uzávěry vody a elektřiny, lékárnička.
-- Přístupy: portál (pozvánka v Jednotky a lidé), Previo / pokladna dle role, klíče.
+- Přístupy: portál (pozvánka v Lidé a přístupy), Previo / pokladna dle role, klíče.
 - Přečíst postupy své role v **Příručce** a potvrdit „přečteno“.
 - Představit tým a komu volat při problému.
 

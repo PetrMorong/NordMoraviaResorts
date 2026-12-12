@@ -151,6 +151,8 @@ const DB = {
     if ('kategorie' in patch) row.kategorie = patch.kategorie || null; if ('mine' in patch) row.provozovatel_vlastni = !!patch.mine;
     if ('budouci' in patch) row.budouci_vlastnik = patch.budouci || null; if ('dokonceni' in patch) row.dokonceni_dle_smlouvy = patch.dokonceni || null;
     if ('fotky' in patch) row.fotky = patch.fotky;
+    if ('dispozice' in patch) row.dispozice = patch.dispozice || null; if ('podlazi' in patch) row.podlazi = patch.podlazi || null;
+    if ('plocha' in patch) row.plocha = patch.plocha; if ('stavJ' in patch) row.stav_jednotky = patch.stavJ;
     const { error } = await SB.from('jednotky').update(row).eq('id', u.id); if (error) throw error;
   },
   async notify(ids) {
@@ -286,6 +288,11 @@ function applyTheme(objId) {
 /* =====================================================================
    START + PŘIHLÁŠENÍ
    ===================================================================== */
+/* Dvě adresy, jedna aplikace: /portal-vlastnika = vlastník, /backoffice = tým resortů (přesměrování v netlify.toml). */
+const ADRESA = { owner: '/portal-vlastnika', staff: '/backoffice' };
+const JE_TYM = () => /^\/backoffice(\/|$)/.test(location.pathname);
+/* po přihlášení patří člověk na svou adresu; přitom zmizí i přihlašovací údaje z odkazu */
+function srovnejAdresu(kdo) { history.replaceState(null, '', ADRESA[kdo] + (MODE === 'demo' ? location.search : '')); }
 async function boot() {
   const forceDemo = new URLSearchParams(location.search).has('demo');
   let cfg = {};
@@ -303,31 +310,35 @@ async function boot() {
   }
 }
 function showLogin() {
-  VIEW = 'login'; DEMO_ROLE = 'owner'; applyTheme(null);
+  VIEW = 'login'; DEMO_ROLE = JE_TYM() ? 'staff' : 'owner'; applyTheme(null);
+  document.title = (JE_TYM() ? 'Backoffice resortů' : 'Portál vlastníka') + ' · Nord Moravia Resorts';
   ['view-owner', 'view-admin'].forEach(id => $(id).style.display = 'none');
   $('view-login').style.display = ''; kresliNavigaci();
   const c = $('login-card');
   if (MODE === 'live') {
-    c.innerHTML = `<h1 class="display">Portál vlastníků</h1>
-      <p class="lede">Vybavení apartmánů Nord Moravia Resorts. Zadejte e-mail, který máte u nás evidovaný – pošleme vám odkaz pro přihlášení, žádné heslo není potřeba.</p>
+    c.innerHTML = `<h1 class="display">${JE_TYM() ? 'Backoffice resortů' : 'Portál vlastníka'}</h1>
+      <p class="lede">Zadejte e-mail, který máte u nás evidovaný – pošleme vám odkaz pro přihlášení, žádné heslo není potřeba.</p>
       <div class="field"><label for="login-email">E-mail</label><input id="login-email" type="email" autocomplete="email" inputmode="email" placeholder="vas@email.cz" onkeydown="if(event.key==='Enter')sendLink()"></div>
       <button class="btn full" id="login-btn" onclick="sendLink()">Poslat přihlašovací odkaz</button>
       <p class="note" id="login-msg" style="margin-top:16px">Přístup nemáte? Napište na <a href="mailto:finance@nordmoraviaresorts.cz">finance@nordmoraviaresorts.cz</a>.</p>`;
   } else {
-    c.innerHTML = `<h1 class="display">Vybavení apartmánů</h1>
-      <p class="lede">Ukázka s fiktivními daty: soupis vybavení, změny a výměny rozbitých věcí pro všechny objekty sítě.</p>
-      <div class="seg" role="tablist"><button id="role-owner" class="on" onclick="setRole('owner')">Vlastník</button><button id="role-staff" onclick="setRole('staff')">Tým hotelu</button></div>
+    c.innerHTML = `<h1 class="display">${JE_TYM() ? 'Backoffice resortů' : 'Portál vlastníka'}</h1>
+      <p class="lede">Ukázka s fiktivními daty${JE_TYM() ? ': úkoly, závady, úklid, sklad a doklady.' : ': vybavení apartmánu, vlastní pobyty, závady a vyúčtování.'}</p>
+      <div class="seg" role="tablist"><button id="role-owner" class="on" onclick="prepniUkazku('owner')">Vlastník</button><button id="role-staff" onclick="prepniUkazku('staff')">Tým resortu</button></div>
       <div class="field" id="login-role-field" style="display:none"><label>Role</label><select id="login-role"><option value="spravce">Správce (majitel) – vše vč. financí</option><option value="provozni">Provozní</option><option value="recepce" selected>Recepční (nováček v zácviku)</option><option value="restaurace">Vedoucí restaurace</option><option value="udrzba">Údržba</option><option value="uklid">Úklid</option><option value="asistentka">Asistentka (kontrola dokladů)</option><option value="ucetni">Účetní (jen čtení dokladů)</option></select></div>
       <div class="field" id="login-unit-field"><label for="login-unit">Jednotka</label><select id="login-unit">${Object.values(OBJECTS).map(o => `<optgroup label="${esc(o.name)}">` + UNITS.filter(u => u.obj === o.id).map(u => `<option value="${esc(u.id)}">${esc(u.label)} · ${esc(u.owner)}</option>`).join('') + '</optgroup>').join('')}</select></div>
       <div class="field" id="login-obj-field" style="display:none"><label for="login-obj">Objekt</label><select id="login-obj"><option value="all">Všechny objekty</option>${Object.values(OBJECTS).map(o => `<option value="${o.id}">${esc(o.name)}</option>`).join('')}</select></div>
       <button class="btn full" onclick="enterDemo()">Vstoupit do ukázky</button>
       <p class="note" style="margin-top:16px">Změny se drží jen do obnovení stránky.</p>`;
+    setRole(DEMO_ROLE);
   }
 }
 let DEMO_ROLE = 'owner';
 const RIZENI_TABS = ['dnes', 'prirucka', 'zacvik', 'checklisty', 'reporty', 'finance', 'systemy', 'odkazy'];
 function setRole(r) { DEMO_ROLE = r; ['owner', 'staff'].forEach(k => $('role-' + k).classList.toggle('on', r === k)); $('login-unit-field').style.display = r === 'owner' ? '' : 'none'; $('login-obj-field').style.display = $('login-role-field').style.display = r !== 'owner' ? '' : 'none'; }
+function prepniUkazku(r) { srovnejAdresu(r); showLogin(); }
 function enterDemo() {
+  srovnejAdresu(DEMO_ROLE);
   if (DEMO_ROLE === 'owner') { const sel = $('login-unit').value; ME = { id: 'demo-vlastnik', role: 'vlastnik', units: sel === 'u-267/1' ? [sel, 'u-267/19'] : [sel], email: 'vlastnik@ukazka.cz' }; openOwner(sel); return; }
   const role = $('login-role').value, p = (TEAM.rapotin || []).find(x => x.id === 'demo-' + role);
   ME = { id: 'demo-' + role, role, jmeno: p ? p.jmeno.replace(/ \(.*\)$/, '') : '', objekty: ['spravce', 'asistentka', 'ucetni'].includes(role) ? Object.keys(OBJECTS) : role === 'provozni' ? ['rapotin', 'vila'] : ['rapotin'], units: [], email: role + '@ukazka.cz' };
@@ -352,7 +363,7 @@ async function afterLogin(user) {
     await DB.load();
     ME = { id: user.id, email: user.email, jmeno: (prof?.jmeno || '').split(' ')[0], role: prof?.role || 'vlastnik', objekty: ['spravce', 'asistentka', 'ucetni'].includes(prof?.role) ? Object.keys(OBJECTS) : (po || []).map(x => x.objekt_id), units: (vj || []).map(x => x.jednotka_id) };
     await loadTeam();
-    history.replaceState(null, '', location.pathname);
+    srovnejAdresu(ME.role === 'vlastnik' ? 'owner' : 'staff');
     if (ME.role === 'vlastnik') {
       if (!ME.units.length) { $('login-card').innerHTML = '<h1 class="display">Zatím tu nic není</h1><p class="lede">K vašemu účtu ještě není přiřazený žádný apartmán. Ozvěte se prosím na finance@nordmoraviaresorts.cz.</p><button class="btn ghost" onclick="logout()">Odhlásit</button>'; return; }
       openOwner(ME.units[0]);
@@ -491,7 +502,7 @@ function renderAdmin() {
   if (ADMIN_TAB === 'dokumenty') h += dokumentyAdmin(units);
   if (ADMIN_TAB === 'soupisy') h += EDIT_UNIT && unitById(EDIT_UNIT) ? soupisEditor(unitById(EDIT_UNIT)) : soupisyView(units);
   if (ADMIN_TAB === 'vzor') h += stdEditor();
-  if (ADMIN_TAB === 'lide') h += lideView(units) + objektyBox();
+  if (ADMIN_TAB === 'lide') h += lideView() + objektyBox();
   h += rizeniTab(ADMIN_TAB, units);
   if (['hlaseni', 'standard', 'pripady'].includes(ADMIN_TAB)) h += rulesBox();
   $('view-admin').innerHTML = h; bezOpakovani($('view-admin')); kresliNavigaci();
@@ -765,49 +776,24 @@ async function stdAdd() { const name = $('sn-name').value.trim(); if (!name) ret
   await run(async () => { await DB.insertStd({ id: uid(), obj: STD_OBJ, room: $('sn-room').value, name, ks: Math.max(1, +$('sn-ks').value || 1), price: Math.max(0, +$('sn-cena').value || 0), owner: 'vlastnik', photo: null, order: 9000 }); await refresh(); }, 'Přidáno.'); }
 async function stdPhotoUp(id, inp) { const f = inp.files[0]; if (!f) return; await run(async () => { await DB.uploadStdPhoto(findStd(id), f); await refresh(); }, 'Fotka nahrána – ukáže se ve všech apartmánech objektu.'); }
 
-/* ---------- jednotky a lidé (správce) ---------- */
+/* ---------- lidé a přístupy (správce); údaje bytů a pozvánky vlastníků jsou v detailu apartmánu (byty.js) ---------- */
 let OWNERS_CACHE = null;
-function lideView(units) {
-  if (OWNERS_CACHE === null) { DB.owners().then(x => { OWNERS_CACHE = x; if (ADMIN_TAB === 'lide') renderAdmin(); }).catch(() => { OWNERS_CACHE = []; }); }
-  const acc = id => (OWNERS_CACHE || []).filter(v => v.jednotka_id === id).map(v => v.uzivatele?.email).filter(Boolean);
-  return `<div class="section"><h2>Jednotky a vlastníci</h2>
-  <p class="sub">Nová jednotka dostane soupis podle standardu objektu. Vlastníka pozvete e-mailem – přijde mu odkaz do portálu.</p>
-  <div class="tscroll"><table class="ed"><thead><tr><th>Jednotka</th><th>Vlastník (jak se zobrazuje)</th><th>Budoucí vlastník</th><th>Předání do</th><th>V provozu od</th><th>Kategorie</th><th>Úplata / měs.</th><th>Můj</th><th>Přístup do portálu</th><th>Pozvat e-mail</th></tr></thead><tbody>
-  ${units.map(u => `<tr><td><b>${esc(OBJECTS[u.obj].name)} · ${esc(u.label)}</b></td>
-    <td><input value="${esc(u.owner)}" onchange="unitEdit('${q(u.id)}','owner',this.value)"></td>
-    <td><input value="${esc(u.budouci || '')}" placeholder="–" title="${esc(u.poznProdej || '')}" onchange="unitEdit('${q(u.id)}','budouci',this.value)"></td>
-    <td><input type="date" value="${esc(u.dokonceni || '')}" onchange="unitEdit('${q(u.id)}','dokonceni',this.value)"></td>
-    <td><input type="date" value="${esc(u.since || '')}" onchange="unitEdit('${q(u.id)}','since',this.value)"></td>
-    <td><select onchange="unitEdit('${q(u.id)}','kategorie',this.value)"><option value="">–</option>${(KATEGORIE[u.obj] || []).map(k => `<option ${k.nazev === u.kategorie ? 'selected' : ''}>${esc(k.nazev)}</option>`).join('')}</select></td>
-    <td><input type="number" min="0" style="width:100px" value="${u.uplata ?? ''}" placeholder="–" onchange="unitEdit('${q(u.id)}','uplata',this.value===''?null:+this.value)"></td>
-    <td style="text-align:center"><input type="checkbox" style="width:auto" ${u.mine ? 'checked' : ''} onchange="unitEdit('${q(u.id)}','mine',this.checked)" title="Můj apartmán (provozovatel / rodina)"></td>
-    <td>${acc(u.id).map(esc).join('<br>') || (MODE === 'live' ? '<span class="pill warn">nikdo</span>' : '<span class="note">ukázka</span>')}</td>
-    <td style="min-width:260px"><div style="display:flex;gap:6px"><input type="email" placeholder="email@vlastnika.cz" id="inv-${esc(u.id)}"><button class="btn small" onclick="inviteOwner('${q(u.id)}')">Pozvat</button></div></td></tr>`).join('')}
-  </tbody></table></div>
-  <h2 style="margin-top:22px">Nová jednotka</h2>
-  <div class="row2"><div class="field"><label>Objekt</label><select id="nu-obj">${adminObjects().map(o => `<option value="${o.id}" ${CUR_OBJ === o.id ? 'selected' : ''}>${esc(o.name)}</option>`).join('')}</select></div>
-    <div class="field"><label>Označení</label><input id="nu-label" placeholder="např. 267/5"></div></div>
-  <div class="row2"><div class="field"><label>Vlastník (jméno pro zobrazení)</label><input id="nu-owner" placeholder="např. Manželé Novákovi"></div>
-    <div class="field"><label>V provozu od</label><input id="nu-since" type="date" value="${today()}"></div></div>
-  <button class="btn" onclick="createUnit()">Založit jednotku se standardním soupisem</button>
-  <h2 style="margin-top:22px">Tým</h2>
-  <p class="sub">Každý vidí jen objekty, ke kterým je přiřazen/a. Úklid: inventura a závady. Údržba: závady a sklad. Provozní: vše v objektu včetně vyúčtování vlastníkům.</p>
+function lideView() {
+  const lide = {};
+  adminObjects().forEach(o => (TEAM[o.id] || []).forEach(x => (lide[x.id] ||= { x, kde: [] }).kde.push(o.name)));
+  const xs = Object.values(lide).sort((a, b) => (a.x.jmeno || '').localeCompare(b.x.jmeno || '', 'cs'));
+  return `<div class="section"><h2>Tým</h2>
+  <p class="sub">Každý vidí jen resorty, ke kterým je přiřazený. Vlastníky bytů zvete v detailu apartmánu.</p>
+  ${xs.length ? `<div class="tscroll"><table class="t"><thead><tr><th>Jméno</th><th>Role</th><th>Resort</th></tr></thead><tbody>${xs.map(({ x, kde }) => `<tr><td><b>${esc(x.jmeno || '–')}</b></td><td>${esc(ROLE_LABEL[x.role] || x.role)}</td><td>${kde.map(esc).join(', ')}</td></tr>`).join('')}</tbody></table></div>` : '<div class="empty">Zatím tu nikdo není.</div>'}</div>
+  <div class="section"><h2>Pozvat do týmu</h2>
+  <p class="sub">Přijde e-mail s odkazem do backoffice. Úklid vidí inventuru a závady, údržba závady a sklad, provozní vše v resortu včetně vyúčtování vlastníkům.</p>
   <div class="row2"><div class="field"><label>E-mail</label><input id="np-email" type="email"></div><div class="field"><label>Objekt</label><select id="np-obj">${adminObjects().map(o => `<option value="${o.id}">${esc(o.name)}</option>`).join('')}</select></div></div>
   <div class="row2"><div class="field"><label>Jméno</label><input id="np-name"></div><div class="field"><label>Role</label><select id="np-role"><option value="recepce">Recepce</option><option value="uklid">Úklid</option><option value="udrzba">Údržba</option><option value="restaurace">Vedoucí restaurace</option><option value="provozni" selected>Provozní</option><option value="asistentka">Asistentka (kontrola dokladů, platby)</option><option value="ucetni">Účetní (jen čtení dokladů)</option><option value="spravce">Správce (vidí a mění vše)</option></select></div></div>
   <button class="btn" onclick="inviteStaff()">Pozvat</button></div>`;
 }
-async function unitEdit(id, f, v) { await run(async () => { await DB.updateUnit(unitById(id), { [f]: v }); unitById(id)[f] = v; }, 'Uloženo.'); }
-async function inviteOwner(id) {
-  const email = $('inv-' + id).value.trim(); if (!email) return toast('Zadejte e-mail.');
-  await run(async () => { const r = await DB.invite({ email, role: 'vlastnik', jednotka_id: id, jmeno: unitById(id).owner }); OWNERS_CACHE = null; renderAdmin(); toast(r.novy ? 'Pozvánka odeslána.' : 'Účet už existoval – přiřazen k jednotce.'); });
-}
 async function inviteStaff() {
   const email = $('np-email').value.trim(); if (!email) return toast('Zadejte e-mail.');
   await run(async () => { const r = await DB.invite({ email, role: $('np-role').value, objekt_id: $('np-obj').value, jmeno: $('np-name').value.trim() }); toast(r.novy ? 'Pozvánka odeslána.' : 'Účet přiřazen.'); });
-}
-async function createUnit() {
-  const label = $('nu-label').value.trim(); if (!label) return toast('Vyplňte označení.');
-  await run(async () => { await DB.createUnit($('nu-obj').value, label, $('nu-owner').value.trim(), $('nu-since').value); await refresh(); }, 'Jednotka založena.');
 }
 function rulesBox() {
   const r = CUR_OBJ !== 'all' ? R(CUR_OBJ) : DEFAULT_RULES;

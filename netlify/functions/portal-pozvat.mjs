@@ -27,7 +27,7 @@ export default async (req) => {
     let [profil] = await rest(`uzivatele?email=eq.${encodeURIComponent(email)}&select=id,role`);
     let novy = false;
     if (!profil) {
-      const zpet = new URL('/portal-vlastniku/vybaveni/', req.url).toString();
+      const zpet = new URL(role === 'vlastnik' ? '/portal-vlastnika' : '/backoffice', req.url).toString();
       const r = await authAdmin(`invite?redirect_to=${encodeURIComponent(zpet)}`, { body: { email, data: { jmeno: b.jmeno || '' } } });
       if (!r.ok) return json({ chyba: `Pozvánku se nepodařilo odeslat: ${r.data?.msg || r.data?.message || r.status}` }, 502);
       novy = true;

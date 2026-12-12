@@ -8,7 +8,8 @@ Statický web (HTML/CSS/JS) + Decap CMS + Netlify. Obsah je v JSON souborech a u
 /cerveny-dvur/           web Resortu Červený dvůr (cerveny-dvur/data/*.json) + restaurace.html, akce.html; rezervace = Previo (hotId 769376)
 /vila-republika/         web Vily Republika (vila-republika/data/*.json), rezervace = Previo (hotId 758539), wellness = Reservio
 /portal-vlastniku/       ukázka portálu vlastníků (prototyp, fiktivní data)
-/portal-vlastniku/vybaveni/  portál vlastníků – vybavení apartmánů (Supabase; bez nastavení běží jako ukázka)
+/portal-vlastnika        portál vlastníka (Supabase; bez nastavení běží jako ukázka)
+/backoffice                     backoffice pro tým resortů – stejná aplikace, soubory v portal-vlastniku/vybaveni/
 /supabase/               schéma databáze portálu (migrations/) a výchozí data (seed.sql)
 /admin/                  Decap CMS pro celý web
 /netlify/functions/      dostupnost pro rezervace (místo pro napojení na Previo)
@@ -250,7 +251,7 @@ Sdílená komponenta `assets/aktuality/aktuality.js` + `aktuality.css`. Běží 
 Vzhled bere z proměnných webu (`--navy --paper --red --ink --muted --line --disp --body`, Kouty `--ink --stone --sand`) a tříd `.wrap .kicker h2.title .btn`. Volitelné atributy: `data-limit`, `data-kicker`, `data-nadpis` (`*slovo*` = zvýraznění), `data-perex`, `data-src`, `data-stranka`.
 
 
-## Portál vlastníků – vybavení apartmánů (`/portal-vlastniku/vybaveni/`)
+## Portál vlastníka (`/portal-vlastnika`) a backoffice týmu (`/backoffice`)
 
 Soupis vybavení každého apartmánu (s fotkami), doplňování a výměny podle čl. 7 Smlouvy o zajištění využití,
 odsouhlasení vlastníkem, podklad pro započtení proti úplatě. Data jsou v **Supabase** (Postgres + přihlášení + fotky).
@@ -277,7 +278,7 @@ Dokud Supabase není nastavené, stránka běží jako **ukázka s fiktivními d
 - *Sklad* – prádlo, náhradní vybavení, spotřební a údržbový materiál, minima, pohyby (kdo, kam).
 - *Objednávky* – návrh vzniká z „Doplnit do všech“ a z docházejících zásob; po doručení se faktura rozpočítá na apartmány (cena vlastníkovi se nikdy nezvýší nad oznámenou) a naskladní.
 - *Výplaty* – podklad pro účetní: úplata − vybavení − pobyty − snížení = k výplatě, export CSV, uzavření měsíce.
-- *Budoucí vlastníci* – kupující se SoSBK, termín předání, kuchyň v ceně a klimatizace u jednotky (Jednotky a lidé, Soupisy).
+- *Budoucí vlastníci* – kupující se SoSBK, termín předání, kuchyň v ceně a klimatizace u jednotky (Apartmány → Upravit, Soupisy).
 - *Dokumenty* – smlouvy, protokoly, pojistky (vlastník nahrává sám), revize; hlídání konce platnosti.
 
 **Řízení provozu** (`provoz.js`, migrace `005_rizeni.sql`, `006_role_zacvik.sql`):
@@ -289,7 +290,7 @@ Dokud Supabase není nastavené, stránka běží jako **ukázka s fiktivními d
 - *Finance* (jen správce) – zisk/ztráta po měsících, objektech a střediscích. Zdroj: ruční zadání nebo CSV z účetnictví; dokud nejsou, odhad z reportů a úplat vlastníkům. Měsíce bez tržeb se do výsledku nepočítají.
 - *Systémy* – katalog systémů (Previo, Reservio, Dotykačka, Digitoo, Smartkey, …) a kdo má jaký přístup. **Bez hesel** – hesla patří do správce hesel (Bitwarden / 1Password Teams); při odchodu kolegy podle tabulky změnit hesla sdílených účtů.
 - *Odkazy* – rozcestník tabulek a složek na Google Disku, dokud se nepřesunou do portálu.
-- *Nový objekt (Kouty)* – Jednotky a lidé → Objekty → zkopírovat checklisty z Rapotína (`kopirovat_sablony`). Postupy bez objektu platí všude.
+- *Nový objekt (Kouty)* – Lidé a přístupy → Objekty → zkopírovat checklisty z Rapotína (`kopirovat_sablony`). Postupy bez objektu platí všude.
 
 ### Zprovoznění (jednorázově, ~20 min)
 1. **Supabase** – https://supabase.com → New project, region **Frankfurt (eu-central-1)** (odkaz „Need a specific region?“), silné heslo k DB si uložit. Data access: „Enable Data API“ zapnout, „Grant API access to new tables automatically“ nechat vypnuté (práva dávají migrace), „Enable RLS on new tables automatically“ zapnout.
@@ -300,7 +301,7 @@ Dokud Supabase není nastavené, stránka běží jako **ukázka s fiktivními d
    se nahrávají mimo git – repozitář je veřejný.
    ⚠️ `006` odebírá zaměstnancům čtení citlivých sloupců `jednotky` (úplata, budoucí vlastník). Pokud by pozdější migrace dělala `grant … on all tables`, musí blok práv na sloupce z `006` zopakovat.
 3. **Authentication → URL Configuration:** Site URL `https://nordmoraviaresorts.cz`, Redirect URLs přidat
-   `https://nordmoraviaresorts.cz/portal-vlastniku/vybaveni/` (a případně `https://*--nordmoraviaresorts.netlify.app/**` pro náhledy).
+   `https://nordmoraviaresorts.cz/portal-vlastnika` a `https://nordmoraviaresorts.cz/backoffice` (a případně `https://*--nordmoraviaresorts.netlify.app/**` pro náhledy).
 4. **Authentication → Sign In / Providers → Email:** vypnout „Allow new users to sign up“ (účty vznikají jen pozvánkou).
 5. **E-maily:** výchozí odesílání Supabase má nízký hodinový limit – pro ostrý provoz v *Authentication → Emails → SMTP Settings*
    zadat SMTP (např. Resend: host `smtp.resend.com`, port 465, uživatel `resend`, heslo = Resend API klíč, odesílatel
@@ -310,8 +311,8 @@ Dokud Supabase není nastavené, stránka běží jako **ukázka s fiktivními d
    `SUPABASE_SERVICE_ROLE_KEY` (service_role / secret – jen sem!), `RESEND_API_KEY`. Pak redeploy.
 7. **První správce:** v Supabase *Authentication → Users → Invite user* (svůj e-mail), pak v SQL Editoru:
    `update public.uzivatele set role = 'spravce', jmeno = 'Petr Morong' where email = 'petr@nordmoraviaresorts.cz';`
-8. Přihlásit se na `/portal-vlastniku/vybaveni/` → záložka **Jednotky a lidé**: založit jednotky (dostanou soupis dle standardu),
-   pozvat vlastníky a tým (recepce, úklid, údržba, restaurace, provozní). Novému člověku pak v záložce **Zácvik** zahájit zácvik. V **Standard vybavení** nahrát fotky – ukážou se jako ilustrační ve všech apartmánech objektu.
+8. Přihlásit se na `/backoffice` → **Apartmány**: přidat apartmány (dostanou soupis dle standardu) a v detailu bytu pozvat vlastníka;
+   v **Lidé a přístupy** pozvat tým (recepce, úklid, údržba, restaurace, provozní). Novému člověku pak v záložce **Zácvik** zahájit zácvik. V **Standard vybavení** nahrát fotky – ukážou se jako ilustrační ve všech apartmánech objektu.
 9. (Doporučeno) automatické lhůty – *Database → Extensions → pg_cron* zapnout a spustit:
    `select cron.schedule('vybaveni-lhuty', '15 6 * * *', $$select public.zpracovat_lhuty()$$);`
 

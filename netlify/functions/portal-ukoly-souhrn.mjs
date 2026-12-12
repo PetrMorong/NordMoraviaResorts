@@ -14,7 +14,7 @@ export default async () => {
   const ukoly = await rest('ukoly?stav=in.(novy,resi_se,ceka,kontrola)&soukromy=is.false&select=id,nazev,stav,termin,zadal,prirazeno,objekty(nazev)&order=termin.asc.nullslast&limit=2000');
   const lide = await rest(`uzivatele?role=in.(recepce,uklid,udrzba,restaurace,provozni,spravce)&select=id,email,jmeno,role`);
   const jm = id => (lide.find(l => l.id === id) || {}).jmeno || '–';
-  const portal = (process.env.URL || 'https://nordmoraviaresorts.cz') + '/portal-vlastniku/vybaveni/';
+  const portal = (process.env.URL || 'https://nordmoraviaresorts.cz') + '/backoffice';
   const radek = (u, s) => `<li>${u.termin && u.termin < dnes ? '<b style="color:#B3261E">po termínu</b> · ' : ''}<b>${esc(u.nazev)}</b>${u.termin ? ` · ${datumCz(u.termin)}` : ''}${s ? ` · ${esc(s)}` : ''}</li>`;
   let odeslano = 0;
   for (const l of lide) {
